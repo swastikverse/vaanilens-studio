@@ -204,7 +204,20 @@ audio{width:100%;height:38px;border-radius:10px}
 .w-velar{background:var(--velar-s);color:var(--velar);border-bottom:2px solid var(--velar);border-radius:4px;padding:0 3px;font-weight:600;cursor:pointer}
 .w-plosive{background:var(--plosive-s);color:var(--plosive);border-bottom:2px solid var(--plosive);border-radius:4px;padding:0 3px;font-weight:600;cursor:pointer}
 .w-cluster{background:var(--cluster-s);color:var(--cluster);border-bottom:1.5px dashed var(--cluster);border-radius:4px;padding:0 2px;font-weight:600;cursor:pointer}
-.w-filler{text-decoration:underline wavy var(--warn);color:var(--warn)}
+.w-filler{text-decoration:underline wavy var(--warn);color:var(--warn);font-weight:600}
+.w-measured{background:rgba(209,58,47,.16);color:#a8241b;border:1.5px solid #d13a2f;border-radius:5px;padding:0 4px;font-weight:700;cursor:pointer;box-shadow:0 0 0 1px rgba(209,58,47,.12)}
+[data-theme="dark"] .w-measured{background:rgba(242,107,94,.22);color:#ffb0a8;border-color:#f26b5e}
+.w-measured-hi{background:rgba(209,58,47,.26);color:#8f150c;border:2px solid #c92a2a}
+[data-theme="dark"] .w-measured-hi{background:rgba(242,107,94,.32);color:#ffd2cd;border-color:#ff7b6b}
+.w-rep{background:rgba(217,119,6,.16);color:#9a4a06;border-bottom:2px solid #d97706;border-radius:4px;padding:0 3px;font-weight:700}
+[data-theme="dark"] .w-rep{background:rgba(245,174,80,.2);color:#fbd38d;border-color:#f5ae50}
+.w-gram{text-decoration:underline dotted #7c3aed;text-underline-offset:3px}
+.b-measured{background:rgba(209,58,47,.14);color:#b0281e;border:1px solid rgba(209,58,47,.38)}
+[data-theme="dark"] .b-measured{background:rgba(242,107,94,.2);color:#ffb0a8;border-color:rgba(242,107,94,.4)}
+.vid-replay{width:100%;max-height:360px;border-radius:var(--r-md);background:#0c1317;border:1px solid var(--border)}
+.tl-wrap{background:var(--elevated);border:1px solid var(--border);border-radius:var(--r-md);padding:.7rem .85rem}
+.api-grid{display:grid;gap:.36rem;font-size:.76rem}
+.api-row{display:flex;align-items:flex-start;justify-content:space-between;gap:.6rem;padding:.38rem .52rem;border-radius:8px;background:var(--elevated);border:1px solid var(--border)}
 .c-item{display:flex;gap:.58rem;padding:.65rem .78rem;border-radius:var(--r-md);border:1px solid var(--border);background:var(--elevated)}
 .cdot{width:9px;height:9px;border-radius:50%;margin-top:.42rem;flex-shrink:0}
 .cdot.good{background:var(--good)}.cdot.improve{background:var(--warn)}.cdot.focus{background:var(--focus)}
@@ -336,11 +349,17 @@ dialog::backdrop{background:rgba(14,23,29,.55);backdrop-filter:blur(4px)}
 <!-- Settings Modal -->
 <dialog id="settings-dlg" aria-labelledby="sdlg-t">
   <div class="dlg-h">
-    <div><h2 id="sdlg-t">Gemini API &amp; Studio Settings</h2><p class="xs muted">Real voice listening, speaking avatar &amp; coaching</p></div>
+    <div><h2 id="sdlg-t">Gemini API &amp; Studio Settings</h2><p class="xs muted">Neural voice, video recording, face mesh &amp; clinical accuracy</p></div>
     <button class="icon-btn" type="button" id="sdlg-close" aria-label="Close">✕</button>
   </div>
   <div class="dlg-b">
-    <div class="card-sub xs sec"><strong>Why add a free Gemini API key?</strong> Inside the Desktop App, Gemini listens directly to your <strong>recorded microphone audio</strong> (even English/Hinglish &amp; stammers!), transcribes verbatim, gives real-interview cross-questions, psychological coaching &amp; better model answers.</div>
+    <div class="card-sub xs sec"><strong>Free APIs actually used in VaaniLens (zero useless bloat):</strong></div>
+    <div class="api-grid">
+      <div class="api-row"><div><strong>Gemini Audio + Cross-Questioning</strong><div class="muted">Listens to voice, flags exact pressure words (even numbers like <code>2021</code>), clinical feedback</div></div><span class="badge b-good">Same Key</span></div>
+      <div class="api-row"><div><strong>Gemini Neural Human Voice (TTS)</strong><div class="muted">Natural ChatGPT/Gemini-style voice synced to avatar mouth waveform (auto-discovered)</div></div><span class="badge b-good">Same Key</span></div>
+      <div class="api-row"><div><strong>LanguageTool Public API</strong><div class="muted">Real grammar, repetition (<code>and and</code>) &amp; article check — zero key needed</div></div><span class="badge b-accent">Free • Auto</span></div>
+      <div class="api-row"><div><strong>Free Dictionary + Datamuse</strong><div class="muted">Exact IPA phonetics, audio pronunciation &amp; softer-onset word swaps</div></div><span class="badge b-accent">Free • Auto</span></div>
+    </div>
     <div class="stack-xs">
       <label for="s-gemkey" class="sm b">Free Gemini API Key (Google AI Studio)</label>
       <span class="xs muted">1) Open <code>aistudio.google.com/apikey</code> → 2) Click <b>Create API key</b> → 3) Paste below &amp; click <b>Test</b>. Stored only on your laptop!</span>
@@ -355,18 +374,26 @@ dialog::backdrop{background:rgba(14,23,29,.55);backdrop-filter:blur(4px)}
       <input id="s-wpm" type="range" min="95" max="165" step="5" value="125" style="accent-color:var(--accent);width:100%" />
     </div>
     <div class="stack-xs">
-      <label for="s-voice" class="sm b">Interviewer Voice</label>
-      <select id="s-voice"><option value="">Auto-match selected avatar</option></select>
+      <div class="row-between">
+        <label for="s-voice" class="sm b">Backup Browser Voice (if Gemini TTS off/offline)</label>
+        <button class="btn btn-secondary xs" type="button" id="s-voice-test">🔊 Test Voice</button>
+      </div>
+      <select id="s-voice"><option value="">Auto-pick most natural voice</option></select>
+      <div id="s-voicemsg" class="xs muted"></div>
     </div>
     <div>
-      <label class="tog-row"><div><div class="sm b">Animated Lip-Sync Avatar (default)</div><div class="xs muted">Turn off to show photorealistic portrait instead.</div></div><input id="s-animav" type="checkbox" /></label>
-      <label class="tog-row"><div><div class="sm b">Track posture &amp; hand gestures</div><div class="xs muted">Disable on slower laptops to save CPU.</div></div><input id="s-pose" type="checkbox" /></label>
-      <label class="tog-row"><div><div class="sm b">Calm live breathing cues</div><div class="xs muted">Gentle prompts when pauses or jaw tension appear.</div></div><input id="s-cues" type="checkbox" /></label>
-      <label class="tog-row"><div><div class="sm b">Avatar speaks questions &amp; replies aloud</div><div class="xs muted">Built-in English voice synced to animated mouth!</div></div><input id="s-tts" type="checkbox" /></label>
+      <label class="tog-row"><div><div class="sm b">Neural Human Voice (Gemini Voice Mode)</div><div class="xs muted">Uses Gemini neural TTS when API key is saved — way more natural than robot TTS.</div></div><input id="s-neural" type="checkbox" /></label>
+      <label class="tog-row"><div><div class="sm b">Strict Clinical Feedback Mode (Recommended)</div><div class="xs muted">Zero fake praise or sugar-coating — honest diagnosis to actually improve you.</div></div><input id="s-strict" type="checkbox" /></label>
+      <label class="tog-row"><div><div class="sm b">Record Video of Each Answer</div><div class="xs muted">Watch yourself back with downloadable <code>.webm</code> replay saved locally in IndexedDB.</div></div><input id="s-recvid" type="checkbox" /></label>
+      <label class="tog-row"><div><div class="sm b">LanguageTool Free Grammar Check</div><div class="xs muted">Flags repeated words, missing articles &amp; phrasing issues automatically.</div></div><input id="s-lt" type="checkbox" /></label>
+      <label class="tog-row"><div><div class="sm b">Animated Lip-Sync Avatar (default)</div><div class="xs muted">Mouth moves in real sync with live audio waveform!</div></div><input id="s-animav" type="checkbox" /></label>
+      <label class="tog-row"><div><div class="sm b">Track posture &amp; hand skeleton</div><div class="xs muted">Disable on slower laptops to save CPU.</div></div><input id="s-pose" type="checkbox" /></label>
+      <label class="tog-row"><div><div class="sm b">Calm live breathing cues</div><div class="xs muted">Brief prompts when pauses or jaw tension appear.</div></div><input id="s-cues" type="checkbox" /></label>
+      <label class="tog-row"><div><div class="sm b">Avatar speaks questions &amp; replies aloud</div><div class="xs muted">Uncheck to read silently.</div></div><input id="s-tts" type="checkbox" /></label>
       <label class="tog-row"><div><div class="sm b">Dark studio theme</div><div class="xs muted">Low-glare evening practice mode.</div></div><input id="s-dark" type="checkbox" /></label>
     </div>
     <div class="row-between">
-      <span class="xs muted">Reset resume, key &amp; history</span>
+      <span class="xs muted">Reset resume, key, videos &amp; history</span>
       <button class="btn btn-warn" type="button" id="s-clear">Clear Local Data</button>
     </div>
   </div>
@@ -574,15 +601,16 @@ const NEG_LEX = {
 };
 const HEDGING = ['maybe','perhaps','probably','possibly','sort of','kind of','i think','i guess','i feel like','just','a bit','somewhat','hopefully','not sure','little bit','basically','might','could be'];
 const STRONG_VERBS = new Set(['built','build','designed','design','led','lead','created','create','delivered','deliver','launched','launch','optimized','optimize','reduced','reduce','improved','improve','solved','solve','implemented','implement','scaled','scale','automated','automate','owned','own','managed','manage','analyzed','analyze','architected','drove']);
-const FILLERS = new Set(['um','uh','umm','uhh','er','ah','like','basically','actually','literally','honestly']);
+const FILLERS = new Set(['um','uh','umm','uhh','er','ah','like','basically','actually','literally','honestly','matlab','haan']);
+const MULTI_FILLERS = ['you know','i mean','kind of','sort of','like a','so yeah','you see'];
 const CLUSTERS = ['str','scr','spr','spl','kr','cr','gr','pr','br','tr','dr','cl','gl','pl','bl','st','sp','sk','sc'];
+const PLOSIVE_CLUSTERS = { pr:'/p/', br:'/b/', tr:'/t/', dr:'/d/', pl:'/p/', bl:'/b/', st:'/t/', sp:'/p/', sk:'/k/', str:'/t/', spr:'/p/', spl:'/p/', scr:'/k/', cr:'/k/', gr:'/g/', cl:'/k/', gl:'/g/', kr:'/k/', sc:'/k/' };
 const SHORT_STOP = new Set(['a','an','the','to','of','in','on','at','by','is','it','be','do','go','or','as','if','my','we','up','so','no','and','but','for','not','you','our','are','was','has','had','its','who','did','can','get','got','put','too']);
 const VELAR_SOFT = new Set(['city','cycle','central','certain','cell','cinema','circle','cyber','gym','general','gentle','giant','generate','genuine','gem','germ','genre']);
 const SILENT_START = new Set(['know','knew','known','knowledge','knife','knee','knock','knot','knit','psychology','pneumonia','pseudo','ghost']);
-
 const LS = { set:'vl_v3_set', res:'vl_v3_res', ses:'vl_v3_ses', cfg:'vl_v4_cfg', pre:'vl_v4_pre' };
-const DEFAULT_SETTINGS = { geminiApiKey:'', targetWpm:125, animatedAvatar:true, enablePoseAndHands:true, gentleCues:true, darkTheme:false, cameraFacing:'user', preferredCameraId:'', voiceReadAloud:true, preferredVoiceName:'' };
-const DEFAULT_CONFIG = { roleId:'swe', customRole:'', company:'', round:'technical', difficulty:'supportive', questionLimit:5, avatarId:'meera', feedbackLang:'English', customRule:'', focusSounds:'p,b,t,d,k,g', customWords:[], openingQuestion:'' };
+const DEFAULT_SETTINGS = { geminiApiKey:'', targetWpm:125, neuralVoice:true, strictMode:true, recordVideo:true, enableLanguageTool:true, faceHudMode:'full', animatedAvatar:true, enablePoseAndHands:true, gentleCues:true, darkTheme:false, cameraFacing:'user', preferredCameraId:'', voiceReadAloud:true, preferredVoiceName:'' };
+const DEFAULT_CONFIG = { roleId:'swe', customRole:'', company:'', round:'technical', difficulty:'challenging', questionLimit:5, avatarId:'meera', feedbackLang:'English', customRule:'', focusSounds:'p,b,t,d,k,g', customWords:[], openingQuestion:'' };
 
 const state = {
   tab: 'setup',
@@ -593,35 +621,116 @@ const state = {
   activeReport: null,
   config: loadJSON(LS.cfg, DEFAULT_CONFIG),
   termLog: [
-    { kind:'info', text:'VaaniLens Live Terminal v4 ready. Type any requirement change or "help".' },
+    { kind:'info', text:'VaaniLens Live Terminal v5 ready. Type any requirement change, "update", or "help".' },
     { kind:'info', text:'Tip: Try "role Data Analyst at TCS", "lang hinglish", "wpm 120", or "focus k,g,p".' }
   ],
   labWords: [], labZone: 'velar', labDeck: 'velar', labIdx: 0, labEnergy: 0, labPeak: 0, labSpike: false, labMicOn: false,
   pacerOn: false, pacerPhase: 'inhale', hwResult: null,
   turns: [], question: null, loadingQ: false, analyzing: false,
-  avatarStatus: 'idle',
+  avatarStatus: 'idle', voiceEngine: 'Auto',
   camOn: false, simOn: false, camStatus: 'Camera off', camErr: null, camTips: [], videoDevices: [],
   recOn: false, elapsed: 0, tFinal: '', tInterim: '', typedOpen: false, typedVal: '', audioErr: null,
   liveEnergy: 0, blocks: 0, spikes: 0, isSilentBlock: false, calmCue: null,
-  vision: { faceVisible:false, eyeContact:0, jaw:0, lip:0, brow:0, mouth:0, posture:0, gesture:0, touches:0, blink:0, expr:'Camera off', sim:false },
+  vision: { faceVisible:false, eyeContact:0, jaw:0, lip:0, brow:0, mouth:0, posture:0, gesture:0, tiltDeg:0, touches:0, blink:0, expr:'Camera off', sim:false },
   lastTurn: null
 };
 state.activeReport = state.sessions[0] || null;
+
+// ===== INDEXEDDB FOR LOCAL VIDEO RECORDINGS (NO 5MB LOCALSTORAGE LIMIT!) =====
+function openMediaDb(){
+  return new Promise((resolve) => {
+    if (!window.indexedDB) { resolve(null); return; }
+    try {
+      const req = indexedDB.open('vaanilens_media_v5', 1);
+      req.onupgradeneeded = () => { if (!req.result.objectStoreNames.contains('clips')) req.result.createObjectStore('clips'); };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => resolve(null);
+    } catch { resolve(null); }
+  });
+}
+async function idbSaveClip(id, blob){
+  if (!id || !blob) return;
+  const db = await openMediaDb(); if (!db) return;
+  return new Promise(res => { try { const tx=db.transaction('clips','readwrite'); tx.objectStore('clips').put(blob, id); tx.oncomplete=()=>res(true); tx.onerror=()=>res(false); } catch { res(false); } });
+}
+async function idbGetClip(id){
+  if (!id) return null;
+  const db = await openMediaDb(); if (!db) return null;
+  return new Promise(res => { try { const tx=db.transaction('clips','readonly'); const r=tx.objectStore('clips').get(id); r.onsuccess=()=>res(r.result||null); r.onerror=()=>res(null); } catch { res(null); } });
+}
+async function idbClearClips(){
+  const db = await openMediaDb(); if (!db) return;
+  return new Promise(res => { try { const tx=db.transaction('clips','readwrite'); tx.objectStore('clips').clear(); tx.oncomplete=()=>res(true); tx.onerror=()=>res(false); } catch { res(false); } });
+}
 
 // ===== HELPERS =====
 function esc(s){return String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
 function clamp(n,a=0,b=100){return Math.max(a,Math.min(b,Math.round(n)))}
 function loadJSON(k,fb){try{const r=localStorage.getItem(k);return r?Object.assign(Array.isArray(fb)?[]:{},fb,JSON.parse(r)):fb}catch{return fb}}
 function saveJSON(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}
-function normW(raw){return String(raw||'').toLowerCase().replace(/[^a-z'-]/g,'').replace(/^['-]+|['-]+$/g,'')}
+function normW(raw){return String(raw||'').toLowerCase().replace(/[^a-z0-9'-]/g,'').replace(/^['-]+|['-]+$/g,'')}
 function getPersona(id){return AVATARS.find(a=>a.id===id)||AVATARS[0]}
 function getRoleTitle(){return state.config.roleId==='custom'&&state.config.customRole.trim()?state.config.customRole.trim():(ROLES.find(r=>r.id===state.config.roleId)?.label||'General Role')}
 
+// Converts spoken numbers/years (e.g. 2021 -> "twenty twenty-one", 68% -> "sixty-eight percent")
+// so high-pressure plosives in numbers are NEVER silently skipped!
+function numberToSpoken(raw){
+  const clean = String(raw||'').replace(/[^0-9%]/g,'');
+  if (!clean) return '';
+  const ones = ['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'];
+  const tens = ['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
+  const say2 = n => n < 20 ? ones[n] : tens[Math.floor(n/10)] + (n%10 ? '-' + ones[n%10] : '');
+  const hasPct = clean.endsWith('%');
+  const digits = clean.replace(/%/g,'');
+  let spoken = '';
+  if (/^(19|20)\d{2}$/.test(digits)) {
+    const hi = Number(digits.slice(0,2)), lo = Number(digits.slice(2));
+    spoken = lo === 0 ? say2(hi) + ' hundred' : lo < 10 ? say2(hi) + ' oh ' + ones[lo] : say2(hi) + ' ' + say2(lo);
+  } else if (digits.length === 1) spoken = ones[Number(digits)];
+  else if (digits.length === 2) spoken = say2(Number(digits));
+  else if (digits.length === 3) spoken = ones[Number(digits[0])] + ' hundred' + (Number(digits.slice(1)) ? ' ' + say2(Number(digits.slice(1))) : '');
+  else spoken = digits.split('').map(d => ones[Number(d)]).join(' ');
+  return (spoken + (hasPct ? ' percent' : '')).trim();
+}
+
 function classifyWord(raw){
-  const w = normW(raw);
-  if (w.length < 3 || SHORT_STOP.has(w) || SILENT_START.has(w)) return null;
+  const rawStr = String(raw||'').trim();
+  // Analyze spoken numbers like 2021 ("twenty twenty-one"), 10, 68%
+  if (/\d/.test(rawStr) && !/[@/]|https?:|www\./i.test(rawStr)) {
+    const spoken = numberToSpoken(rawStr);
+    if (spoken) {
+      const subParts = spoken.split(/[\s-]+/);
+      const hits = [];
+      subParts.forEach(sp => {
+        if (/^(twenty|two|ten|twelve|thirteen|twenty|thirty)/.test(sp)) hits.push('/t/');
+        else if (/^percent/.test(sp)) hits.push('/p/');
+        else if (/^zero/.test(sp)) hits.push('/z/');
+        else if (/^six|seven/.test(sp)) hits.push('/s/');
+        else if (/^four|five/.test(sp)) hits.push('/f/');
+        else if (/^one|eight|oh/.test(sp)) hits.push('vowel-onset');
+      });
+      if (hits.some(h => h === '/t/' || h === '/p/' || h === '/k/')) {
+        return { category:'plosive', sounds:Array.from(new Set(hits.filter(h=>h.startsWith('/')))), spoken, tip:`Spoken as "${spoken}" — numbers with /t/ or /p/ (like 2021 = twenty twenty-one) often trigger hidden pressure spikes.` };
+      }
+      if (spoken.length >= 3) return { category:'cluster', sounds:['num'], spoken, tip:`Spoken as "${spoken}" — ease into the first syllable on soft breath.` };
+    }
+  }
+  const w = String(rawStr).toLowerCase().replace(/[^a-z'-]/g,'').replace(/^['-]+|['-]+$/g,'');
+  if (w.length < 2 || SILENT_START.has(w)) return null;
+  if (w.length < 3 && !SHORT_STOP.has(w)) return null;
+  if (SHORT_STOP.has(w)) return null;
   const cl = CLUSTERS.find(c => w.startsWith(c));
-  if (cl) return { category:'cluster', sounds:[cl+'-'], tip:'Ease through the opening cluster lightly — avoid locking your jaw before the vowel.' };
+  if (cl) {
+    const pSnd = PLOSIVE_CLUSTERS[cl];
+    const isVelar = pSnd === '/k/' || pSnd === '/g/';
+    return {
+      category: isVelar ? 'velar' : pSnd ? 'plosive' : 'cluster',
+      sounds: pSnd ? [pSnd, cl+'-'] : [cl+'-'],
+      tip: pSnd
+        ? `Cluster "${cl}-" carries ${pSnd} pressure (e.g. start/prepared) — release the first consonant feather-lightly into the vowel.`
+        : 'Ease through the opening cluster lightly — avoid locking your jaw before the vowel.'
+    };
+  }
   const hardC = w.startsWith('c') && !w.startsWith('ch') && !/^c[eiy]/.test(w) && !VELAR_SOFT.has(w);
   const hardG = w.startsWith('g') && !/^g[eiy]/.test(w) && !VELAR_SOFT.has(w);
   if (w.startsWith('k') || hardC || w.startsWith('q') || hardG) {
@@ -635,27 +744,78 @@ function classifyWord(raw){
   return null;
 }
 
-function extractFlags(text, max=14){
+function extractFlags(text, max=16){
   const map = new Map();
   for (const tok of String(text||'').split(/\s+/)) {
     if (/[@/]|https?:|www\.|\.(?:com|edu|org|in|net|io|dev|pdf|docx|txt)\b/i.test(tok)) continue;
     const c = normW(tok); if (!c) continue;
-    const cls = classifyWord(c); if (!cls) continue;
+    const cls = classifyWord(tok); if (!cls) continue;
     if (map.has(c)) map.get(c).count++;
-    else map.set(c, { word:tok.replace(/^[^a-zA-Z0-9]+|[^a-zA-Z0-9'-]+$/g,'')||c, normalized:c, category:cls.category, sounds:cls.sounds, count:1, tip:cls.tip });
+    else map.set(c, { word:tok.replace(/^[^a-zA-Z0-9]+|[^a-zA-Z0-9%'-]+$/g,'')||c, normalized:c, category:cls.category, sounds:cls.sounds, spoken:cls.spoken||null, count:1, tip:cls.tip });
   }
   const pr = {velar:3,plosive:2,cluster:1};
   return Array.from(map.values()).sort((a,b)=>(b.count*2+pr[b.category])-(a.count*2+pr[a.category])).slice(0,max);
 }
 
-function renderPhoneticHTML(text, interim=''){
-  const parts = String(text||'').split(/(\s+)/);
-  const out = parts.map((t,i) => {
+function detectTextDisfluencies(text){
+  const rawToks = String(text||'').split(/\s+/).filter(Boolean);
+  const repIdx = new Set();
+  const multiFilIdx = new Set();
+  let reps = 0, singleFil = 0, multiFil = 0;
+  for (let i=0; i<rawToks.length; i++) {
+    const n = normW(rawToks[i]);
+    const prev = i>0 ? normW(rawToks[i-1]) : '';
+    if (n && n === prev) { repIdx.add(i); repIdx.add(i-1); reps++; }
+    if (FILLERS.has(n)) singleFil++;
+    if (i < rawToks.length - 1) {
+      const pair = n + ' ' + normW(rawToks[i+1]);
+      if (MULTI_FILLERS.includes(pair)) { multiFilIdx.add(i); multiFilIdx.add(i+1); multiFil++; }
+    }
+  }
+  return { reps, fillers: singleFil + multiFil, repIdx, multiFilIdx, total: rawToks.length };
+}
+
+function renderPhoneticHTML(text, interim='', pressureMoments=[], ltIssues=[]){
+  const pmMap = new Map();
+  if (Array.isArray(pressureMoments)) {
+    pressureMoments.forEach(pm => {
+      const key = normW(pm?.word || '');
+      if (key) pmMap.set(key, pm);
+    });
+  }
+  const gramSet = new Set();
+  if (Array.isArray(ltIssues)) {
+    ltIssues.forEach(it => {
+      String(it.word||'').split(/\s+/).forEach(w => { const nw=normW(w); if(nw && nw.length>1) gramSet.add(nw); });
+    });
+  }
+  const rawTokens = String(text||'').split(/(\s+)/);
+  let wIdx = 0;
+  const dis = detectTextDisfluencies(text);
+  const out = rawTokens.map((t) => {
     if (!t.trim()) return esc(t);
+    const curIdx = wIdx++;
     const n = normW(t);
-    if (FILLERS.has(n) && i > 0) return `<span class="w-filler" title="Filler word — swap with a calm pause">${esc(t)}</span>`;
+    // 1) ACTUAL MEASURED / HEARD PRESSURE from Gemini audio analysis (highest priority!)
+    const pm = pmMap.get(n);
+    if (pm) {
+      const hi = pm.severity === 'high';
+      const title = `HEARD ${String(pm.type||'pressure').toUpperCase()} (${pm.severity||'med'}): ${pm.note||'Extra vocal pressure detected here.'}`;
+      return `<button type="button" class="w-measured ${hi?'w-measured-hi':''}" data-word="${esc(n||t)}" title="${esc(title)}">${esc(t)}</button>`;
+    }
+    // 2) Exact immediate repetition ("in in", "and and")
+    if (dis.repIdx.has(curIdx)) {
+      return `<span class="w-rep" title="Word repetition detected — pause softly before restarting">${esc(t)}</span>`;
+    }
+    // 3) Multi-word or single-word filler ("you know", "uh", "um")
+    if (dis.multiFilIdx.has(curIdx) || (FILLERS.has(n) && curIdx > 0)) {
+      return `<span class="w-filler" title="Filler phrase — replace with a calm silent pause">${esc(t)}</span>`;
+    }
+    // 4) Phonetic letter-risk highlight (now includes numbers like 2021 + plosive clusters like prepared/start!)
     const cls = classifyWord(t);
-    if (cls) return `<button type="button" class="w-${cls.category}" style="border-top:0;border-left:0;border-right:0;min-height:0" data-word="${esc(n||t)}" title="${esc(cls.sounds.join(' '))} — Tap for IPA & softer swaps">${esc(t)}</button>`;
+    const gramCls = gramSet.has(n) ? ' w-gram' : '';
+    if (cls) return `<button type="button" class="w-${cls.category}${gramCls}" style="border-top:0;border-left:0;border-right:0;min-height:0" data-word="${esc(cls.spoken ? cls.spoken.split(/[\s-]+/)[0] : (n||t))}" title="${esc(cls.sounds.join(' ') + (cls.spoken?' ('+cls.spoken+')':'') + ' — Tap for IPA & swaps')}">${esc(t)}</button>`;
+    if (gramSet.has(n)) return `<span class="w-gram" title="Grammar / phrasing check">${esc(t)}</span>`;
     return esc(t);
   }).join('');
   return out + (interim ? `<span class="muted" style="font-style:italic">${text?' ':''}${esc(interim)}</span>` : '');
@@ -739,6 +899,7 @@ function analyzePsychology(text, speech, vision){
 
 // ===== GEMINI AUTO-DISCOVERY (ZERO HTTP 404!) + AUDIO-NATIVE INTERVIEWER =====
 let cachedGeminiModels = [];
+let cachedGeminiTtsModels = [];
 
 async function discoverGeminiModels(key){
   try {
@@ -748,10 +909,14 @@ async function discoverGeminiModels(key){
       return { ok:false, error:`HTTP ${res.status}: ${et.slice(0,140)}`, models:[] };
     }
     const j = await res.json();
-    const usable = (j.models || [])
+    const allGen = (j.models || [])
       .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
       .map(m => String(m.name || '').replace(/^models\//, ''))
-      .filter(n => n.startsWith('gemini') && !/embed|imagen|veo|tts|audio-only|robotics|aqa|bisect|computer-use/i.test(n));
+      .filter(n => n.startsWith('gemini'));
+    // Separate Neural TTS models (e.g. gemini-2.5-flash-preview-tts) for human-like Voice Mode!
+    cachedGeminiTtsModels = allGen.filter(n => /tts/i.test(n));
+    cachedGeminiTtsModels.sort((a,b) => (/flash/i.test(b)?10:0) - (/flash/i.test(a)?10:0));
+    const usable = allGen.filter(n => !/embed|imagen|veo|tts|audio-only|robotics|aqa|bisect|computer-use/i.test(n));
     const rank = n => {
       let s = 0;
       if (/flash/i.test(n)) s += 50;
@@ -765,7 +930,7 @@ async function discoverGeminiModels(key){
     };
     usable.sort((a,b) => rank(b) - rank(a));
     cachedGeminiModels = usable;
-    return { ok:true, models:usable };
+    return { ok:true, models:usable, ttsModels:cachedGeminiTtsModels };
   } catch (e) {
     return { ok:false, error: e?.message || 'Network error', models:[] };
   }
@@ -824,18 +989,22 @@ async function analyzeWithGeminiAudioOrText({ audioBlob, typedText, questionText
   if (key.length < 10) return null;
   const p = getPersona(state.config.avatarId);
   const role = getRoleTitle();
+  const strict = state.settings.strictMode !== false;
   const prompt = [
     `You are ${p.name}, ${p.title} (${p.style}), interviewing a candidate for ${role}${state.config.company?' at '+state.config.company:''} (${state.config.round} round, ${state.config.difficulty} tone).`,
-    `The candidate sometimes stammers on high-pressure plosives and back-of-mouth velar sounds. Pay special attention to focus sounds: ${state.config.focusSounds || 'p,b,t,d,k,g'}. Be deeply empathetic, sharp, realistic, and encouraging like a real senior interviewer + speech coach.`,
-    state.config.feedbackLang && state.config.feedbackLang !== 'English' ? `LANGUAGE REQUIREMENT: Give voiceObservation, psychInsight, interviewerReaction, improvementAdvice, and gentle coaching notes in natural ${state.config.feedbackLang} (keep technical interview terms clear).` : '',
+    `Focus sounds the candidate struggles with: ${state.config.focusSounds || 'p,b,t,d,k,g'}.`,
+    strict
+      ? 'HONESTY RULE (CRITICAL): Do NOT motivate generically, flatter, or sugarcoat. Give objective, clinical, brutally honest feedback like a top speech therapist + real bar-raiser interviewer so the candidate genuinely improves. Point out EVERY real mistake, pressure burst, stammer, repetition, filler, rushed syllable, vague answer, or missing metric.'
+      : 'Give clear, supportive, practical coaching.',
+    state.config.feedbackLang && state.config.feedbackLang !== 'English' ? `LANGUAGE REQUIREMENT: Give voiceObservation, psychInsight, interviewerReaction, improvementAdvice, and pressureMoments notes in natural ${state.config.feedbackLang} (keep technical terms clear).` : '',
     state.config.customRule ? `USER CUSTOM REQUIREMENT (MUST FOLLOW): ${state.config.customRule}` : '',
     state.resume ? `Candidate resume:\n${state.resume.rawText.slice(0,1800)}` : 'No resume uploaded.',
     history.length ? `Previous turns:\n${history.map((h,i)=>`Q${i+1}: ${h.q}\nA${i+1}: ${h.a}`).join('\n')}` : '',
     `Question just asked: "${questionText}"`,
-    visionSummary?.samples ? `Observed camera telemetry during answer: eye contact ${visionSummary.eye}%, jaw tension ${visionSummary.jaw}%, lip compression ${visionSummary.lip}%, posture ${visionSummary.posture}%, expression ${visionSummary.expr}.` : '',
-    audioBlob ? 'LISTEN CAREFULLY to the attached microphone audio of the candidate answering. Transcribe EXACTLY what they said (including English/Hinglish/fillers/repetitions if heard), notice stammer/pressure moments, pauses, tone, and confidence.' : `Candidate typed answer: "${typedText}"`,
+    visionSummary?.samples ? `Observed biometric telemetry during answer: eye contact ${visionSummary.eye}%, gaze drops ${visionSummary.gazeDrops||0}, jaw tension ${visionSummary.jaw}% (${visionSummary.jawEvents||0} spikes), lip compression ${visionSummary.lip}% (${visionSummary.lipEvents||0} spikes), brow tension ${visionSummary.brow}%, head tilt avg ${visionSummary.tiltDeg||0}°, posture ${visionSummary.posture}%, face touches ${visionSummary.touches||0}, dominant expression ${visionSummary.expr}.` : '',
+    audioBlob ? 'LISTEN VERY CAREFULLY to the attached microphone audio. Transcribe VERBATIM (do NOT clean up or auto-correct repetitions like "in in", "and and", fillers like "you know", "um", or grammar slips!). Detect EVERY word where the candidate forced vocal pressure, hesitated, blocked, pressed lips/back of tongue, repeated, prolonged, or spoke a high-pressure number (e.g. "2021" = "twenty twenty-one", /t/ pressure) or plosive cluster ("prepared", "start", "started", "completed", "technical").' : `Candidate typed answer: "${typedText}"`,
     'Return STRICT JSON ONLY with these exact keys:',
-    '{"transcript":"verbatim transcript of what candidate said","voiceObservation":"1-2 sentences on tone, pace, breath, stammer/pressure spots heard","psychInsight":"1-2 sentences on confidence, nervousness, mindset","interviewerReaction":"1-2 warm natural spoken sentences reacting directly to their exact answer","nextQuestion":"ONE realistic sharp cross-question probing a specific detail, metric, trade-off, or weakness in their answer or resume (max 32 words)","tag":"Cross-Question|Resume Claim|Deep Dive|Behavioral","improvementAdvice":["concrete tip 1 (speech/stammer)","concrete tip 2 (psychology/body language)","concrete tip 3 (interview content)"],"betterAnswer":"A calmer, clearer, smoother 2-3 sentence version of their own answer showing how to say it confidently with softer onset"}'
+    '{"transcript":"exact verbatim transcript including repetitions and fillers","pressureMoments":[{"word":"exact word or number from transcript (e.g. 2021, prepared, start, in)","type":"hard_onset|plosive_block|velar_block|repetition|prolongation|filler|pause","severity":"high|medium|low","note":"short exact clinical reason heard"}],"voiceScore":0-100,"contentScore":0-100,"voiceObservation":"2 crisp factual sentences on exact pressure words, pace, breath, tone, pauses heard","psychInsight":"2 honest sentences on composure, confidence vs anxiety cues, mindset","interviewerReaction":"1-2 natural spoken human sentences reacting directly to their actual answer (no fake praise)","nextQuestion":"ONE sharp realistic cross-question probing a specific claim, metric, trade-off, or weakness in their answer or resume (max 30 words)","tag":"Cross-Question|Resume Claim|Deep Dive|Behavioral","improvementAdvice":["exact mechanical speech/stammer fix referencing specific words they struggled on","exact psychology/body-language fix referencing observed metrics","exact interview content fix showing what was missing"],"betterAnswer":"A calmer, sharper, grammatically clean 2-3 sentence version of their own answer using softer word onsets"}'
   ].filter(Boolean).join('\n\n');
 
   const parts = [{ text: prompt }];
@@ -849,6 +1018,27 @@ async function analyzeWithGeminiAudioOrText({ audioBlob, typedText, questionText
     const clean = r.text.replace(/^```json\s*/i,'').replace(/```$/,'').trim();
     return JSON.parse(clean);
   } catch { return { error: 'Gemini returned unexpected format.' }; }
+}
+
+// ===== FREE LANGUAGETOOL API (ZERO KEY REQUIRED — GRAMMAR & REPETITION CHECK) =====
+async function checkLanguageTool(text){
+  if (!state.settings.enableLanguageTool || !text || text.trim().length < 12) return [];
+  try {
+    const ctrl = new AbortController();
+    const tm = setTimeout(() => ctrl.abort(), 5000);
+    const body = new URLSearchParams({ text: text.slice(0, 1500), language: 'en-US' });
+    const res = await fetch('https://api.languagetool.org/v2/check', {
+      method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body, signal: ctrl.signal
+    });
+    clearTimeout(tm);
+    if (!res.ok) return [];
+    const j = await res.json();
+    return (j.matches || []).slice(0, 8).map(m => ({
+      word: text.slice(m.offset, m.offset + m.length),
+      msg: m.shortMessage || m.message,
+      fix: m.replacements?.[0]?.value || ''
+    })).filter(x => x.word);
+  } catch { return []; }
 }
 
 async function lookupWord(word){
@@ -947,35 +1137,199 @@ function setAvatarLipSync(active){
   }, 115);
 }
 
-// ===== TTS (SPEAKS & DRIVES ANIMATED AVATAR MOUTH!) =====
-function getVoices(){return ('speechSynthesis' in window)?speechSynthesis.getVoices().filter(v=>v.lang.toLowerCase().startsWith('en')):[]}
-function speakAvatar(q){
-  if (!state.settings.voiceReadAloud || !('speechSynthesis' in window) || !q) return;
+// ===== NEURAL HUMAN VOICE (GEMINI VOICE MODE TTS + REAL WAVEFORM LIP-SYNC!) =====
+let ttsAudio = null, ttsUrl = null, ttsCtx = null, ttsRaf = null, ttsCache = new Map();
+
+function pcmToWavBlob(b64, sampleRate=24000){
+  const bin = atob(b64);
+  const pcmLen = bin.length;
+  const buf = new ArrayBuffer(44 + pcmLen);
+  const view = new DataView(buf);
+  const writeStr = (off, str) => { for (let i=0;i<str.length;i++) view.setUint8(off+i, str.charCodeAt(i)); };
+  writeStr(0, 'RIFF');
+  view.setUint32(4, 36 + pcmLen, true);
+  writeStr(8, 'WAVE');
+  writeStr(12, 'fmt ');
+  view.setUint32(16, 16, true);      // PCM chunk size
+  view.setUint16(20, 1, true);       // Linear PCM
+  view.setUint16(22, 1, true);       // Mono
+  view.setUint32(24, sampleRate, true);
+  view.setUint32(28, sampleRate * 2, true);
+  view.setUint16(32, 2, true);
+  view.setUint16(34, 16, true);
+  writeStr(36, 'data');
+  view.setUint32(40, pcmLen, true);
+  const bytes = new Uint8Array(buf, 44);
+  for (let i=0; i<pcmLen; i++) bytes[i] = bin.charCodeAt(i);
+  return new Blob([buf], { type: 'audio/wav' });
+}
+
+function getVoices(){
+  if (!('speechSynthesis' in window)) return [];
+  const vs = speechSynthesis.getVoices().filter(v => v.lang.toLowerCase().startsWith('en') || v.lang.toLowerCase().startsWith('hi'));
+  const score = v => {
+    let s = 0;
+    if (/natural|neural|online/i.test(v.name)) s += 50;
+    if (/google/i.test(v.name)) s += 30;
+    if (/en-in/i.test(v.lang)) s += 15;
+    if (/neerja|prabhat|aria|sonia|jenny|guy|andrew|ava|emma|rishi|samantha/i.test(v.name)) s += 14;
+    if (/david|mark|zira/i.test(v.name)) s -= 20;
+    return s;
+  };
+  return vs.sort((a,b) => score(b) - score(a));
+}
+
+function startWaveformLipSync(audioEl){
+  cancelAnimationFrame(ttsRaf);
+  clearInterval(lipTimer);
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (ttsCtx) { try { ttsCtx.close(); } catch {} }
+    ttsCtx = new AC();
+    const src = ttsCtx.createMediaElementSource(audioEl);
+    const an = ttsCtx.createAnalyser();
+    an.fftSize = 256;
+    src.connect(an);
+    an.connect(ttsCtx.destination);
+    const data = new Uint8Array(an.frequencyBinCount);
+    const loop = () => {
+      if (!ttsAudio || ttsAudio.paused || ttsAudio.ended) {
+        const mEl = document.getElementById('live-av-mouth');
+        const bEl = document.getElementById('live-av-brows');
+        if (mEl) mEl.innerHTML = MOUTH_SHAPES[0];
+        if (bEl) bEl.style.transform = '';
+        return;
+      }
+      an.getByteFrequencyData(data);
+      let sum = 0;
+      for (let i=2; i<24; i++) sum += data[i];
+      const level = sum / 22;
+      const mEl = document.getElementById('live-av-mouth');
+      const bEl = document.getElementById('live-av-brows');
+      if (mEl) {
+        const shapeIdx = level < 16 ? 0 : level < 42 ? 1 : level < 82 ? 3 : 2;
+        mEl.innerHTML = MOUTH_SHAPES[shapeIdx];
+      }
+      if (bEl) bEl.style.transform = level > 78 ? 'translateY(-2.8px)' : '';
+      ttsRaf = requestAnimationFrame(loop);
+    };
+    ttsRaf = requestAnimationFrame(loop);
+  } catch {
+    setAvatarLipSync(true);
+  }
+}
+
+async function fetchGeminiTtsWav(fullText, persona){
+  const key = (state.settings.geminiApiKey || '').trim();
+  if (key.length < 10) return null;
+  if (!cachedGeminiTtsModels.length && !cachedGeminiModels.length) {
+    await discoverGeminiModels(key);
+  }
+  const candidates = cachedGeminiTtsModels.length
+    ? cachedGeminiTtsModels.slice(0, 3)
+    : ['gemini-2.5-flash-preview-tts'];
+  const voiceName = persona.id === 'arjun' ? 'Charon' : persona.id === 'elena' ? 'Aoede' : 'Kore';
+  const cacheKey = `${voiceName}:${fullText.slice(0,220)}`;
+  if (ttsCache.has(cacheKey)) return ttsCache.get(cacheKey);
+  const styleHint = state.config.feedbackLang === 'Hinglish'
+    ? 'Speak warmly and naturally in conversational Indian English / Hinglish like a real human interviewer on a video call, NOT robotic:'
+    : 'Speak naturally, warmly, and at a relaxed conversational human pace like a real interviewer on a video call, with natural micro-pauses (NOT robotic):';
+  for (const model of candidates) {
+    try {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: `${styleHint}\n"${fullText}"` }] }],
+          generationConfig: {
+            responseModalities: ['AUDIO'],
+            speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName } } }
+          }
+        })
+      });
+      if (!res.ok) {
+        if (res.status === 401 || res.status === 403) break;
+        continue;
+      }
+      const j = await res.json();
+      const part = j?.candidates?.[0]?.content?.parts?.find(pt => pt.inlineData?.data);
+      if (!part) continue;
+      const mime = String(part.inlineData.mimeType || 'audio/L16;rate=24000');
+      const rateM = mime.match(/rate=(\d+)/i);
+      const rate = rateM ? Number(rateM[1]) : 24000;
+      const wav = /wav|mpeg|mp3|ogg/i.test(mime)
+        ? new Blob([Uint8Array.from(atob(part.inlineData.data), c => c.charCodeAt(0))], { type: mime })
+        : pcmToWavBlob(part.inlineData.data, rate);
+      ttsCache.set(cacheKey, wav);
+      if (ttsCache.size > 16) ttsCache.delete(ttsCache.keys().next().value);
+      state.voiceEngine = `Neural Gemini (${voiceName})`;
+      return wav;
+    } catch { /* try next */ }
+  }
+  return null;
+}
+
+function speakBrowserFallback(fullText, p){
+  if (!('speechSynthesis' in window)) return;
   try {
     speechSynthesis.cancel();
-    const p = getPersona(state.config.avatarId);
-    const u = new SpeechSynthesisUtterance((q.reaction?q.reaction+' ':'')+q.text);
+    const u = new SpeechSynthesisUtterance(fullText);
     const vs = getVoices();
     const pick = (state.settings.preferredVoiceName && vs.find(v=>v.name===state.settings.preferredVoiceName))
-      || vs.find(v=>(p.voice==='male'?/rishi|daniel|alex|david|mark|male/i:/neerja|veena|samantha|zira|karen|aria|sonia|female/i).test(v.name))
-      || vs.find(v=>v.lang.toLowerCase()==='en-in') || vs[0];
+      || vs.find(v=>(p.voice==='male'?/prabhat|rishi|guy|andrew|daniel|alex|male/i:/neerja|aria|sonia|jenny|ava|emma|samantha|karen|female/i).test(v.name))
+      || vs[0];
     if (pick) u.voice = pick;
     u.lang = pick?.lang || 'en-IN';
-    u.rate = p.id==='meera'?0.92:0.96;
-    u.pitch = p.voice==='male'?0.96:1.03;
+    u.rate = p.id==='meera'?0.94:0.97;
+    u.pitch = p.voice==='male'?0.97:1.02;
+    state.voiceEngine = pick ? `Browser (${pick.name.slice(0,22)})` : 'Browser TTS';
     u.onstart = () => { state.avatarStatus='speaking'; updateAvatarHud(); setAvatarLipSync(true); };
     u.onend = u.onerror = () => { state.avatarStatus=state.recOn?'listening':'idle'; updateAvatarHud(); setAvatarLipSync(false); };
     speechSynthesis.speak(u);
   } catch { setAvatarLipSync(false); }
 }
-function stopSpeak(){ setAvatarLipSync(false); if('speechSynthesis' in window)try{speechSynthesis.cancel()}catch{} }
-function speakOneWord(w){if('speechSynthesis' in window)try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(w);u.rate=.85;u.lang='en-IN';speechSynthesis.speak(u)}catch{}}
 
-// ===== CAMERA + MEDIAPIPE (CPU DELEGATE — ZERO GREEN SCREEN!) + MEDIARECORDER =====
+async function speakAvatar(q){
+  if (!state.settings.voiceReadAloud || !q) return;
+  stopSpeak();
+  const p = getPersona(state.config.avatarId);
+  const fullText = ((q.reaction ? q.reaction + ' ' : '') + q.text).trim();
+  if (!fullText) return;
+  const hasGem = (state.settings.geminiApiKey || '').trim().length >= 10;
+  if (state.settings.neuralVoice !== false && hasGem) {
+    state.avatarStatus = 'thinking'; updateAvatarHud();
+    const wav = await fetchGeminiTtsWav(fullText, p);
+    if (wav) {
+      try {
+        if (ttsUrl) try { URL.revokeObjectURL(ttsUrl); } catch {}
+        ttsUrl = URL.createObjectURL(wav);
+        ttsAudio = new Audio(ttsUrl);
+        ttsAudio.onplay = () => { state.avatarStatus='speaking'; updateAvatarHud(); startWaveformLipSync(ttsAudio); };
+        ttsAudio.onended = ttsAudio.onerror = () => { cancelAnimationFrame(ttsRaf); setAvatarLipSync(false); state.avatarStatus=state.recOn?'listening':'idle'; updateAvatarHud(); };
+        await ttsAudio.play();
+        return;
+      } catch { /* fallback below */ }
+    }
+  }
+  speakBrowserFallback(fullText, p);
+}
+
+function stopSpeak(){
+  cancelAnimationFrame(ttsRaf);
+  setAvatarLipSync(false);
+  if (ttsAudio) { try { ttsAudio.pause(); ttsAudio.currentTime = 0; } catch {} ttsAudio = null; }
+  if (ttsCtx) { try { ttsCtx.close(); } catch {} ttsCtx = null; }
+  if ('speechSynthesis' in window) try { speechSynthesis.cancel(); } catch {}
+}
+function speakOneWord(w){if('speechSynthesis' in window)try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(w);u.rate=.86;const v=getVoices()[0];if(v)u.voice=v;u.lang=v?.lang||'en-IN';speechSynthesis.speak(u)}catch{}}
+
+// ===== CAMERA + MEDIAPIPE (BIOMETRIC FULL MESH) + AUDIO + VIDEO RECORDER =====
 let camStream = null, micStream = null, mediaRec = null, recChunks = [], lastAudioUrl = null, lastAudioBlob = null;
+let videoRec = null, videoChunks = [], lastVideoUrl = null, lastVideoId = null;
 let audioCtx = null, analyser = null, audioRaf = null, recObj = null;
 let visionRaf = null, mpFace = null, mpPose = null, mpHands = null, lastVTs = -1;
 let vSamples = [], aStart = 0, aSpoke = false, aLastSp = 0, aBlkLog = false, aPrevE = 0, aLastSpike = 0, aLastBurst = 0, aBlocks = 0, aSpikes = 0, aEnergies = [], aPeak = 0, aBlink = 0, aWasBlink = false, aTouch = 0, aWasTouch = false, aLastTouch = 0, aPrevH = [], aGestSm = 18;
+let aTimeline = [], aLastTlSec = -1, aJawEvents = 0, aLipEvents = 0, aBrowEvents = 0, aGazeDrops = 0, aClosedBlocks = 0, aTilts = [], aWasJaw = false, aWasLip = false, aWasBrow = false, aGazeLowSince = 0, aGazeFlagged = false;
 let aStartVis = performance.now(), timerInt = null;
 
 async function openCameraFallback(facing, devId){
@@ -1078,8 +1432,22 @@ function startVisionLoop(sim){
               m.jaw = clamp(m.lip*.45 + m.brow*.25 + bScore(bl,'jawForward')*90);
               const sm = (bScore(bl,'mouthSmileLeft')+bScore(bl,'mouthSmileRight'))/2;
               m.expr = m.lip>=58?'Lips Pressed':m.jaw>=56?'Jaw Tightness':m.brow>=54?'Brow Tension':sm>=.35?'Warm & Engaged':m.eyeContact>=68?'Calm & Focused':'Looking Away';
-              const tilt = Math.abs(Math.atan2(ro.y-lo.y,ro.x-lo.x)*180/Math.PI);
+              const tiltRaw = Math.atan2(ro.y-lo.y,ro.x-lo.x)*180/Math.PI;
+              const tilt = Math.abs(tiltRaw);
+              m.tiltDeg = Math.round(tiltRaw * 10) / 10;
+              if (state.recOn) aTilts.push(tilt);
               m.posture = pose&&pose.length>=13 ? clamp(100-(Math.abs(pose[11].y-pose[12].y)/Math.max(.1,Math.abs(pose[11].x-pose[12].x)))*240) : clamp(96-tilt*3.5);
+              if (state.recOn) {
+                if (m.jaw >= 54 && !aWasJaw) { aWasJaw=true; aJawEvents++; } else if (m.jaw < 42) aWasJaw=false;
+                if (m.lip >= 50 && !aWasLip) { aWasLip=true; aLipEvents++; } else if (m.lip < 38) aWasLip=false;
+                if (m.brow >= 50 && !aWasBrow) { aWasBrow=true; aBrowEvents++; } else if (m.brow < 38) aWasBrow=false;
+                if (m.eyeContact < 55) {
+                  if (!aGazeLowSince) aGazeLowSince = now;
+                  if (!aGazeFlagged && now - aGazeLowSince > 1500) { aGazeFlagged=true; aGazeDrops++; }
+                } else { aGazeLowSince = 0; aGazeFlagged = false; }
+                // Closed-mouth pressure block: mic energy is elevated while mouth stays nearly shut
+                if (state.liveEnergy >= 26 && m.mouth <= 8 && m.lip >= 38) aClosedBlocks++;
+              }
             }
             if (hands.length) {
               const cur = hands.map(h=>h[9]||h[0]);
@@ -1101,34 +1469,135 @@ function startVisionLoop(sim){
   visionRaf = requestAnimationFrame(tick);
 }
 
+const FACE_OVAL = [10,338,297,332,284,251,389,356,454,323,361,288,397,365,379,378,400,377,152,148,176,149,150,136,172,58,132,93,234,127,162,21,54,103,67,109];
+const JAW_LINE = [234,93,132,58,172,136,150,149,176,148,152,377,400,378,379,365,397,288,361,323,454];
+const L_BROW = [70,63,105,66,107];
+const R_BROW = [336,296,334,293,300];
+const L_EYE = [33,160,158,133,153,144];
+const R_EYE = [362,385,387,263,373,380];
+const OUTER_LIP = [61,146,91,181,84,17,314,405,321,375,291,409,270,269,267,0,37,39,40,185];
+const INNER_LIP = [78,95,88,178,87,14,317,402,318,324,308,415,310,311,312,13,82,81,80,191];
+const HAND_BONES = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
+
+function drawPoly(ctx, pts, idxs, w, h, close=false){
+  ctx.beginPath();
+  idxs.forEach((idx,i)=>{ const p=pts[idx]; if(!p)return; i?ctx.lineTo(p.x*w,p.y*h):ctx.moveTo(p.x*w,p.y*h); });
+  if (close) ctx.closePath();
+  ctx.stroke();
+}
+
 function drawOverlay(cv, vid, f, pose, hands, m){
   const r = vid.getBoundingClientRect();
   const w = Math.max(1,Math.round(r.width)), h = Math.max(1,Math.round(r.height));
   if (cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}
   const ctx = cv.getContext('2d'); ctx.clearRect(0,0,w,h);
-  const teal='rgba(73,194,197,.85)', amb='rgba(243,186,118,.9)';
-  if (pose && pose.length>=13){ctx.strokeStyle=m.posture>=70?teal:amb;ctx.lineWidth=2.4;ctx.setLineDash([6,5]);ctx.beginPath();ctx.moveTo(pose[11].x*w,pose[11].y*h);ctx.lineTo(pose[12].x*w,pose[12].y*h);ctx.stroke();ctx.setLineDash([]);}
-  if (f && f.length>=468){
-    const lp=[61,146,91,181,84,17,314,405,321,375,291,409,270,269,267,0,37,39,40,185];
-    ctx.strokeStyle=m.lip>=55?amb:'rgba(243,247,248,.75)';ctx.lineWidth=1.8;ctx.beginPath();
-    lp.forEach((idx,i)=>i?ctx.lineTo(f[idx].x*w,f[idx].y*h):ctx.moveTo(f[idx].x*w,f[idx].y*h));ctx.closePath();ctx.stroke();
-    if (f.length>=478)[468,473].forEach(idx=>{ctx.fillStyle=m.eyeContact>=68?'#5fd1a0':amb;ctx.beginPath();ctx.arc(f[idx].x*w,f[idx].y*h,3.2,0,Math.PI*2);ctx.fill();});
+  const mode = state.settings.faceHudMode || 'full';
+  if (mode === 'off') return;
+
+  const teal = 'rgba(73,194,197,.78)';
+  const good = 'rgba(95,209,160,.9)';
+  const amb = 'rgba(243,186,118,.92)';
+  const red = 'rgba(242,107,94,.95)';
+
+  // 1) Shoulders & posture tilt axis
+  if (pose && pose.length>=13){
+    ctx.strokeStyle = m.posture>=72 ? teal : amb;
+    ctx.lineWidth = 2.4; ctx.setLineDash([6,5]);
+    ctx.beginPath(); ctx.moveTo(pose[11].x*w,pose[11].y*h); ctx.lineTo(pose[12].x*w,pose[12].y*h); ctx.stroke();
+    ctx.setLineDash([]);
+    [pose[11], pose[12]].forEach(pt => { ctx.fillStyle = m.posture>=72?teal:amb; ctx.beginPath(); ctx.arc(pt.x*w,pt.y*h,4,0,Math.PI*2); ctx.fill(); });
   }
-  hands.forEach(hd=>{ctx.fillStyle='rgba(243,201,139,.88)';[0,4,8,12,16,20].forEach(i=>{if(hd[i]){ctx.beginPath();ctx.arc(hd[i].x*w,hd[i].y*h,3,0,Math.PI*2);ctx.fill();}})});
+
+  if (f && f.length>=468){
+    if (mode === 'full') {
+      // Face oval mesh (subtle)
+      ctx.strokeStyle = 'rgba(220,240,242,.28)'; ctx.lineWidth = 1.2;
+      drawPoly(ctx, f, FACE_OVAL, w, h, true);
+      // Jawline contour (glows amber/red on jaw clench!)
+      ctx.strokeStyle = m.jaw>=55 ? red : m.jaw>=40 ? amb : 'rgba(73,194,197,.5)';
+      ctx.lineWidth = m.jaw>=45 ? 2.6 : 1.5;
+      drawPoly(ctx, f, JAW_LINE, w, h, false);
+      // Eyebrows (glows on brow tension/furrow!)
+      ctx.strokeStyle = m.brow>=50 ? red : m.brow>=36 ? amb : 'rgba(243,247,248,.58)';
+      ctx.lineWidth = m.brow>=42 ? 2.5 : 1.6;
+      drawPoly(ctx, f, L_BROW, w, h, false);
+      drawPoly(ctx, f, R_BROW, w, h, false);
+      // Eye contours
+      ctx.strokeStyle = m.eyeContact>=68 ? 'rgba(95,209,160,.75)' : amb;
+      ctx.lineWidth = 1.4;
+      drawPoly(ctx, f, L_EYE, w, h, true);
+      drawPoly(ctx, f, R_EYE, w, h, true);
+      // Nose bridge vertical axis (shows head tilt clearly)
+      ctx.strokeStyle = Math.abs(m.tiltDeg||0)>8 ? amb : 'rgba(255,255,255,.32)';
+      ctx.lineWidth = 1.2; ctx.setLineDash([3,3]);
+      ctx.beginPath(); ctx.moveTo(f[10].x*w, f[10].y*h); ctx.lineTo(f[152].x*w, f[152].y*h); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    // Outer + inner lips (vivid coral-red on lip compression!)
+    ctx.strokeStyle = m.lip>=52 ? red : m.lip>=36 ? amb : 'rgba(243,247,248,.82)';
+    ctx.lineWidth = m.lip>=45 ? 2.6 : 1.8;
+    drawPoly(ctx, f, OUTER_LIP, w, h, true);
+    if (mode === 'full') {
+      ctx.lineWidth = 1.2;
+      drawPoly(ctx, f, INNER_LIP, w, h, true);
+    }
+    // Iris gaze crosshairs
+    if (f.length>=478) {
+      [468,473].forEach(idx => {
+        const px=f[idx].x*w, py=f[idx].y*h;
+        ctx.fillStyle = m.eyeContact>=68 ? good : amb;
+        ctx.beginPath(); ctx.arc(px,py,3.2,0,Math.PI*2); ctx.fill();
+        if (mode === 'full') {
+          ctx.strokeStyle = m.eyeContact>=68 ? good : amb;
+          ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(px-6,py); ctx.lineTo(px+6,py); ctx.moveTo(px,py-6); ctx.lineTo(px,py+6); ctx.stroke();
+        }
+      });
+    }
+  }
+
+  // Full 21-point hand skeleton bones + fingertips + face-touch ring
+  hands.forEach(hd => {
+    if (mode === 'full') {
+      ctx.strokeStyle = 'rgba(243,201,139,.65)'; ctx.lineWidth = 1.8;
+      HAND_BONES.forEach(([a,b]) => {
+        if (!hd[a]||!hd[b]) return;
+        ctx.beginPath(); ctx.moveTo(hd[a].x*w,hd[a].y*h); ctx.lineTo(hd[b].x*w,hd[b].y*h); ctx.stroke();
+      });
+    }
+    [0,4,8,12,16,20].forEach(i => {
+      if (!hd[i]) return;
+      ctx.fillStyle = 'rgba(243,201,139,.92)';
+      ctx.beginPath(); ctx.arc(hd[i].x*w,hd[i].y*h,3.2,0,Math.PI*2); ctx.fill();
+    });
+    if (f && f[1] && hd[8] && Math.hypot(hd[8].x-f[1].x, hd[8].y-f[1].y) < .14) {
+      ctx.strokeStyle = red; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.arc(hd[8].x*w, hd[8].y*h, 13, 0, Math.PI*2); ctx.stroke();
+    }
+  });
 }
 
 function stopCamera(){
   if (visionRaf){cancelAnimationFrame(visionRaf);visionRaf=null;}
   if (camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null;}
   state.camOn=false; state.simOn=false; state.camStatus='Camera off';
-  state.vision={faceVisible:false,eyeContact:0,jaw:0,lip:0,brow:0,mouth:0,posture:0,gesture:0,touches:0,blink:0,expr:'Camera off',sim:false};
+  state.vision={faceVisible:false,eyeContact:0,jaw:0,lip:0,brow:0,mouth:0,posture:0,gesture:0,tiltDeg:0,touches:0,blink:0,expr:'Camera off',sim:false};
+  const ov=document.getElementById('self-ov'); if(ov){const c=ov.getContext('2d');if(c)c.clearRect(0,0,ov.width,ov.height);}
 }
 
 function getVisSummary(){
-  if (!vSamples.length) return { eye:0,jaw:0,lip:0,brow:0,mouth:0,posture:0,gesture:0,touches:aTouch,blink:0,expr:'No camera data',samples:0 };
+  if (!vSamples.length) return { eye:0,jaw:0,lip:0,brow:0,mouth:0,posture:0,gesture:0,tiltDeg:0,touches:aTouch,blink:0,jawEvents:0,lipEvents:0,browEvents:0,gazeDrops:0,closedBlocks:0,timeline:[],expr:'No camera data',samples:0 };
   const avg = fn => Math.round(vSamples.reduce((a,m)=>a+fn(m),0)/vSamples.length);
   const fq = {}; vSamples.forEach(s=>fq[s.expr]=(fq[s.expr]||0)+1);
-  return { eye:avg(m=>m.eyeContact), jaw:avg(m=>m.jaw), lip:avg(m=>m.lip), brow:avg(m=>m.brow), mouth:avg(m=>m.mouth), posture:avg(m=>m.posture), gesture:avg(m=>m.gesture), touches:aTouch, blink:avg(m=>m.blink), expr:Object.entries(fq).sort((a,b)=>b[1]-a[1])[0]?.[0]||'Calm', samples:vSamples.length };
+  const tiltAvg = aTilts.length ? Math.round((aTilts.reduce((a,b)=>a+b,0)/aTilts.length)*10)/10 : 0;
+  return {
+    eye:avg(m=>m.eyeContact), jaw:avg(m=>m.jaw), lip:avg(m=>m.lip), brow:avg(m=>m.brow),
+    mouth:avg(m=>m.mouth), posture:avg(m=>m.posture), gesture:avg(m=>m.gesture),
+    tiltDeg:tiltAvg, touches:aTouch, blink:avg(m=>m.blink),
+    jawEvents:aJawEvents, lipEvents:aLipEvents, browEvents:aBrowEvents, gazeDrops:aGazeDrops, closedBlocks:aClosedBlocks,
+    timeline:aTimeline.slice(-90),
+    expr:Object.entries(fq).sort((a,b)=>b[1]-a[1])[0]?.[0]||'Calm', samples:vSamples.length
+  };
 }
 
 // ===== SEPARATE AUDIO-ONLY RECORDING (NEVER TOUCHES <video>!) =====
@@ -1140,25 +1609,36 @@ function stopAudioEngine(){
 }
 
 function stopRecorderAndGetBlob(){
-  return new Promise(resolve => {
-    if (!mediaRec || mediaRec.state === 'inactive') {
-      if (micStream){micStream.getTracks().forEach(t=>t.stop());micStream=null;}
-      resolve(null); return;
-    }
+  const stopAudio = new Promise(resolve => {
+    if (!mediaRec || mediaRec.state === 'inactive') { resolve(null); return; }
     mediaRec.onstop = () => {
-      const mime = mediaRec.mimeType || 'audio/webm';
+      const mime = mediaRec?.mimeType || 'audio/webm';
       const blob = recChunks.length ? new Blob(recChunks, { type: mime }) : null;
-      if (micStream){micStream.getTracks().forEach(t=>t.stop());micStream=null;}
       mediaRec = null;
       resolve(blob);
     };
     try { mediaRec.stop(); } catch { resolve(null); }
+  });
+  const stopVideo = new Promise(resolve => {
+    if (!videoRec || videoRec.state === 'inactive') { resolve(null); return; }
+    videoRec.onstop = () => {
+      const mime = videoRec?.mimeType || 'video/webm';
+      const blob = videoChunks.length ? new Blob(videoChunks, { type: mime }) : null;
+      videoRec = null;
+      resolve(blob);
+    };
+    try { videoRec.stop(); } catch { resolve(null); }
+  });
+  return Promise.all([stopAudio, stopVideo]).then(([audioBlob, videoBlob]) => {
+    if (micStream){micStream.getTracks().forEach(t=>t.stop());micStream=null;}
+    return { audioBlob, videoBlob };
   });
 }
 
 async function startAudioEngine(labOnly=false){
   stopAudioEngine();
   aStart=performance.now(); aSpoke=false; aLastSp=aStart; aBlkLog=false; aPrevE=0; aLastSpike=0; aLastBurst=0; aBlocks=0; aSpikes=0; aEnergies=[]; aPeak=0;
+  aTimeline=[]; aLastTlSec=-1; aJawEvents=0; aLipEvents=0; aBrowEvents=0; aGazeDrops=0; aClosedBlocks=0; aTilts=[]; aWasJaw=false; aWasLip=false; aWasBrow=false; aGazeLowSince=0; aGazeFlagged=false;
   state.tFinal=''; state.tInterim=''; state.blocks=0; state.spikes=0; state.isSilentBlock=false; state.calmCue=null; state.audioErr=null;
   // ALWAYS open a fresh audio-only stream so webcam <video> track is NEVER disturbed!
   try {
@@ -1168,7 +1648,7 @@ async function startAudioEngine(labOnly=false){
     return false;
   }
 
-  // Real MediaRecorder captures voice EVEN in Electron where webkitSpeechRecognition fails!
+  // 1) Compact audio-only MediaRecorder (sent cleanly to Gemini)
   if (!labOnly && window.MediaRecorder) {
     recChunks = [];
     const mime = ['audio/webm;codecs=opus','audio/webm','audio/mp4'].find(t => MediaRecorder.isTypeSupported?.(t)) || '';
@@ -1177,6 +1657,22 @@ async function startAudioEngine(labOnly=false){
       mediaRec.ondataavailable = e => { if (e.data && e.data.size > 0) recChunks.push(e.data); };
       mediaRec.start(250);
     } catch { mediaRec = null; }
+
+    // 2) Full Video + Audio MediaRecorder (watch yourself back & download .webm!)
+    videoChunks = [];
+    if (state.camOn && camStream && state.settings.recordVideo !== false) {
+      try {
+        const vt = camStream.getVideoTracks()[0];
+        const at = micStream.getAudioTracks()[0];
+        if (vt && vt.readyState === 'live') {
+          const combo = new MediaStream(at ? [vt, at] : [vt]);
+          const vmime = ['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(t => MediaRecorder.isTypeSupported?.(t)) || '';
+          videoRec = vmime ? new MediaRecorder(combo, { mimeType: vmime, videoBitsPerSecond: 650000 }) : new MediaRecorder(combo);
+          videoRec.ondataavailable = e => { if (e.data && e.data.size > 0) videoChunks.push(e.data); };
+          videoRec.start(500);
+        }
+      } catch { videoRec = null; }
+    }
   }
 
   const AC = window.AudioContext || window.webkitAudioContext;
@@ -1253,6 +1749,11 @@ async function startAudioEngine(labOnly=false){
       }
       const ep=document.getElementById('live-en'); if(ep) ep.textContent=en+'%';
       const bs=document.getElementById('live-bs'); if(bs) bs.textContent=`Blocks: ${aBlocks} • Bursts: ${aSpikes}`;
+      const secNow = Math.floor((now - aStart) / 1000);
+      if (secNow > aLastTlSec && secNow <= 180) {
+        aLastTlSec = secNow;
+        aTimeline.push({ t: secNow, en, jaw: state.vision.jaw || 0, lip: state.vision.lip || 0, eye: state.vision.eyeContact || 0 });
+      }
       updateCamHud();
     }
     audioRaf=requestAnimationFrame(loop);
@@ -1267,10 +1768,10 @@ function updateAvatarHud(){
   const eq = document.getElementById('av-eq'), cap = document.getElementById('av-cap');
   const p = getPersona(state.config.avatarId), q = state.question;
   if (st) st.className = 'stage ' + (state.avatarStatus==='speaking'?'speaking':state.avatarStatus==='listening'?'listening':'');
-  if (lbl) lbl.textContent = `${p.name.split(' ')[0]} • ${state.analyzing?'Listening to your audio…':state.avatarStatus==='speaking'?'Speaking…':state.avatarStatus==='listening'?'Listening closely':state.loadingQ?'Thinking…':'Ready'}`;
+  if (lbl) lbl.textContent = `${p.name.split(' ')[0]} • ${state.analyzing?'Analyzing audio, pressure & grammar…':state.avatarStatus==='speaking'?'Speaking…':state.avatarStatus==='listening'?'Listening closely':state.loadingQ?'Thinking…':'Ready'}`;
   if (eq) eq.innerHTML = state.avatarStatus==='speaking'?'<span class="eq"><span></span><span></span><span></span><span></span></span>':`<span class="dot ${state.avatarStatus==='listening'?'rec':''}"></span>`;
   if (cap) {
-    if (state.analyzing || state.loadingQ) cap.innerHTML = `<p class="cap-q">${state.analyzing?'Analyzing your voice, stammers & psychology with Gemini…':'Preparing a smart follow-up cross-question…'}</p>`;
+    if (state.analyzing || state.loadingQ) cap.innerHTML = `<p class="cap-q">${state.analyzing?'Auditing pressure words, pauses, grammar & biometrics…':'Preparing a sharp follow-up cross-question…'}</p>`;
     else if (q) cap.innerHTML = `${q.reaction?`<p class="cap-react">${esc(q.reaction)}</p>`:''}<p class="cap-q">${esc(q.text)}</p>`;
   }
   const spBtn = document.getElementById('av-speak');
@@ -1279,13 +1780,29 @@ function updateAvatarHud(){
 
 function updateCamHud(){
   const lbl = document.getElementById('cam-status'), dot = document.getElementById('cam-dot'), cue = document.getElementById('cam-cue');
-  if (lbl) lbl.textContent = state.recOn ? `Recording • ${Math.floor(state.elapsed)}s` : state.camStatus;
+  const offBtn = document.getElementById('cam-off'), hudBtn = document.getElementById('cam-hud-mode'), togBtn = document.getElementById('btn-cam-toggle');
+  const recVidTag = state.recOn && videoRec ? ' • REC VIDEO' : '';
+  if (lbl) lbl.textContent = state.recOn ? `Recording${recVidTag} • ${Math.floor(state.elapsed)}s` : state.camStatus;
   if (dot) dot.className = 'dot ' + (state.recOn ? 'rec' : '');
+  if (offBtn) {
+    offBtn.classList.toggle('hidden', !state.camOn && !state.simOn);
+    offBtn.textContent = state.simOn ? 'Exit Sim' : 'Turn Off';
+  }
+  if (hudBtn) {
+    hudBtn.classList.toggle('hidden', !state.camOn);
+    const md = state.settings.faceHudMode || 'full';
+    hudBtn.textContent = 'Mesh: ' + (md==='full'?'Full':md==='minimal'?'Min':'Off');
+  }
+  if (togBtn) {
+    togBtn.textContent = state.camOn ? 'Camera Off' : 'Camera On';
+    togBtn.className = 'btn ' + (state.camOn ? 'btn-secondary' : 'btn-soft');
+  }
   if (cue) {
     if (state.settings.gentleCues && (state.isSilentBlock || state.calmCue)) {
-      cue.innerHTML = `<div class="cue-bar"><span class="bring"></span><span>${esc(state.isSilentBlock?'No rush — exhale softly, drop your jaw, ease in.':state.calmCue)}</span></div>`;
-    } else if (state.camOn && state.vision.faceVisible) cue.innerHTML = `<span class="hud-pill">${esc(state.vision.expr)}</span>`;
-    else cue.innerHTML = '';
+      cue.innerHTML = `<div class="cue-bar"><span class="bring"></span><span>${esc(state.isSilentBlock?'Silent block — exhale softly, drop jaw, restart lightly.':state.calmCue)}</span></div>`;
+    } else if (state.camOn && state.vision.faceVisible) {
+      cue.innerHTML = `<span class="hud-pill">${esc(state.vision.expr)} • Tilt ${state.vision.tiltDeg||0}°</span>`;
+    } else cue.innerHTML = '';
   }
 }
 
@@ -1331,15 +1848,41 @@ function syncCallButtons(){
   if (qHdr) qHdr.textContent = `Video Call with ${getPersona(state.config.avatarId).name} • Q${Math.min(state.turns.length+1,state.config.questionLimit)} of ${state.config.questionLimit}`;
 }
 
+function renderTimelineSVG(tl){
+  if (!Array.isArray(tl) || tl.length < 2) return '';
+  const w=440, h=96, pad=10;
+  const x = i => pad + (i / (tl.length - 1)) * (w - pad*2);
+  const y = v => h - pad - (Math.max(0, Math.min(100, v)) / 100) * (h - pad*2);
+  const path = key => tl.map((pt,i) => `${i?'L':'M'}${x(i).toFixed(1)},${y(pt[key]||0).toFixed(1)}`).join(' ');
+  return `
+  <div class="tl-wrap stack-xs">
+    <div class="row-between xs"><strong class="b">Second-by-Second Biometric &amp; Voice Timeline</strong><span class="muted">${tl.length}s</span></div>
+    <svg viewBox="0 0 ${w} ${h}" style="width:100%;height:96px;display:block">
+      <line x1="${pad}" y1="${y(50)}" x2="${w-pad}" y2="${y(50)}" stroke="var(--border)" stroke-dasharray="4 4"/>
+      <path d="${path('en')}" fill="none" stroke="#0f6b6e" stroke-width="2.2"/>
+      <path d="${path('lip')}" fill="none" stroke="#d13a2f" stroke-width="2"/>
+      <path d="${path('jaw')}" fill="none" stroke="#c4682b" stroke-width="1.8" stroke-dasharray="4 3"/>
+      <path d="${path('eye')}" fill="none" stroke="#2d7a55" stroke-width="1.6" opacity=".75"/>
+    </svg>
+    <div class="row xs muted">
+      <span style="color:#0f6b6e;font-weight:600">— Voice Energy</span>
+      <span style="color:#d13a2f;font-weight:600">— Lip Press</span>
+      <span style="color:#c4682b;font-weight:600">-- Jaw Tension</span>
+      <span style="color:#2d7a55;font-weight:600">— Eye Contact</span>
+    </div>
+  </div>`;
+}
+
 function updateTranscriptBox(){
   const el = document.getElementById('live-trans');
   if (!el) return;
+  const lt = state.lastTurn;
   const txt = [state.tFinal, state.tInterim].filter(Boolean).join(' ');
   el.innerHTML = txt
-    ? renderPhoneticHTML(state.tFinal, state.tInterim)
+    ? renderPhoneticHTML(state.tFinal, state.tInterim, (!state.recOn && lt?.text === state.tFinal) ? (lt.pressureMoments||[]) : [], (!state.recOn && lt?.text === state.tFinal) ? (lt.ltIssues||[]) : [])
     : state.recOn
-      ? `<span class="sec sm">🎙 Recording your voice cleanly… ${window.vaaniLensDesktop ? 'Gemini AI will transcribe verbatim (including English/Hinglish & stammers) when you click <b>Finish Answer</b>.' : 'Live words appear here as you speak.'}</span>`
-      : `<span class="muted sm">Click <b>Start Answering</b> to speak (or <b>Type Answer</b>). Highlighted <code>/k/ /g/</code> &amp; <code>/p/ /b/</code> words are clickable for IPA + softer swaps.</span>`;
+      ? `<span class="sec sm">🎙 Recording your voice${videoRec?' + video':''}… Gemini listens verbatim for exact pressure words (including numbers like <code>2021</code>), repetitions &amp; pauses.</span>`
+      : `<span class="muted sm">Click <b>Start Answering</b> to speak (or <b>Type Answer</b>). Red boxes = <b>actual heard pressure</b>; orange = repetitions; teal/amber = sound risks.</span>`;
   el.querySelectorAll('[data-word]').forEach(btn => btn.onclick = () => openWordCoach(btn.dataset.word));
 }
 
@@ -1348,29 +1891,74 @@ function updateLastTurnPanel(){
   if (!el) return;
   const t = state.lastTurn;
   if (!t) { el.innerHTML = ''; return; }
+  const pm = Array.isArray(t.pressureMoments) ? t.pressureMoments : [];
+  const lt = Array.isArray(t.ltIssues) ? t.ltIssues : [];
   el.innerHTML = `
   <div class="card stack-sm">
-    <div class="row-between"><h3>Answer #${state.turns.length} Feedback &amp; Coaching</h3><span class="badge b-psych">${esc(t.psych.state)}</span></div>
-    ${t.audioUrl ? `<audio controls src="${t.audioUrl}" aria-label="Replay your recorded answer"></audio>` : ''}
-    <div class="row xs muted"><span>Fluency <strong class="mono">${t.speech.fluency}</strong></span>•<span>Psych <strong class="mono">${t.psych.overall}</strong></span>•<span>VADER <strong class="mono">${t.psych.vader>=0?'+':''}${t.psych.vader.toFixed(2)}</strong></span>•<span>${t.speech.wpm} WPM</span></div>
-    ${t.voiceObs ? `<div class="card-sub xs sec"><strong>Voice &amp; Speech Analysis:</strong> ${esc(t.voiceObs)}</div>` : ''}
-    ${t.psychObs ? `<div class="card-sub xs sec"><strong>Psychology &amp; Mindset:</strong> ${esc(t.psychObs)}</div>` : ''}
+    <div class="row-between">
+      <h3>Answer #${state.turns.length} Clinical Audit ${state.settings.strictMode!==false?'(Strict)':''}</h3>
+      <span class="badge b-psych">${esc(t.psych.state)}</span>
+    </div>
+    ${t.videoUrl
+      ? `<div class="stack-xs">
+           <video class="vid-replay" controls playsinline src="${t.videoUrl}" aria-label="Replay your recorded answer video"></video>
+           <div class="row-between xs muted">
+             <span>Your recorded video (stored locally in IndexedDB)</span>
+             <a class="btn btn-secondary xs" href="${t.videoUrl}" download="vaanilens-${t.id}.webm">⬇ Download Video (.webm)</a>
+           </div>
+         </div>`
+      : (t.audioUrl ? `<audio controls src="${t.audioUrl}" aria-label="Replay your recorded answer"></audio>` : '')}
+    <div class="row xs muted">
+      <span>Fluency <strong class="mono">${t.speech.fluency}</strong></span>•
+      <span>Psych <strong class="mono">${t.psych.overall}</strong></span>•
+      <span>VADER <strong class="mono">${t.psych.vader>=0?'+':''}${t.psych.vader.toFixed(2)}</strong></span>•
+      <span>${t.speech.wpm} WPM</span>•
+      <span>Heard Pressure <strong class="mono" style="color:${pm.length?'var(--focus)':'var(--good)'}">${pm.length}</strong></span>•
+      <span>Reps <strong class="mono">${t.speech.reps}</strong></span>•
+      <span>Fillers <strong class="mono">${t.speech.fillers}</strong></span>•
+      <span>Grammar <strong class="mono">${lt.length}</strong></span>
+    </div>
+    ${t.vis?.samples ? `<div class="row xs muted">
+      <span>Jaw spikes <strong class="mono">${t.vis.jawEvents||0}</strong></span>•
+      <span>Lip press spikes <strong class="mono">${t.vis.lipEvents||0}</strong></span>•
+      <span>Brow tension spikes <strong class="mono">${t.vis.browEvents||0}</strong></span>•
+      <span>Gaze drops <strong class="mono">${t.vis.gazeDrops||0}</strong></span>•
+      <span>Closed-mouth blocks <strong class="mono">${t.vis.closedBlocks||0}</strong></span>•
+      <span>Avg tilt <strong class="mono">${t.vis.tiltDeg||0}°</strong></span>
+    </div>` : ''}
+    ${pm.length ? `<div class="card-sub stack-xs"><strong class="xs" style="color:var(--focus)">🔴 Exact Pressure / Stammer Moments Heard (${pm.length}):</strong><div class="row" style="gap:.36rem">${pm.slice(0,12).map(m=>`<span class="badge b-measured" title="${esc(m.note||'')}">${esc(m.word)} • ${esc(String(m.type||'pressure').replace(/_/g,' '))} (${esc(m.severity||'med')})</span>`).join('')}</div>${pm.slice(0,4).map(m=>`<div class="xs sec">• <strong>${esc(m.word)}:</strong> ${esc(m.note||'')}</div>`).join('')}</div>` : ''}
+    ${lt.length ? `<div class="card-sub stack-xs"><strong class="xs" style="color:#6d28d9">Grammar &amp; Repetition Check (LanguageTool Free API):</strong>${lt.slice(0,4).map(g=>`<div class="xs sec">• <code>${esc(g.word)}</code> — ${esc(g.msg)}${g.fix?` → try <strong>${esc(g.fix)}</strong>`:''}</div>`).join('')}</div>` : ''}
+    ${t.vis?.timeline?.length >= 2 ? renderTimelineSVG(t.vis.timeline) : ''}
+    ${t.voiceObs ? `<div class="card-sub xs sec"><strong>Clinical Voice Diagnosis:</strong> ${esc(t.voiceObs)}</div>` : ''}
+    ${t.psychObs ? `<div class="card-sub xs sec"><strong>Psychology &amp; Composure:</strong> ${esc(t.psychObs)}</div>` : ''}
     <ul class="stack-xs">${t.pts.slice(0,4).map(pt=>`<li class="c-item"><span class="cdot ${pt.sev}"></span><div class="xs"><div class="b">${esc(pt.t)}</div><div class="sec">${esc(pt.a)}</div></div></li>`).join('')}</ul>
-    ${t.betterAnswer ? `<div class="model-box"><div class="xs b" style="color:var(--good);margin-bottom:3px">Smoother, More Confident Way to Say It:</div><p class="xs">${esc(t.betterAnswer)}</p></div>` : ''}
+    ${t.betterAnswer ? `<div class="model-box"><div class="xs b" style="color:var(--good);margin-bottom:3px">Sharper, Cleaner Version (Soft Onsets):</div><p class="xs">${esc(t.betterAnswer)}</p></div>` : ''}
   </div>`;
 }
 
-// ===== SUBMIT ANSWER (GEMINI AUDIO-NATIVE + ZERO <video> DESTRUCTION!) =====
+// ===== SUBMIT ANSWER (GEMINI AUDIO + LANGUAGETOOL + VIDEO SAVED IN INDEXEDDB!) =====
 async function finishAnswer(mode){
   if (!state.question || state.analyzing) return;
   clearInterval(timerInt);
   const dur = mode==='voice' ? Math.max(1,(performance.now()-aStart)/1000) : Math.max(8, state.typedVal.trim().split(/\s+/).length*0.48);
   stopAudioEngine();
-  const audioBlob = mode==='voice' ? await stopRecorderAndGetBlob() : null;
+  const recRes = mode==='voice' ? await stopRecorderAndGetBlob() : { audioBlob:null, videoBlob:null };
+  const audioBlob = recRes?.audioBlob || null;
+  const videoBlob = recRes?.videoBlob || null;
+  const turnId = 't-' + Date.now();
+  let curAudioUrl = null, curVideoUrl = null;
   if (audioBlob && audioBlob.size > 300) {
     lastAudioBlob = audioBlob;
     if (lastAudioUrl) try { URL.revokeObjectURL(lastAudioUrl); } catch {}
     lastAudioUrl = URL.createObjectURL(audioBlob);
+    curAudioUrl = lastAudioUrl;
+  }
+  if (videoBlob && videoBlob.size > 1000) {
+    lastVideoId = turnId;
+    if (lastVideoUrl) try { URL.revokeObjectURL(lastVideoUrl); } catch {}
+    lastVideoUrl = URL.createObjectURL(videoBlob);
+    curVideoUrl = lastVideoUrl;
+    idbSaveClip(turnId, videoBlob).catch(()=>{});
   }
 
   let finalText = (mode==='typed' ? state.typedVal.trim() : [state.tFinal,state.tInterim].filter(Boolean).join(' ').trim() || state.typedVal.trim());
@@ -1379,7 +1967,7 @@ async function finishAnswer(mode){
 
   if (!hasGemini && !finalText) {
     if (audioBlob && audioBlob.size > 800) {
-      state.audioErr = 'Audio recorded! Inside the Desktop App, add your FREE Gemini API key in Settings (⚙) so the AI actually hears & transcribes your voice — or click Type Answer right now.';
+      state.audioErr = 'Audio recorded! Add your FREE Gemini API key in Settings (⚙) so the AI hears your exact words & pressure spots — or click Type Answer.';
     } else {
       state.audioErr = 'No words captured. Check Windows Mic privacy settings or click Type Answer.';
     }
@@ -1403,6 +1991,7 @@ async function finishAnswer(mode){
     if (gem?.transcript) finalText = gem.transcript;
   }
 
+  const ltIssues = finalText ? await checkLanguageTool(finalText) : [];
   state.analyzing = false;
 
   if (!finalText) {
@@ -1413,38 +2002,58 @@ async function finishAnswer(mode){
     return;
   }
 
-  const toks = finalText.split(/\s+/).filter(Boolean);
-  let reps = 0, fils = 0;
-  for (let i=0;i<toks.length;i++){
-    const n=normW(toks[i]);
-    if (i>0 && n && n===normW(toks[i-1])) reps++;
-    if (FILLERS.has(n)) fils++;
-  }
-  const wpm = Math.round((toks.length/dur)*60);
-  const fluency = clamp(96 - Math.min(24,aBlocks*6) - Math.min(20,reps*5) - Math.min(16,fils*2.5) - Math.min(14,aSpikes*2.5) - (Math.abs(wpm-state.settings.targetWpm)>35?8:0), 32, 99);
-  const speech = { wpm, words:toks.length, dur:Number(dur.toFixed(1)), blocks:aBlocks, reps, fillers:fils, spikes:aSpikes, fluency };
+  const dis = detectTextDisfluencies(finalText);
+  const wpm = Math.round((dis.total/dur)*60);
+  const pressureMoments = Array.isArray(gem?.pressureMoments) ? gem.pressureMoments.filter(m => m && m.word) : [];
+  const highPress = pressureMoments.filter(m => m.severity === 'high').length;
+  // Strict, honest clinical fluency formula — zero inflated floor!
+  const acousticFlu = clamp(
+    94
+    - Math.min(28, aBlocks * 7)
+    - Math.min(22, dis.reps * 6)
+    - Math.min(18, dis.fillers * 3)
+    - Math.min(18, aSpikes * 3)
+    - Math.min(22, pressureMoments.length * 3.5 + highPress * 3)
+    - Math.min(12, (vis.closedBlocks || 0) * 4)
+    - (Math.abs(wpm - state.settings.targetWpm) > 35 ? 10 : Math.abs(wpm - state.settings.targetWpm) > 22 ? 5 : 0),
+    20, 96
+  );
+  const fluency = (typeof gem?.voiceScore === 'number' && gem.voiceScore >= 0 && gem.voiceScore <= 100)
+    ? Math.round(acousticFlu * 0.5 + gem.voiceScore * 0.5)
+    : acousticFlu;
+  const speech = {
+    wpm, words:dis.total, dur:Number(dur.toFixed(1)),
+    blocks:aBlocks, reps:dis.reps, fillers:dis.fillers, spikes:aSpikes,
+    pressureCount:pressureMoments.length, grammarCount:ltIssues.length,
+    fluency
+  };
   const psych = analyzePsychology(finalText, speech, vis);
-  const flags = extractFlags(finalText, 12);
+  const flags = extractFlags(finalText, 16);
 
   const pts = [];
   if (Array.isArray(gem?.improvementAdvice) && gem.improvementAdvice.length) {
     gem.improvementAdvice.slice(0,4).forEach((adv, idx) => {
-      pts.push({ sev: idx===0?'focus':'improve', area: idx===0?'Speech':idx===1?'Mindset':'Interview', t: idx===0?'Voice & Fluency Advice':idx===1?'Psychology & Confidence':'How to Answer Better', a: String(adv) });
+      pts.push({ sev: idx===0?'focus':'improve', area: idx===0?'Speech':idx===1?'Mindset':'Interview', t: idx===0?'Exact Speech Fix':idx===1?'Psychology & Body Language':'Interview Content Gap', a: String(adv) });
     });
   } else {
-    if (aBlocks===0 && reps===0) pts.push({sev:'good',area:'Voice',t:'Steady, smooth airflow',a:'Zero hard mid-sentence blocks or repetitions detected.'});
-    else pts.push({sev:'focus',area:'Voice',t:`${aBlocks} brief pause${aBlocks===1?'':'s'} detected`,a:'Exhale gently for 1 second before restarting instead of pushing air.'});
+    if (aBlocks===0 && dis.reps===0 && aSpikes===0) pts.push({sev:'good',area:'Voice',t:'Low measured acoustic stress',a:'No hard silence blocks, repetitions, or high-frequency pressure bursts caught.'});
+    else pts.push({sev:'focus',area:'Voice',t:`${aBlocks} block(s) • ${aSpikes} spike(s) • ${dis.reps} repetition(s)`,a:'Cut vocal pressure before consonants — drop your jaw and release on soft exhale.'});
+    const nums = flags.filter(f => f.spoken);
+    if (nums.length) pts.push({sev:'improve',area:'Numbers',t:`Hidden number pressure: ${nums.slice(0,3).map(x=>`${x.word} (${x.spoken})`).join(', ')}`,a:'Numbers like 2021 ("twenty twenty-one") carry double /t/ plosive pressure — pause half a beat before saying them.'});
     const vel = flags.filter(f=>f.category==='velar');
-    if (vel.length) pts.push({sev:'improve',area:'Articulation',t:`Back-of-mouth (/k/ /g/): ${vel.slice(0,3).map(x=>'"'+x.word+'"').join(', ')}`,a:'Tap highlighted words for real IPA audio & Datamuse softer swaps.'});
-    if (psych.hedges.length>=2) pts.push({sev:'improve',area:'Psychology',t:`Hedging words (${psych.hedges.slice(0,3).join(', ')})`,a:'Replace "maybe / I think" with calm, direct ownership.'});
-    if (vis.samples>0) pts.push({sev:vis.eye>=70?'good':'improve',area:'Eyes',t:`Eye contact ${vis.eye}% • Jaw tension ${vis.jaw}%`,a:vis.jaw>=55?'Drop your jaw slightly to soften pressure.':'Great natural lens focus.'});
+    if (vel.length) pts.push({sev:'improve',area:'Articulation',t:`Back-of-mouth (/k/ /g/): ${vel.slice(0,3).map(x=>'"'+x.word+'"').join(', ')}`,a:'Tap highlighted words for real IPA audio & softer swaps.'});
+    if (vis.samples>0) pts.push({sev:(vis.eye>=70&&vis.jaw<=45&&vis.lip<=45)?'good':'improve',area:'Biometrics',t:`Eye ${vis.eye}% • Jaw ${vis.jaw}% (${vis.jawEvents} spikes) • Lip ${vis.lip}% (${vis.lipEvents} spikes)`,a:vis.lip>=45||vis.jaw>=45?'Excess facial tension detected — relax lower lip & jaw before speaking.':'Controlled eye contact and relaxed jaw.'});
   }
 
   const turn = {
-    id:'t-'+Date.now(), q:state.question, text:finalText, speech, vis, psych, flags, pts,
-    audioUrl: mode==='voice' ? lastAudioUrl : null,
+    id: turnId, q: state.question, text: finalText, speech, vis, psych, flags, pts,
+    pressureMoments, ltIssues,
+    hasVideo: !!curVideoUrl,
+    audioUrl: mode==='voice' ? curAudioUrl : null,
+    videoUrl: mode==='voice' ? curVideoUrl : null,
     voiceObs: gem?.voiceObservation || '',
     psychObs: gem?.psychInsight || '',
+    contentScore: typeof gem?.contentScore === 'number' ? clamp(gem.contentScore) : null,
     betterAnswer: gem?.betterAnswer || ''
   };
 
@@ -1458,7 +2067,7 @@ async function finishAnswer(mode){
 
   if (state.turns.length < state.config.questionLimit) {
     if (gem?.nextQuestion) {
-      state.question = { reaction: gem.interviewerReaction || '', text: gem.nextQuestion, tag: gem.tag || 'Cross-Question', source: 'Gemini Live AI', hint: 'Take 1 calm breath before answering.', ai: true, hard: extractFlags(gem.nextQuestion, 4) };
+      state.question = { reaction: gem.interviewerReaction || '', text: gem.nextQuestion, tag: gem.tag || 'Cross-Question', source: 'Gemini Live AI', hint: 'Pause 1 beat before answering.', ai: true, hard: extractFlags(gem.nextQuestion, 4) };
     } else {
       state.loadingQ = true; updateAvatarHud();
       state.question = await generateOfflineTurn(state.turns.map(t=>({q:t.q.text, a:t.text})));
@@ -1477,15 +2086,15 @@ function completeSession(){
   const avg = fn => Math.round(state.turns.reduce((a,t)=>a+fn(t),0)/state.turns.length);
   const flu = avg(t=>t.speech.fluency), psy = avg(t=>t.psych.overall);
   const vt = state.turns.filter(t=>t.vis.samples>0);
-  const pres = vt.length ? Math.round(vt.reduce((a,t)=>a+(t.vis.eye*.45+(100-t.vis.jaw)*.3+(t.vis.posture||80)*.25),0)/vt.length) : 78;
-  const cont = avg(t=>clamp(58 + Math.min(26,t.speech.words*.45) + (/\d/.test(t.text)?10:0), 55, 96));
-  const overall = clamp(flu*.34 + psy*.26 + pres*.22 + cont*.18);
+  const pres = vt.length ? Math.round(vt.reduce((a,t)=>a+(t.vis.eye*.38+(100-t.vis.jaw)*.24+(100-(t.vis.lip||0))*.18+(t.vis.posture||75)*.20),0)/vt.length) : 65;
+  const cont = avg(t=>typeof t.contentScore==='number' ? t.contentScore : clamp(52 + Math.min(28,t.speech.words*.45) + (/\d/.test(t.text)?8:0) - Math.min(18,(t.speech.grammarCount||0)*3), 25, 94));
+  const overall = clamp(flu*.34 + psy*.24 + pres*.22 + cont*.20);
   const wMap = new Map();
   state.turns.forEach(t=>t.flags.forEach(w=>{if(wMap.has(w.normalized))wMap.get(w.normalized).count+=w.count;else wMap.set(w.normalized,{...w})}));
   const lastP = state.turns[state.turns.length-1].psych;
   const ses = {
     id:'s-'+Date.now(), at:Date.now(), role:getRoleTitle(), round:state.config.round, avatarId:state.config.avatarId,
-    overall, flu, psy, pres, cont, turns: state.turns.map(t=>({...t, audioUrl:null})),
+    overall, flu, psy, pres, cont, turns: state.turns.map(t=>({...t, audioUrl:null, videoUrl:null})),
     words:Array.from(wMap.values()).sort((a,b)=>b.count-a.count).slice(0,14),
     psych: { ...lastP, overall:psy, vader:Number((state.turns.reduce((a,t)=>a+t.psych.vader,0)/state.turns.length).toFixed(2)), load:avg(t=>t.psych.load) }
   };
@@ -1671,8 +2280,8 @@ function renderInterview(){
         <div class="hud-top">
           <div class="hud-pill"><span class="dot ${state.recOn?'rec':''}" id="cam-dot"></span><span id="cam-status">${esc(state.camStatus)}</span></div>
           <div class="row" style="gap:.3rem">
-            ${state.camOn?'<button type="button" class="hud-pill" id="cam-off">Off</button>':''}
-            ${state.simOn?'<button type="button" class="hud-pill" id="cam-off">Exit</button>':''}
+            <button type="button" class="hud-pill ${state.camOn?'':'hidden'}" id="cam-hud-mode" title="Switch face/hand mesh detail">Mesh: ${(state.settings.faceHudMode||'full')==='full'?'Full':state.settings.faceHudMode==='minimal'?'Min':'Off'}</button>
+            <button type="button" class="hud-pill ${state.camOn||state.simOn?'':'hidden'}" id="cam-off">${state.simOn?'Exit Sim':'Turn Off'}</button>
           </div>
         </div>
         <div class="hud-bot" id="cam-cue"></div>
@@ -1691,6 +2300,7 @@ function renderInterview(){
           <div class="row">
             <button class="btn btn-primary btn-lg ${state.recOn?'hidden':''}" type="button" id="btn-rec" ${(!q||state.loadingQ||done)?'disabled':''}>${done?'All Questions Done':'Start Answering'}</button>
             <button class="btn btn-warn btn-lg ${state.recOn?'':'hidden'}" type="button" id="btn-stop">Finish Answer &amp; Analyze</button>
+            <button class="btn ${state.camOn?'btn-secondary':'btn-soft'}" type="button" id="btn-cam-toggle">${state.camOn?'Camera Off':'Camera On'}</button>
             <button class="btn btn-secondary" type="button" id="btn-type">Type Answer</button>
             <button class="btn btn-secondary" type="button" id="btn-skip">New Question</button>
             <button class="btn btn-primary btn-lg ${done?'':'hidden'}" type="button" id="end-rep2">View Full Report →</button>
@@ -1703,8 +2313,8 @@ function renderInterview(){
 
         <div class="card stack-sm">
           <h3>Live Transcript (Click highlighted words for IPA + swaps)</h3>
-          <div class="tbox" id="live-trans" aria-live="polite"><span class="muted sm">Click <b>Start Answering</b> to record your voice cleanly — Gemini AI listens &amp; transcribes verbatim when you finish!</span></div>
-          <div class="row xs muted"><span class="badge b-velar">Back-of-mouth /k/ /g/</span><span class="badge b-plosive">Pressure /p/ /b/ /t/ /d/</span><span class="badge b-cluster">Clusters</span><span class="badge b-warn">Fillers</span></div>
+          <div class="tbox" id="live-trans" aria-live="polite"><span class="muted sm">Click <b>Start Answering</b> to record voice${state.settings.recordVideo!==false?' + video':''}. Gemini listens verbatim for exact pressure spots (including numbers like <code>2021</code>), repetitions &amp; pauses!</span></div>
+          <div class="row xs muted"><span class="badge b-measured">🔴 Heard Pressure</span><span class="badge b-warn">Repetition / Fillers</span><span class="badge b-velar">Back-of-mouth /k/ /g/</span><span class="badge b-plosive">Pressure /p/ /b/ /t/ /d/</span><span class="badge b-cluster">Clusters</span></div>
         </div>
       </div>
 
@@ -1808,8 +2418,8 @@ function renderReport(){
       <div class="psych-grid">${s.psych.factors.map(f=>`<div class="psych-card"><div class="row-between"><span class="sm b">${esc(f.label)}</span><span class="badge mono ${f.status==='strong'?'b-good':f.status==='balanced'?'b-accent':'b-warn'}">${f.score}</span></div><div class="bar"><div class="fill ${f.status==='strong'?'good':f.status==='balanced'?'':'warn'}" style="width:${f.score}%"></div></div><span class="xs muted">${esc(f.ev)}</span><p class="xs sec">${esc(f.tip)}</p></div>`).join('')}</div>
     </section>
     <section class="card stack-sm"><div class="row-between"><h2>Trigger Words (Tap for IPA + Swaps)</h2>${s.words.length?'<button class="btn btn-soft xs" type="button" id="rep-prac">Practice in Lab</button>':''}</div><div class="row">${s.words.map(w=>`<button type="button" class="badge b-${w.category}" style="padding:.32rem .62rem;cursor:pointer" data-word="${esc(w.word)}">${esc(w.word)} ${esc(w.sounds[0])} ×${w.count}</button>`).join('')}</div></section>
-    <section class="stack-sm"><h2>Answer-by-answer review</h2>
-      ${s.turns.map((t,i)=>`<details class="tcard" ${i===0?'open':''}><summary><span><span class="badge b-accent">Q${i+1}</span> ${esc(t.q.text.slice(0,76))}${t.q.text.length>76?'…':''}</span><span class="badge b-neutral mono">Fluency ${t.speech.fluency}</span></summary><div class="tbody"><div class="tbox" style="margin-top:.7rem;max-height:none">${renderPhoneticHTML(t.text)}</div>${t.betterAnswer?`<div class="model-box"><strong>Better model answer:</strong> ${esc(t.betterAnswer)}</div>`:''}<div class="grid-2">${t.pts.map(pt=>`<div class="c-item"><span class="cdot ${pt.sev}"></span><div class="xs"><div class="b">${esc(pt.t)}</div><div class="sec">${esc(pt.a)}</div></div></div>`).join('')}</div></div></details>`).join('')}
+    <section class="stack-sm"><h2>Answer-by-answer clinical review</h2>
+      ${s.turns.map((t,i)=>`<details class="tcard" ${i===0?'open':''}><summary><span><span class="badge b-accent">Q${i+1}</span> ${esc(t.q.text.slice(0,72))}${t.q.text.length>72?'…':''}</span><span class="row" style="gap:.3rem">${t.hasVideo?'<span class="badge b-good">🎥 Video</span>':''}<span class="badge b-neutral mono">Fluency ${t.speech.fluency}</span></span></summary><div class="tbody">${t.hasVideo?`<div class="stack-xs" data-vid-slot="${esc(t.id)}"><div class="xs muted">Loading saved video clip…</div></div>`:''}<div class="tbox" style="margin-top:.7rem;max-height:none">${renderPhoneticHTML(t.text,'',t.pressureMoments||[],t.ltIssues||[])}</div>${(t.pressureMoments||[]).length?`<div class="card-sub stack-xs"><strong class="xs" style="color:var(--focus)">🔴 Heard Pressure Moments (${t.pressureMoments.length}):</strong><div class="row" style="gap:.35rem">${t.pressureMoments.slice(0,12).map(m=>`<span class="badge b-measured" title="${esc(m.note||'')}">${esc(m.word)} • ${esc(String(m.type||'').replace(/_/g,' '))}</span>`).join('')}</div></div>`:''}${t.vis?.timeline?.length>=2?renderTimelineSVG(t.vis.timeline):''}${(t.ltIssues||[]).length?`<div class="card-sub stack-xs"><strong class="xs" style="color:#6d28d9">Grammar &amp; Repetition Notes:</strong>${t.ltIssues.slice(0,5).map(g=>`<div class="xs sec">• <code>${esc(g.word)}</code> — ${esc(g.msg)}${g.fix?` → <strong>${esc(g.fix)}</strong>`:''}</div>`).join('')}</div>`:''}${t.betterAnswer?`<div class="model-box"><strong>Sharper model answer:</strong> ${esc(t.betterAnswer)}</div>`:''}<div class="grid-2">${t.pts.map(pt=>`<div class="c-item"><span class="cdot ${pt.sev}"></span><div class="xs"><div class="b">${esc(pt.t)}</div><div class="sec">${esc(pt.a)}</div></div></div>`).join('')}</div></div></details>`).join('')}
     </section>
   </div>`;
 }
@@ -1891,7 +2501,7 @@ function bindEvents(){
     document.getElementById('av-speak').onclick=()=>{if(state.avatarStatus==='speaking'){stopSpeak();state.avatarStatus='idle';updateAvatarHud();}else speakAvatar(state.question);};
     document.getElementById('av-switchmode').onclick=()=>{state.settings.animatedAvatar=!state.settings.animatedAvatar;saveJSON(LS.set,state.settings);const stageEl=document.getElementById('av-stage'),p=getPersona(state.config.avatarId);const oldMedia=stageEl.querySelector('.av-anim-wrap, img.av-full');if(oldMedia)oldMedia.remove();const node=document.createElement('div');node.innerHTML=state.settings.animatedAvatar?`<div class="av-anim-wrap">${renderAnimatedAvatarSVG(p,'live-av')}</div>`:`<img class="av-full" src="${p.img}" alt="${esc(p.name)}" />`;stageEl.prepend(node.firstElementChild);document.getElementById('av-switchmode').textContent=state.settings.animatedAvatar?'Photo':'Animated';startAvatarIdleLife();};
 
-    const cs=document.getElementById('cam-start'); if(cs) cs.onclick=async()=>{
+    const enableLiveCamera = async () => {
       stopCamera(); state.camErr=null; state.camStatus='Opening camera…'; updateCamHud();
       const res = await openCameraFallback(state.settings.cameraFacing, state.settings.preferredCameraId);
       if (!res.stream){state.camErr=res.err;state.camTips=res.tips||[];state.camStatus='Camera unavailable';render();return;}
@@ -1901,21 +2511,41 @@ function bindEvents(){
       res.stream.getAudioTracks().forEach(t => t.stop());
       camStream = new MediaStream(vTracks);
       state.videoDevices = await listCams();
-      state.camOn=true; state.simOn=false;
+      state.camOn=true; state.simOn=false; state.camStatus='Camera ready';
       const vid=document.getElementById('self-video'), ov=document.getElementById('self-ov'), emp=document.getElementById('cam-empty');
       if (vid){vid.style.display='block';vid.srcObject=camStream;await vid.play().catch(()=>{});}
       if (ov) ov.style.display='block';
       if (emp) emp.classList.add('hidden');
+      updateCamHud();
       aStartVis=performance.now();
       const ok=await loadMediaPipe();
       if (ok) startVisionLoop(false);
     };
+    const disableLiveCamera = () => {
+      stopCamera();
+      const vid=document.getElementById('self-video'), ov=document.getElementById('self-ov'), emp=document.getElementById('cam-empty');
+      if (vid){try{vid.pause();vid.srcObject=null;}catch{}vid.style.display='none';}
+      if (ov) ov.style.display='none';
+      if (emp){emp.classList.remove('hidden');const h2=emp.querySelector('h2');if(h2)h2.textContent='Camera Is Off';}
+      updateCamHud();
+    };
+
+    const cs=document.getElementById('cam-start'); if(cs) cs.onclick=enableLiveCamera;
     const sim=document.getElementById('cam-sim'); if(sim) sim.onclick=()=>{
       stopCamera(); state.simOn=true; state.camErr=null; state.camStatus='Simulated preview';
       const emp=document.getElementById('cam-empty'); if(emp)emp.querySelector('h2').textContent='Simulated Preview Active';
       sim.classList.add('hidden'); updateCamHud(); startVisionLoop(true);
     };
-    const off=document.getElementById('cam-off'); if(off) off.onclick=()=>{stopCamera();render();};
+    const off=document.getElementById('cam-off'); if(off) off.onclick=disableLiveCamera;
+    const ctog=document.getElementById('btn-cam-toggle'); if(ctog) ctog.onclick=()=>{ if(state.camOn||state.simOn) disableLiveCamera(); else enableLiveCamera(); };
+    const hm=document.getElementById('cam-hud-mode'); if(hm) hm.onclick=()=>{
+      const order=['full','minimal','off'];
+      const cur=order.indexOf(state.settings.faceHudMode||'full');
+      state.settings.faceHudMode=order[(cur+1)%order.length];
+      saveJSON(LS.set,state.settings);
+      if (state.settings.faceHudMode==='off'){const ov=document.getElementById('self-ov');if(ov){const c=ov.getContext('2d');if(c)c.clearRect(0,0,ov.width,ov.height);}}
+      updateCamHud();
+    };
 
     // SURGICAL START / STOP RECORDING — NEVER DESTROYS <video>!!
     document.getElementById('btn-rec').onclick=async()=>{
@@ -1960,7 +2590,18 @@ function bindEvents(){
     const rs=document.getElementById('rep-start'); if(rs) rs.onclick=()=>{state.tab='setup';render();};
     const rn=document.getElementById('rep-new'); if(rn) rn.onclick=()=>{state.tab='setup';render();};
     const rp=document.getElementById('rep-prac'); if(rp) rp.onclick=()=>{state.labWords=state.activeReport.words.map(w=>w.word);state.labDeck='custom';state.labIdx=0;state.tab='lab';render();};
-    const re=document.getElementById('rep-exp'); if(re) re.onclick=()=>{const s=state.activeReport;const txt=[`VaaniLens Studio v3 Report`,`Role: ${s.role} (${s.round})`,`Overall: ${s.overall} | Fluency: ${s.flu} | Psych: ${s.psy} | Presence: ${s.pres} | Content: ${s.cont}`,'',...s.turns.map((t,i)=>`Q${i+1}: ${t.q.text}\nAnswer: ${t.text}\n${t.betterAnswer?'Model answer: '+t.betterAnswer+'\n':''}`)].join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));a.download='vaanilens-report.txt';a.click();};
+    const re=document.getElementById('rep-exp'); if(re) re.onclick=()=>{const s=state.activeReport;const txt=[`VaaniLens Studio v5 Clinical Report`,`Role: ${s.role} (${s.round})`,`Overall: ${s.overall} | Fluency: ${s.flu} | Psych: ${s.psy} | Presence: ${s.pres} | Content: ${s.cont}`,'',...s.turns.map((t,i)=>`Q${i+1}: ${t.q.text}\nAnswer: ${t.text}\nHeard Pressure: ${(t.pressureMoments||[]).map(m=>`${m.word} (${m.type})`).join(', ')||'none'}\nGrammar: ${(t.ltIssues||[]).map(g=>`${g.word}: ${g.msg}`).join(' | ')||'none'}\n${t.betterAnswer?'Model answer: '+t.betterAnswer+'\n':''}`)].join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));a.download='vaanilens-report.txt';a.click();};
+    // Hydrate locally saved video recordings from IndexedDB!
+    document.querySelectorAll('[data-vid-slot]').forEach(async slot => {
+      const id = slot.dataset.vidSlot;
+      const blob = await idbGetClip(id);
+      if (blob) {
+        const url = URL.createObjectURL(blob);
+        slot.innerHTML = `<video class="vid-replay" controls playsinline src="${url}"></video><div class="row-between xs muted"><span>Saved video clip (IndexedDB)</span><a class="btn btn-secondary xs" href="${url}" download="vaanilens-${esc(id)}.webm">⬇ Download Video (.webm)</a></div>`;
+      } else {
+        slot.innerHTML = `<span class="xs muted">Video clip was cleared or recorded in another session.</span>`;
+      }
+    });
   }
 
   if (state.tab==='history') {
@@ -1974,15 +2615,20 @@ function openSettings(){
   const d=document.getElementById('settings-dlg');
   document.getElementById('s-gemkey').value=state.settings.geminiApiKey;
   document.getElementById('s-gemmsg').textContent='';
+  document.getElementById('s-voicemsg').textContent=`Active voice engine: ${state.voiceEngine||'Auto'}`;
   document.getElementById('s-wpm').value=state.settings.targetWpm;
   document.getElementById('s-wpm-val').textContent=state.settings.targetWpm+' WPM';
+  document.getElementById('s-neural').checked=state.settings.neuralVoice!==false;
+  document.getElementById('s-strict').checked=state.settings.strictMode!==false;
+  document.getElementById('s-recvid').checked=state.settings.recordVideo!==false;
+  document.getElementById('s-lt').checked=state.settings.enableLanguageTool!==false;
   document.getElementById('s-animav').checked=state.settings.animatedAvatar;
   document.getElementById('s-pose').checked=state.settings.enablePoseAndHands;
   document.getElementById('s-cues').checked=state.settings.gentleCues;
   document.getElementById('s-tts').checked=state.settings.voiceReadAloud;
   document.getElementById('s-dark').checked=state.settings.darkTheme;
   const sel=document.getElementById('s-voice'), vs=getVoices();
-  sel.innerHTML='<option value="">Auto-match selected avatar</option>'+vs.map(v=>`<option value="${esc(v.name)}" ${state.settings.preferredVoiceName===v.name?'selected':''}>${esc(v.name)} (${esc(v.lang)})</option>`).join('');
+  sel.innerHTML='<option value="">Auto-pick most natural voice</option>'+vs.map(v=>`<option value="${esc(v.name)}" ${state.settings.preferredVoiceName===v.name?'selected':''}>${esc(v.name)} (${esc(v.lang)})</option>`).join('');
   d.showModal();
 }
 
@@ -1990,26 +2636,37 @@ document.getElementById('settings-btn').onclick=openSettings;
 document.getElementById('theme-btn').onclick=()=>{state.settings.darkTheme=!state.settings.darkTheme;saveJSON(LS.set,state.settings);render();};
 ['sdlg-close','sdlg-done'].forEach(id=>document.getElementById(id).onclick=()=>{document.getElementById('settings-dlg').close();render();});
 ['wdlg-close','wdlg-done'].forEach(id=>document.getElementById(id).onclick=()=>document.getElementById('word-dlg').close());
-document.getElementById('s-gemkey').oninput=e=>{state.settings.geminiApiKey=e.target.value.trim();cachedGeminiModels=[];saveJSON(LS.set,state.settings);};
+document.getElementById('s-gemkey').oninput=e=>{state.settings.geminiApiKey=e.target.value.trim();cachedGeminiModels=[];cachedGeminiTtsModels=[];ttsCache.clear();saveJSON(LS.set,state.settings);};
 document.getElementById('s-wpm').oninput=e=>{state.settings.targetWpm=Number(e.target.value);document.getElementById('s-wpm-val').textContent=e.target.value+' WPM';saveJSON(LS.set,state.settings);};
 document.getElementById('s-voice').onchange=e=>{state.settings.preferredVoiceName=e.target.value;saveJSON(LS.set,state.settings);};
+document.getElementById('s-neural').onchange=e=>{state.settings.neuralVoice=e.target.checked;saveJSON(LS.set,state.settings);};
+document.getElementById('s-strict').onchange=e=>{state.settings.strictMode=e.target.checked;saveJSON(LS.set,state.settings);};
+document.getElementById('s-recvid').onchange=e=>{state.settings.recordVideo=e.target.checked;saveJSON(LS.set,state.settings);};
+document.getElementById('s-lt').onchange=e=>{state.settings.enableLanguageTool=e.target.checked;saveJSON(LS.set,state.settings);};
 document.getElementById('s-animav').onchange=e=>{state.settings.animatedAvatar=e.target.checked;saveJSON(LS.set,state.settings);};
 document.getElementById('s-pose').onchange=e=>{state.settings.enablePoseAndHands=e.target.checked;saveJSON(LS.set,state.settings);};
 document.getElementById('s-cues').onchange=e=>{state.settings.gentleCues=e.target.checked;saveJSON(LS.set,state.settings);};
 document.getElementById('s-tts').onchange=e=>{state.settings.voiceReadAloud=e.target.checked;saveJSON(LS.set,state.settings);};
 document.getElementById('s-dark').onchange=e=>{state.settings.darkTheme=e.target.checked;saveJSON(LS.set,state.settings);};
+document.getElementById('s-voice-test').onclick=async()=>{
+  const vm=document.getElementById('s-voicemsg');
+  vm.textContent='Testing natural voice…';
+  await speakAvatar({ reaction:'Hi, I am Meera.', text:'Tell me about the toughest project decision you made recently, and be specific about your numbers.' });
+  vm.textContent=`Playing via: ${state.voiceEngine||'Browser TTS'}`;
+};
 document.getElementById('s-gemtest').onclick=async()=>{
   const msg=document.getElementById('s-gemmsg');
   const k=(document.getElementById('s-gemkey').value || '').trim();
   state.settings.geminiApiKey=k; saveJSON(LS.set,state.settings);
-  cachedGeminiModels=[];
+  cachedGeminiModels=[]; cachedGeminiTtsModels=[]; ttsCache.clear();
   if(!k){msg.style.color='var(--warn)';msg.textContent='Enter your Gemini API key first.';return;}
-  msg.style.color='var(--muted)';msg.textContent='Finding best active Gemini model on your key…';
+  msg.style.color='var(--muted)';msg.textContent='Discovering Gemini chat + Neural Voice TTS models…';
   const r = await callGemini([{text:'Reply strictly: OK'}], k, false);
+  const ttsNote = cachedGeminiTtsModels.length ? ` + Neural TTS (${cachedGeminiTtsModels[0]})` : ' (using Natural Browser TTS fallback)';
   msg.style.color = r.ok ? 'var(--good)' : 'var(--focus)';
-  msg.textContent = r.ok ? `✓ Connected (${r.model})! Voice listening & replies ready.` : `Failed: ${r.error}`;
+  msg.textContent = r.ok ? `✓ Connected (${r.model})${ttsNote}` : `Failed: ${r.error}`;
 };
-document.getElementById('s-clear').onclick=()=>{localStorage.removeItem(LS.res);localStorage.removeItem(LS.ses);localStorage.removeItem(LS.set);localStorage.removeItem(LS.cfg);localStorage.removeItem(LS.pre);state.resume=null;state.sessions=[];state.activeReport=null;state.settings={...DEFAULT_SETTINGS};state.config={...DEFAULT_CONFIG};state.presets={};document.getElementById('settings-dlg').close();render();};
+document.getElementById('s-clear').onclick=()=>{localStorage.removeItem(LS.res);localStorage.removeItem(LS.ses);localStorage.removeItem(LS.set);localStorage.removeItem(LS.cfg);localStorage.removeItem(LS.pre);idbClearClips().catch(()=>{});state.resume=null;state.sessions=[];state.activeReport=null;state.settings={...DEFAULT_SETTINGS};state.config={...DEFAULT_CONFIG};state.presets={};document.getElementById('settings-dlg').close();render();};
 
 // ===== LIVE QUICK-CHANGE TERMINAL ENGINE (OFFLINE + GEMINI AI + EXTERNAL CLI BRIDGE) =====
 function addTermLog(kind, text){
