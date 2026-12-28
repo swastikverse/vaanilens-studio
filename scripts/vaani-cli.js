@@ -102,7 +102,13 @@ function findElectronBinary() {
           path.join(PROJECT_DIR, 'node_modules', 'electron', 'dist', 'electron'),
           path.join(PROJECT_DIR, 'node_modules', '.bin', 'electron'),
         ];
-  return candidates.find((p) => fs.existsSync(p)) || null;
+  const found = candidates.find((p) => fs.existsSync(p));
+  if (found) return found;
+  try {
+    const resolved = require(path.join(PROJECT_DIR, 'node_modules', 'electron'));
+    if (typeof resolved === 'string' && fs.existsSync(resolved)) return resolved;
+  } catch { /* ignore */ }
+  return null;
 }
 
 function launchApp() {

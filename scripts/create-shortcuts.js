@@ -23,9 +23,23 @@ function psQuote(val) {
   return "'" + String(val).replace(/'/g, "''") + "'";
 }
 
+function resolveElectronExe() {
+  if (fs.existsSync(ELECTRON_WIN)) return ELECTRON_WIN;
+  try {
+    console.log('  [~] Downloading Electron runtime binary (first time only)…');
+    const resolved = require(path.join(PROJECT_DIR, 'node_modules', 'electron'));
+    if (typeof resolved === 'string' && fs.existsSync(resolved)) return resolved;
+  } catch (err) {
+    console.error('  [!] Electron download helper error:', err.message);
+  }
+  if (fs.existsSync(ELECTRON_WIN)) return ELECTRON_WIN;
+  return null;
+}
+
 function createWindowsShortcuts() {
-  if (!fs.existsSync(ELECTRON_WIN)) {
-    console.error('[!] Electron is not installed yet. Run "npm.cmd install" first inside:', PROJECT_DIR);
+  const electronExe = resolveElectronExe();
+  if (!electronExe) {
+    console.error('[!] Electron binary is still missing. Run "npm.cmd start" once inside:', PROJECT_DIR);
     process.exitCode = 1;
     return false;
   }
@@ -40,10 +54,10 @@ if (-not $desktop -or -not (Test-Path $desktop)) {
 }
 $shell = New-Object -ComObject WScript.Shell
 
-# 1. VaaniLens Studio Desktop App shortcut
+# 1. VaaniLens Studio Desktop App shortcut (launches directly, zero SmartScreen warning)
 $appLink = $shell.CreateShortcut((Join-Path $desktop 'VaaniLens Studio.lnk'))
-$appLink.TargetPath = ${psQuote(ELECTRON_WIN)}
-$appLink.Arguments = ${psQuote(PROJECT_DIR)}
+$appLink.TargetPath = ${psQuote(electronExe)}
+$appLink.Arguments = '"' + ${psQuote(PROJECT_DIR)} + '"'
 $appLink.WorkingDirectory = ${psQuote(PROJECT_DIR)}
 $appLink.Description = 'Launch VaaniLens Studio v4 — AI Avatar Interview & Speech Coach'
 if (Test-Path ${psQuote(ICON_ICO)}) {
@@ -51,18 +65,19 @@ if (Test-Path ${psQuote(ICON_ICO)}) {
 }
 $appLink.Save()
 
-# 2. VaaniLens Live Terminal shortcut
+# 2. VaaniLens Live Terminal shortcut (double-click to type live changes or "update")
 $termLink = $shell.CreateShortcut((Join-Path $desktop 'VaaniLens Terminal.lnk'))
 $termLink.TargetPath = ${psQuote(cmdExe)}
-$termLink.Arguments = '/k "' + ${psQuote(nodeExe)} + ' ' + ${psQuote(CLI_SCRIPT)} + '"'
+$termLink.Arguments = '/k ""' + ${psQuote(nodeExe)} + '" "' + ${psQuote(CLI_SCRIPT)} + '""'
 $termLink.WorkingDirectory = ${psQuote(PROJECT_DIR)}
-$termLink.Description = 'Open VaaniLens Live Terminal — type any change and update the app live'
+$termLink.Description = 'Open VaaniLens Live Terminal — type any change or "update"'
 if (Test-Path ${psQuote(ICON_ICO)}) {
   $termLink.IconLocation = ${psQuote(ICON_ICO + ',0')}
 }
 $termLink.Save()
 
 Write-Output ("DESKTOP=" + $desktop)
+Write-Output ("ELECTRON=" + ${psQuote(electronExe)})
 Write-Output ("CREATED=" + (Join-Path $desktop 'VaaniLens Studio.lnk'))
 Write-Output ("CREATED=" + (Join-Path $desktop 'VaaniLens Terminal.lnk'))
 `.trim();
