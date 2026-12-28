@@ -1,0 +1,55 @@
+{
+  "name": "vaanilens-studio-desktop",
+  "productName": "VaaniLens Studio",
+  "version": "4.0.0",
+  "description": "AI Avatar Video-Call Interview, Psychological Analysis, Speech Coach & Live Quick-Change Terminal Desktop App",
+  "author": "VaaniLens Studio",
+  "main": "electron/main.js",
+  "scripts": {
+    "start": "electron .",
+    "terminal": "node scripts/vaani-cli.js",
+    "shortcut": "node scripts/create-shortcuts.js",
+    "update": "node scripts/update.js",
+    "dist:win": "electron-builder --win --x64",
+    "dist:portable": "electron-builder --win portable --x64",
+    "dist:zip": "electron-builder --win zip --x64"
+  },
+  "build": {
+    "appId": "com.vaanilens.studio",
+    "productName": "VaaniLens Studio",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "electron/**/*",
+      "app/**/*",
+      "assets/**/*",
+      "scripts/**/*",
+      "package.json"
+    ],
+    "win": {
+      "icon": "assets/icon.ico",
+      "signAndEditExecutable": false,
+      "target": [
+        {
+          "target": "zip",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "mac": {
+      "icon": "assets/icon.png",
+      "category": "public.app-category.education"
+    },
+    "linux": {
+      "icon": "assets/icon.png",
+      "category": "Education"
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  }
+}
