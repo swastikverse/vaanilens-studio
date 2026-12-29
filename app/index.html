@@ -3,47 +3,54 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="theme-color" content="#0F6B6E" />
+<meta name="theme-color" content="#0b0d19" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230F6B6E'/%3E%3Cpath d='M16 32c0 0 6-11 16-11s16 11 16 11-6 11-16 11-16-11-16-11z' fill='none' stroke='%23fff' stroke-width='3.5'/%3E%3Cpath d='M25 32h0M29 28v8M32 25v14M35 28v8M39 32h0' stroke='%23F3C98B' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E" />
-<title>VaaniLens Studio v3 — Animated AI Avatar, Voice &amp; Psychology Coach</title>
+<title>VaaniLens Studio v7 — Dark Studio, Live Voice Assistant &amp; Interview Lab</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Sora:wght@500;600;700&display=swap" rel="stylesheet" />
 <style>
 *,*::before,*::after{box-sizing:border-box}
 :root{
+  color-scheme:dark;
   --font-display:'Sora',ui-sans-serif,system-ui,-apple-system,sans-serif;
   --font-body:'DM Sans',ui-sans-serif,system-ui,-apple-system,sans-serif;
   --font-mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Consolas,monospace;
-  --bg:#f6f5f1;--surface:#ffffff;--elevated:#fbfaf7;--subtle:#eeece5;--inset:#e6e2d8;
-  --ink:#142029;--ink2:#485865;--muted:#667580;
-  --border:#e3dfd5;--border2:#cdc7b9;
-  --accent:#0f6b6e;--accent-h:#0a5558;--accent-s:#e5f2f2;--accent-ink:#ffffff;
-  --velar:#0f6b6e;--velar-s:#e4f2f2;
-  --plosive:#b85c24;--plosive-s:#fcefde;
-  --cluster:#4a6b82;--cluster-s:#eaf0f4;
-  --psych:#266052;--psych-s:#e6f2ee;
-  --good:#1f6f4c;--good-s:#e5f3ec;
-  --warn:#b5651d;--warn-s:#fbf0e3;
-  --focus:#a3433b;--focus-s:#f9e8e6;
-  --r-sm:8px;--r-md:12px;--r-lg:18px;--r-xl:22px;--pill:999px;
-  --shadow:0 4px 16px rgba(20,32,41,.06),0 1px 3px rgba(20,32,41,.04);
+  --bg:#090b16;--sidebar:#0d1022;--surface:#13162b;--elevated:#181c36;--subtle:#1c2140;--inset:#0a0c18;
+  --ink:#f1f3ff;--ink2:#b4bce0;--muted:#7e87b0;
+  --border:rgba(148,163,255,.14);--border2:rgba(148,163,255,.26);
+  --accent:#8b5cf6;--accent-h:#a78bfa;--accent-s:rgba(139,92,246,.16);--accent-ink:#ffffff;
+  --accent-grad:linear-gradient(90deg,#6d28d9 0%,#9333ea 55%,#7c3aed 100%);
+  --teal:#06b6d4;--teal-s:rgba(6,182,212,.15);
+  --velar:#22d3ee;--velar-s:rgba(34,211,238,.14);
+  --plosive:#f59e0b;--plosive-s:rgba(245,158,11,.15);
+  --cluster:#60a5fa;--cluster-s:rgba(96,165,250,.15);
+  --psych:#34d399;--psych-s:rgba(52,211,153,.14);
+  --good:#10b981;--good-s:rgba(16,185,129,.15);
+  --warn:#f59e0b;--warn-s:rgba(245,158,11,.15);
+  --focus:#f43f5e;--focus-s:rgba(244,63,94,.16);
+  --rep:#a855f7;--filler:#3b82f6;
+  --r-sm:8px;--r-md:12px;--r-lg:16px;--r-xl:20px;--pill:999px;
+  --shadow:0 10px 30px rgba(3,5,14,.48),0 1px 0 rgba(255,255,255,.03) inset;
   --ease:cubic-bezier(.22,1,.36,1);
 }
-:root[data-theme="dark"]{
-  color-scheme:dark;
-  --bg:#0f1519;--surface:#161f25;--elevated:#1b262d;--subtle:#1e2a32;--inset:#0c1115;
-  --ink:#eef2f4;--ink2:#a8b7c2;--muted:#7f919e;
-  --border:#25333d;--border2:#354754;
-  --accent:#3bb0b3;--accent-h:#53c3c6;--accent-s:#133134;--accent-ink:#0b1617;
-  --velar:#49c2c5;--velar-s:#143235;
-  --plosive:#e89658;--plosive-s:#362213;
-  --cluster:#8ab0cb;--cluster-s:#1b2b36;
-  --psych:#57c29f;--psych-s:#133028;
-  --good:#4cc28c;--good-s:#133124;
-  --warn:#e5a358;--warn-s:#342514;
-  --focus:#e07b72;--focus-s:#361c1a;
-  --shadow:0 8px 24px rgba(0,0,0,.32);
+:root[data-theme="light"]{
+  color-scheme:light;
+  --bg:#f4f5fb;--sidebar:#ffffff;--surface:#ffffff;--elevated:#f8f9fe;--subtle:#eceefa;--inset:#e3e6f6;
+  --ink:#14182d;--ink2:#444d6e;--muted:#687296;
+  --border:#dde1f2;--border2:#c5cbe4;
+  --accent:#6d28d9;--accent-h:#5b21b6;--accent-s:#efeafd;--accent-ink:#ffffff;
+  --accent-grad:linear-gradient(90deg,#6d28d9 0%,#9333ea 100%);
+  --teal:#0891b2;--teal-s:#e0f6fa;
+  --velar:#0891b2;--velar-s:#e0f6fa;
+  --plosive:#d97706;--plosive-s:#fef3c7;
+  --cluster:#2563eb;--cluster-s:#dbeafe;
+  --psych:#059669;--psych-s:#d1fae5;
+  --good:#059669;--good-s:#d1fae5;
+  --warn:#d97706;--warn-s:#fef3c7;
+  --focus:#e11d48;--focus-s:#ffe4e6;
+  --rep:#7e22ce;--filler:#2563eb;
+  --shadow:0 6px 20px rgba(20,24,45,.07),0 1px 3px rgba(20,24,45,.04);
 }
 body{margin:0;font-family:var(--font-body);font-size:15.5px;line-height:1.55;color:var(--ink);background:var(--bg);min-height:100dvh;-webkit-font-smoothing:antialiased}
 h1,h2,h3,h4,p,ul,ol,figure{margin:0}
@@ -280,35 +287,198 @@ dialog::backdrop{background:rgba(14,23,29,.55);backdrop-filter:blur(4px)}
 .term-btn-hdr{display:inline-flex;align-items:center;gap:.3rem;height:36px;padding:0 .65rem;border-radius:var(--r-pill);border:1px solid var(--border);background:var(--surface);color:var(--ink2);font-size:.78rem;font-weight:600}
 .term-btn-hdr:hover{border-color:var(--accent);color:var(--accent)}
 @media(max-width:560px){.term-btn-hdr .tlabel{display:none}}
+
+/* ===== v7 DARK STUDIO SHELL (Sidebar + Topbar + Home Dashboard + Live Voice) ===== */
+body{background:radial-gradient(ellipse 900px 480px at 8% -10%,rgba(109,40,217,.22),transparent 60%),radial-gradient(ellipse 800px 460px at 96% 4%,rgba(6,182,212,.14),transparent 58%),var(--bg)}
+:root[data-theme="light"] body{background:var(--bg)}
+.studio-shell{display:flex;min-height:100dvh;width:100%}
+.studio-sidebar{display:none;width:238px;flex-shrink:0;flex-direction:column;background:linear-gradient(180deg,var(--sidebar) 0%,#0b0d1d 100%);border-right:1px solid var(--border);padding:1.05rem .82rem .9rem;position:sticky;top:0;height:100dvh;overflow-y:auto;z-index:35}
+:root[data-theme="light"] .studio-sidebar{background:var(--sidebar)}
+.sb-brand{display:flex;align-items:center;gap:.65rem;padding:.25rem .35rem .95rem}
+.sb-logo{width:38px;height:38px;border-radius:12px;background:var(--accent-grad);display:grid;place-items:center;box-shadow:0 0 22px rgba(139,92,246,.45);flex-shrink:0}
+.sb-title{font-family:var(--font-display);font-weight:700;font-size:.98rem;line-height:1.1;color:var(--ink);letter-spacing:-.02em}
+.sb-sub{font-size:.66rem;color:var(--muted);margin-top:2px;white-space:nowrap}
+.sb-nav{display:flex;flex-direction:column;gap:.24rem;margin-top:.3rem}
+.sb-item{display:flex;align-items:center;gap:.68rem;padding:.62rem .78rem;border-radius:12px;font-size:.86rem;font-weight:500;color:var(--ink2);text-align:left;transition:all .16s var(--ease);border:1px solid transparent}
+.sb-item svg{width:17px;height:17px;flex-shrink:0;opacity:.82}
+.sb-item:hover{background:var(--subtle);color:var(--ink)}
+.sb-item.active{background:var(--accent-grad);color:#fff;font-weight:600;box-shadow:0 4px 18px rgba(124,58,237,.38)}
+.sb-item.active svg{opacity:1}
+.sb-item .sb-pill{margin-left:auto;font-size:.62rem;font-weight:700;padding:.1rem .4rem;border-radius:999px;background:rgba(16,185,129,.2);color:#34d399}
+.sb-item.active .sb-pill{background:rgba(255,255,255,.22);color:#fff}
+.sb-spacer{flex:1;min-height:1rem}
+.sb-quote{border-radius:14px;padding:1rem .85rem;margin:.7rem 0;background:radial-gradient(ellipse at 50% 0%,rgba(139,92,246,.32),transparent 70%),linear-gradient(180deg,rgba(24,28,54,.9),rgba(11,14,30,.96));border:1px solid rgba(148,163,255,.18);text-align:center}
+:root[data-theme="light"] .sb-quote{background:linear-gradient(135deg,#efeafd,#e0f6fa);border-color:var(--border)}
+.sb-quote p{font-family:var(--font-display);font-size:.82rem;font-weight:600;line-height:1.35;color:var(--ink)}
+.sb-quote span{display:block;font-size:.66rem;color:var(--muted);margin-top:.32rem}
+.studio-body{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(16px);border-bottom:1px solid var(--border)}
+.topbar-in{max-width:none;padding:.58rem clamp(.8rem,2vw,1.35rem)}
+.desk-nav{background:rgba(19,22,43,.85);border:1px solid var(--border);border-radius:12px;padding:3px;gap:.18rem}
+:root[data-theme="light"] .desk-nav{background:var(--subtle)}
+.nav-btn{border-radius:9px;padding:.44rem .82rem;font-size:.82rem;display:inline-flex;align-items:center;gap:.36rem}
+.nav-btn.active{background:var(--accent-grad);color:#fff;box-shadow:0 3px 12px rgba(124,58,237,.36)}
+.mode-chip{display:inline-flex;align-items:center;gap:.4rem;padding:.3rem .68rem;border-radius:999px;background:rgba(139,92,246,.14);border:1px solid rgba(139,92,246,.32);color:var(--ink);font-size:.73rem;font-weight:600;white-space:nowrap}
+.mode-chip .mdot{width:7px;height:7px;border-radius:50%;background:var(--muted)}
+.mode-chip .mdot.live{background:var(--good);box-shadow:0 0 8px var(--good)}
+.avatar-chip{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-family:var(--font-display);font-size:.76rem;font-weight:700;background:linear-gradient(135deg,#312e81,#6d28d9);color:#fff;border:1.5px solid rgba(167,139,250,.5);position:relative;flex-shrink:0}
+.avatar-chip::after{content:"";position:absolute;right:0;bottom:0;width:8px;height:8px;border-radius:50%;background:var(--good);border:1.5px solid var(--bg)}
+.main{max-width:1460px;width:100%;margin:0 auto;padding:clamp(.8rem,1.8vw,1.25rem) clamp(.8rem,2vw,1.4rem) calc(82px + env(safe-area-inset-bottom,0px))}
+@media(min-width:980px){
+  .studio-sidebar{display:flex}
+  .topbar .brand{display:none}
+  .main{padding-bottom:2rem}
+}
+.card{background:linear-gradient(180deg,color-mix(in srgb,var(--surface) 95%,rgba(148,163,255,.04)),var(--surface));border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--shadow)}
+.btn-primary{background:var(--accent-grad);color:#fff;box-shadow:0 4px 16px rgba(124,58,237,.35)}
+.btn-primary:hover:not(:disabled){filter:brightness(1.08);background:var(--accent-grad)}
+.gemini-banner{background:linear-gradient(120deg,rgba(109,40,217,.85) 0%,rgba(6,182,212,.55) 100%);border:1px solid rgba(167,139,250,.35)}
+.gemini-banner p{color:#ebe9ff}
+.btn-light{background:#fff;color:#3b0764;font-weight:700}
+
+/* Home Dashboard Grid */
+.home-hero{display:flex;align-items:flex-end;justify-content:space-between;gap:.9rem;flex-wrap:wrap}
+.home-controls{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap}
+.home-sel{display:inline-flex;align-items:center;gap:.45rem;background:var(--surface);border:1px solid var(--border2);border-radius:10px;padding:.24rem .55rem .24rem .72rem;font-size:.78rem;color:var(--muted)}
+.home-sel select{background:transparent;border:none;color:var(--ink);font-weight:600;font-size:.82rem;padding:.22rem .35rem;box-shadow:none;min-height:0;width:auto}
+.home-sel select:focus{outline:none;box-shadow:none}
+.dash-top{display:grid;gap:.95rem;grid-template-columns:1fr}
+@media(min-width:1100px){.dash-top{grid-template-columns:minmax(0,1.72fr) minmax(310px,.92fr);align-items:stretch}}
+.dash-stage-wrap{display:flex;flex-direction:column;gap:.75rem}
+.dash-dual{display:grid;grid-template-columns:1fr;gap:.65rem;position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--border2);background:#0c0f22;box-shadow:0 16px 40px rgba(0,0,0,.45)}
+@media(min-width:680px){.dash-dual{grid-template-columns:1.05fr 1fr;gap:0}}
+.dash-pane{position:relative;aspect-ratio:16/10;overflow:hidden;background:#0d1124}
+.dash-pane img,.dash-pane svg{width:100%;height:100%;object-fit:cover;object-position:50% 20%;display:block}
+.dash-pane-left{border-right:1px solid rgba(255,255,255,.1)}
+.dash-subbar{position:absolute;left:12px;right:12px;bottom:12px;z-index:4;display:flex;align-items:center;gap:.65rem;flex-wrap:wrap;padding:.5rem .78rem;border-radius:12px;background:rgba(9,11,22,.82);backdrop-filter:blur(10px);border:1px solid rgba(148,163,255,.22)}
+.dash-sub-name{display:flex;align-items:center;gap:.45rem;font-size:.78rem;color:#fff;font-weight:600;min-width:118px}
+.dash-sub-q{flex:1;font-size:.82rem;color:#e9ecff;line-height:1.3;min-width:180px}
+.dash-rec-pill{position:absolute;top:11px;left:11px;z-index:4;display:inline-flex;align-items:center;gap:.32rem;padding:.2rem .55rem;border-radius:999px;background:rgba(244,63,94,.9);color:#fff;font-size:.67rem;font-weight:700;letter-spacing:.04em}
+.dash-rec-pill.idle{background:rgba(9,11,22,.72);border:1px solid rgba(148,163,255,.25);color:#e2e8ff}
+.dash-timeline{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:.72rem .9rem;display:flex;flex-direction:column;gap:.5rem}
+.dash-tl-legend{display:flex;flex-wrap:wrap;gap:.75rem;font-size:.71rem;color:var(--ink2)}
+.dash-tl-legend span{display:inline-flex;align-items:center;gap:.3rem}
+.dash-tl-dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.live-rail{display:flex;flex-direction:column;gap:.75rem}
+.la-row{display:grid;grid-template-columns:128px 1fr 56px;align-items:center;gap:.55rem;font-size:.78rem}
+.la-label{display:flex;align-items:center;gap:.4rem;color:var(--ink2);font-weight:500;white-space:nowrap}
+.la-bar{height:6px;border-radius:999px;background:rgba(148,163,255,.12);overflow:hidden}
+.la-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#06b6d4,#10b981)}
+.la-fill.warn{background:linear-gradient(90deg,#f59e0b,#f97316)}
+.la-val{font-family:var(--font-mono);font-size:.74rem;font-weight:700;text-align:right;color:var(--ink)}
+.cue-grid{display:grid;grid-template-columns:102px 1fr;gap:.7rem;align-items:center}
+.cue-sil{height:118px;border-radius:12px;background:radial-gradient(circle at 50% 40%,rgba(6,182,212,.2),rgba(13,16,34,.92));border:1px solid rgba(6,182,212,.22);display:grid;place-items:center;padding:.35rem}
+.cue-list{display:flex;flex-direction:column;gap:.34rem;font-size:.75rem;color:var(--ink2)}
+.cue-list div{display:flex;align-items:center;gap:.38rem}
+.dash-cards5{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:.72rem}
+.q-card{display:flex;align-items:center;gap:.72rem;text-align:left;padding:.85rem .92rem;border-radius:14px;background:var(--surface);border:1px solid var(--border);transition:all .16s var(--ease);color:var(--ink)}
+.q-card:hover{transform:translateY(-2px);border-color:rgba(139,92,246,.55);box-shadow:0 8px 24px rgba(109,40,217,.18)}
+.q-card.teal{border-color:rgba(6,182,212,.38);background:linear-gradient(135deg,rgba(6,182,212,.14),var(--surface))}
+.q-card.violet{border-color:rgba(139,92,246,.42);background:linear-gradient(135deg,rgba(139,92,246,.16),var(--surface))}
+.q-ic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-size:1.15rem;flex-shrink:0;background:rgba(148,163,255,.1)}
+.q-card strong{display:block;font-size:.86rem;font-family:var(--font-display)}
+.q-card span{display:block;font-size:.72rem;color:var(--muted);line-height:1.25;margin-top:.12rem}
+.dash-bot{display:grid;gap:.85rem;grid-template-columns:1fr}
+@media(min-width:1020px){.dash-bot{grid-template-columns:1fr 1.45fr 1fr}}
+.insights-split{display:flex;align-items:center;justify-content:space-between;gap:.9rem;flex-wrap:wrap}
+
+/* Real-Time Voice Assistant View (ChatGPT Voice Mode Style) */
+.va-layout{display:grid;gap:1rem;grid-template-columns:1fr}
+@media(min-width:1020px){.va-layout{grid-template-columns:minmax(0,1.08fr) minmax(340px,.95fr);align-items:stretch}}
+.va-stage{display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:1.15rem;padding:1.5rem 1.25rem;border-radius:20px;background:radial-gradient(ellipse 380px 260px at 50% 42%,rgba(124,58,237,.24),transparent 70%),linear-gradient(180deg,var(--surface),#0d1024);border:1px solid var(--border2);min-height:470px;position:relative;overflow:hidden}
+:root[data-theme="light"] .va-stage{background:linear-gradient(180deg,#ffffff,#f0edff)}
+.va-orb-wrap{position:relative;width:196px;height:196px;display:grid;place-items:center;margin:.3rem 0}
+.va-ring{position:absolute;inset:0;border-radius:50%;border:1.5px solid rgba(139,92,246,.28);transition:transform .12s ease,border-color .25s}
+.va-ring.r2{inset:16px;border-color:rgba(6,182,212,.28)}
+.va-orb{width:132px;height:132px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#c4b5fd 0%,#7c3aed 38%,#0891b2 82%,#0f172a 100%);box-shadow:0 0 42px rgba(124,58,237,.45),0 0 80px rgba(6,182,212,.22);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-family:var(--font-display);font-weight:700;font-size:.82rem;transition:transform .1s ease,box-shadow .2s ease}
+.va-stage.state-listening .va-orb{background:radial-gradient(circle at 32% 28%,#67e8f9 0%,#06b6d4 44%,#6d28d9 92%);box-shadow:0 0 48px rgba(6,182,212,.55),0 0 90px rgba(16,185,129,.22)}
+.va-stage.state-speaking .va-orb{background:radial-gradient(circle at 32% 28%,#fde68a 0%,#a855f7 40%,#4f46e5 88%);box-shadow:0 0 58px rgba(168,85,247,.68),0 0 110px rgba(124,58,237,.35);animation:va-pulse 1.1s ease-in-out infinite}
+.va-stage.state-connecting .va-orb{animation:va-spin 2.2s linear infinite;opacity:.88}
+.va-stage.state-muted .va-orb{filter:grayscale(.55);opacity:.72}
+@keyframes va-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+@keyframes va-spin{from{filter:hue-rotate(0deg)}to{filter:hue-rotate(360deg)}}
+.va-wave{width:100%;max-width:440px;height:54px;border-radius:12px;background:rgba(9,11,22,.45);border:1px solid var(--border);overflow:hidden}
+:root[data-theme="light"] .va-wave{background:#eceefa}
+.va-wave canvas{width:100%;height:100%;display:block}
+.va-controls{display:flex;align-items:center;justify-content:center;gap:.6rem;flex-wrap:wrap}
+.va-btn-round{min-height:46px;padding:0 1.25rem;border-radius:999px;font-weight:600;font-size:.88rem;display:inline-flex;align-items:center;gap:.45rem;transition:all .16s var(--ease)}
+.va-transcript{display:flex;flex-direction:column;gap:.65rem;padding:1rem;background:var(--surface);border:1px solid var(--border);border-radius:20px;min-height:470px;max-height:600px}
+.va-msgs{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:.62rem;padding-right:.2rem}
+.va-msg{padding:.68rem .88rem;border-radius:14px;font-size:.88rem;line-height:1.45;max-width:92%}
+.va-msg.user{align-self:flex-end;background:var(--accent-grad);color:#fff;border-bottom-right-radius:4px}
+.va-msg.assistant{align-self:flex-start;background:var(--subtle);color:var(--ink);border:1px solid var(--border);border-bottom-left-radius:4px}
+.va-msg .who{display:block;font-size:.66rem;font-weight:700;opacity:.75;margin-bottom:.16rem;text-transform:uppercase;letter-spacing:.04em}
+.va-mode-chips{display:flex;flex-wrap:wrap;gap:.38rem}
+.va-chip{padding:.3rem .68rem;border-radius:999px;font-size:.74rem;font-weight:600;border:1px solid var(--border2);background:var(--elevated);color:var(--ink2);transition:all .15s}
+.va-chip.active{background:var(--accent-grad);color:#fff;border-color:transparent}
+.va-text-row{display:flex;gap:.45rem}
+.va-text-row input{flex:1}
+.va-status-pill{display:inline-flex;align-items:center;gap:.38rem;padding:.24rem .68rem;border-radius:999px;font-size:.74rem;font-weight:600;background:rgba(148,163,255,.12);color:var(--ink);border:1px solid var(--border)}
+.va-status-pill .sdot{width:8px;height:8px;border-radius:50%;background:var(--muted)}
+.va-status-pill.ok .sdot{background:var(--good);box-shadow:0 0 8px var(--good)}
+.va-status-pill.busy .sdot{background:var(--warn)}
+.va-status-pill.err .sdot{background:var(--focus)}
+.va-status-pill.speak .sdot{background:#c084fc;box-shadow:0 0 10px #c084fc}
+.vault-badge{display:inline-flex;align-items:center;gap:.3rem;font-size:.71rem;font-weight:600;padding:.22rem .55rem;border-radius:999px;background:var(--good-s);color:var(--good)}
+
 </style>
 </head>
 <body>
 
-<header class="topbar">
-  <div class="topbar-in">
-    <div class="brand">
-      <div class="logo" aria-hidden="true">
-        <svg width="22" height="22" viewBox="0 0 64 64" fill="none">
-          <path d="M12 32C12 32 20 18 32 18C44 18 52 32 52 32C52 32 44 46 32 46C20 46 12 32 12 32Z" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>
-          <path d="M24 32V32M28 27V37M32 23V41M36 27V37M40 32V32" stroke="#F3C98B" stroke-width="4" stroke-linecap="round"/>
+<div class="studio-shell">
+  <aside class="studio-sidebar" aria-label="Studio navigation">
+    <div class="sb-brand">
+      <div class="sb-logo" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+          <path d="M3 12h3l2-6 4 12 3-8 2 2h4" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
       </div>
       <div>
-        <div class="brand-name">VaaniLens Studio</div>
-        <div class="brand-sub">Animated AI Avatar • Voice • Psychology</div>
+        <div class="sb-title">VaaniLens Studio</div>
+        <div class="sb-sub">Speech • Fluency • Interview • Live</div>
       </div>
     </div>
-    <nav class="desk-nav" aria-label="Main navigation" id="desk-nav"></nav>
-    <div class="hdr-actions">
-      <span class="badge b-good mono hidden" id="hdr-score"></span>
-      <button class="term-btn-hdr" id="term-btn" type="button" title="Live Quick-Change Terminal (Ctrl+K)" aria-label="Open Live Terminal"><span class="mono" style="font-weight:700">&gt;_</span><span class="tlabel">Terminal</span></button>
-      <button class="icon-btn" id="theme-btn" type="button" aria-label="Toggle theme">◐</button>
-      <button class="icon-btn" id="settings-btn" type="button" aria-label="Gemini API & Settings">⚙</button>
+    <nav class="sb-nav" id="sb-nav"></nav>
+    <div class="sb-spacer"></div>
+    <div class="sb-quote">
+      <p>“Speak Freely,<br>Grow Confidently.”</p>
+      <span>Non-judgmental practice • v7</span>
     </div>
-  </div>
-</header>
+    <button class="sb-item" type="button" id="sb-settings-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.4 1.1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span>Settings</span>
+    </button>
+  </aside>
 
-<main class="main" id="app"></main>
+  <div class="studio-body">
+    <header class="topbar">
+      <div class="topbar-in">
+        <div class="brand">
+          <div class="sb-logo" style="width:34px;height:34px" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+              <path d="M3 12h3l2-6 4 12 3-8 2 2h4" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-name">VaaniLens Studio</div>
+            <div class="brand-sub">Live Voice • Interview • Fluency</div>
+          </div>
+        </div>
+        <nav class="desk-nav" aria-label="Primary modes" id="desk-nav"></nav>
+        <div class="hdr-actions">
+          <span class="badge b-good mono hidden" id="hdr-score"></span>
+          <span class="mode-chip" id="hdr-ai-pill" title="AI Engine Status"><span class="mdot" id="hdr-ai-dot"></span><span id="hdr-ai-txt">Offline</span></span>
+          <button class="term-btn-hdr" id="term-btn" type="button" title="Live Quick-Change Terminal (Ctrl+K)" aria-label="Open Live Terminal"><span class="mono" style="font-weight:700">&gt;_</span><span class="tlabel">Terminal</span></button>
+          <button class="icon-btn" id="theme-btn" type="button" aria-label="Toggle dark/light theme" title="Toggle theme">◐</button>
+          <button class="icon-btn" id="settings-btn" type="button" aria-label="API & Settings" title="Settings">⚙</button>
+          <span class="avatar-chip" title="VaaniLens Profile">VL</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="main" id="app"></main>
+  </div>
+</div>
 <nav class="mob-nav" aria-label="Mobile navigation" id="mob-nav"></nav>
 
 <!-- Live Quick-Change Terminal Modal -->
@@ -374,15 +544,19 @@ dialog::backdrop{background:rgba(14,23,29,.55);backdrop-filter:blur(4px)}
           <button class="btn btn-secondary xs" type="button" id="s-scan-tools">Scan Local Tools</button>
         </div>
       </div>
-      <div class="xs muted">Optional offline tools (zero cloud upload): Sherpa-ONNX, Whisper.cpp, Vosk, Silero VAD, Praat, ONNX Runtime, Ollama. Run <code>npm.cmd run tools</code> in <code>cmd</code> for install links.</div>
+      <div class="xs muted">Only needed if you want 100% offline local speech models (no internet / no Gemini). <b>Get Files ↗</b> simply opens that tool’s official GitHub page — you do NOT need these for Gemini Live Voice or normal practice.</div>
       <div id="s-tools-list" class="api-grid"></div>
     </div>
     <div class="stack-xs">
-      <label for="s-gemkey" class="sm b">Free Gemini API Key (Google AI Studio)</label>
-      <span class="xs muted">1) Open <code>aistudio.google.com/apikey</code> → 2) Click <b>Create API key</b> → 3) Paste below &amp; click <b>Test</b>. Stored only on your laptop!</span>
+      <div class="row-between">
+        <label for="s-gemkey" class="sm b">Gemini API Key (Google AI Studio)</label>
+        <span id="s-vault-badge" class="vault-badge hidden">🔒 Encrypted Vault</span>
+      </div>
+      <span class="xs muted">1) Open <code>aistudio.google.com/apikey</code> → 2) Create key → 3) Paste below &amp; click <b>Save &amp; Test</b>. In the Desktop app your key is encrypted inside the main process — never exposed to frontend JS or GitHub. <i>Note: On Google’s Free Tier, Gemini Live allows limited requests/day (5 RPM / 20 RPD) and content may be used to improve Google products; enable Local-Only Mode anytime to pause cloud calls.</i></span>
       <div class="row" style="flex-wrap:nowrap">
-        <input id="s-gemkey" type="password" placeholder="AIza..." autocomplete="off" />
-        <button class="btn btn-primary" type="button" id="s-gemtest">Test</button>
+        <input id="s-gemkey" type="password" placeholder="Paste AIza... key (kept encrypted in main process)" autocomplete="off" />
+        <button class="btn btn-primary" type="button" id="s-gemtest">Save &amp; Test</button>
+        <button class="btn btn-warn hidden" type="button" id="s-gemclear" title="Remove saved key">Remove</button>
       </div>
       <div id="s-gemmsg" class="xs b"></div>
     </div>
@@ -637,11 +811,29 @@ const SHORT_STOP = new Set(['a','an','the','to','of','in','on','at','by','is','i
 const VELAR_SOFT = new Set(['city','cycle','central','certain','cell','cinema','circle','cyber','gym','general','gentle','giant','generate','genuine','gem','germ','genre']);
 const SILENT_START = new Set(['know','knew','known','knowledge','knife','knee','knock','knot','knit','psychology','pneumonia','pseudo','ghost']);
 const LS = { set:'vl_v3_set', res:'vl_v3_res', ses:'vl_v3_ses', cfg:'vl_v4_cfg', pre:'vl_v4_pre' };
-const DEFAULT_SETTINGS = { geminiApiKey:'', localOnly:false, ollamaUrl:'http://127.0.0.1:11434', ollamaModel:'llama3.2:3b', targetWpm:125, neuralVoice:true, strictMode:true, liveSubtitles:true, recordVideo:true, enableLanguageTool:true, faceHudMode:'full', animatedAvatar:true, enablePoseAndHands:true, gentleCues:true, darkTheme:false, cameraFacing:'user', preferredCameraId:'', voiceReadAloud:true, preferredVoiceName:'' };
+const DEFAULT_SETTINGS = { geminiApiKey:'', localOnly:false, ollamaUrl:'http://127.0.0.1:11434', ollamaModel:'llama3.2:3b', targetWpm:125, neuralVoice:true, strictMode:true, liveSubtitles:true, recordVideo:true, enableLanguageTool:true, faceHudMode:'full', animatedAvatar:true, enablePoseAndHands:true, gentleCues:true, darkTheme:true, themeV7Init:true, cameraFacing:'user', preferredCameraId:'', voiceReadAloud:true, preferredVoiceName:'', liveVoiceName:'auto', livePatienceMs:1400, liveMode:'conversation', liveLanguage:'Hinglish', preferredMicId:'' };
 const DEFAULT_CONFIG = { roleId:'swe', customRole:'', company:'', round:'technical', situation:'mock-interview', difficulty:'challenging', questionLimit:5, avatarId:'meera', feedbackLang:'English', customRule:'', focusSounds:'p,b,t,d,k,g', customWords:[], openingQuestion:'' };
 
 const state = {
-  tab: 'setup',
+  tab: 'home',
+  keyStatus: { configured: false, masked: '', storageMode: 'none' },
+  va: {
+    status: 'idle', // idle | connecting | listening | speaking | muted | error
+    connected: false,
+    muted: false,
+    model: '',
+    statusMsg: 'Ready to talk — click Start Voice',
+    error: '',
+    messages: [], // { role:'user'|'assistant', text, live? }
+    liveUserText: '',
+    liveModelText: '',
+    energy: 0,
+    typedText: '',
+    feedback: null,
+    feedbackLoading: false,
+    micDevices: [],
+    micError: ''
+  },
   settings: loadJSON(LS.set, DEFAULT_SETTINGS),
   resume: loadJSON(LS.res, null),
   sessions: loadJSON(LS.ses, []),
@@ -663,6 +855,12 @@ const state = {
   lastTurn: null
 };
 state.activeReport = state.sessions[0] || null;
+if (!state.settings.themeV7Init) { state.settings.darkTheme = true; state.settings.themeV7Init = true; saveJSON(LS.set, state.settings); }
+const IS_DESKTOP_VAULT = !!(window.vaaniLensDesktop && typeof window.vaaniLensDesktop.saveGeminiKey === 'function');
+function hasGeminiConfigured(){
+  if (IS_DESKTOP_VAULT) return !!state.keyStatus.configured;
+  return (state.settings.geminiApiKey || '').trim().length >= 10;
+}
 
 // ===== INDEXEDDB FOR LOCAL VIDEO RECORDINGS (NO 5MB LOCALSTORAGE LIMIT!) =====
 function openMediaDb(){
@@ -928,8 +1126,18 @@ function analyzePsychology(text, speech, vision){
 // ===== GEMINI AUTO-DISCOVERY (ZERO HTTP 404!) + AUDIO-NATIVE INTERVIEWER =====
 let cachedGeminiModels = [];
 let cachedGeminiTtsModels = [];
+let cachedGeminiLiveModels = [];
 
 async function discoverGeminiModels(key){
+  if (IS_DESKTOP_VAULT && window.vaaniLensDesktop?.geminiDiscover) {
+    const r = await window.vaaniLensDesktop.geminiDiscover();
+    if (r?.ok) {
+      cachedGeminiModels = r.models || [];
+      cachedGeminiTtsModels = r.ttsModels || [];
+      cachedGeminiLiveModels = r.liveModels || [];
+    }
+    return r || { ok:false, error:'Desktop proxy error', models:[], ttsModels:[], liveModels:[] };
+  }
   try {
     const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`);
     if (!res.ok) {
@@ -988,6 +1196,10 @@ async function callGemini(parts, key, jsonMode=true){
   if (state.settings.localOnly) {
     return { ok:false, error:'Local-Only Mode is ON — cloud Gemini calls are paused in Settings.' };
   }
+  if (IS_DESKTOP_VAULT && window.vaaniLensDesktop?.geminiGenerate) {
+    const r = await window.vaaniLensDesktop.geminiGenerate({ parts, jsonMode, purpose:'chat' });
+    return r || { ok:false, error:'Desktop Gemini proxy unavailable.' };
+  }
   if (!cachedGeminiModels.length) {
     const disc = await discoverGeminiModels(key);
     if (!disc.ok && !disc.models.length) {
@@ -1036,8 +1248,8 @@ function blobToBase64(blob){
 }
 
 async function analyzeWithGeminiAudioOrText({ audioBlob, typedText, questionText, history, visionSummary }){
+  if (!hasGeminiConfigured()) return null;
   const key = (state.settings.geminiApiKey || '').trim();
-  if (key.length < 10) return null;
   const p = getPersona(state.config.avatarId);
   const role = getRoleTitle();
   const strict = state.settings.strictMode !== false;
@@ -1272,18 +1484,37 @@ function startWaveformLipSync(audioEl){
 
 async function fetchGeminiTtsWav(fullText, persona){
   if (state.settings.localOnly) return null;
+  if (!hasGeminiConfigured()) return null;
   const key = (state.settings.geminiApiKey || '').trim();
-  if (key.length < 10) return null;
-  if (!cachedGeminiTtsModels.length && !cachedGeminiModels.length) {
-    await discoverGeminiModels(key);
-  }
-  const model = cachedGeminiTtsModels[0] || 'gemini-2.5-flash-preview-tts';
   const voiceName = persona.id === 'arjun' ? 'Charon' : persona.id === 'elena' ? 'Aoede' : 'Kore';
   const cacheKey = `${voiceName}:${fullText.slice(0,220)}`;
   if (ttsCache.has(cacheKey)) return ttsCache.get(cacheKey);
   const styleHint = state.config.feedbackLang === 'Hinglish'
     ? 'Speak warmly in natural conversational Indian English / Hinglish:'
     : 'Speak naturally and warmly at a calm human pace:';
+  if (IS_DESKTOP_VAULT && window.vaaniLensDesktop?.geminiGenerate) {
+    const r = await window.vaaniLensDesktop.geminiGenerate({
+      parts: [{ text: `${styleHint}\n"${fullText}"` }],
+      purpose: 'tts',
+      timeoutMs: 2500,
+      jsonMode: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName } } } }
+    });
+    if (!r?.ok || !r.inlineData?.data) return null;
+    const mime = String(r.inlineData.mimeType || 'audio/L16;rate=24000');
+    const rateM = mime.match(/rate=(\d+)/i);
+    const rate = rateM ? Number(rateM[1]) : 24000;
+    const wav = /wav|mpeg|mp3|ogg/i.test(mime)
+      ? new Blob([Uint8Array.from(atob(r.inlineData.data), c => c.charCodeAt(0))], { type: mime })
+      : pcmToWavBlob(r.inlineData.data, rate);
+    ttsCache.set(cacheKey, wav);
+    if (ttsCache.size > 16) ttsCache.delete(ttsCache.keys().next().value);
+    state.voiceEngine = `Neural Gemini (${voiceName})`;
+    return wav;
+  }
+  if (!cachedGeminiTtsModels.length && !cachedGeminiModels.length) {
+    await discoverGeminiModels(key);
+  }
+  const model = cachedGeminiTtsModels[0] || 'gemini-2.5-flash-preview-tts';
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 2200);
   try {
@@ -1346,7 +1577,7 @@ async function speakAvatar(q){
   const p = getPersona(state.config.avatarId);
   const fullText = ((q.reaction ? q.reaction + ' ' : '') + q.text).trim();
   if (!fullText) return;
-  const hasGem = (state.settings.geminiApiKey || '').trim().length >= 10;
+  const hasGem = hasGeminiConfigured();
   if (state.settings.neuralVoice !== false && hasGem) {
     state.avatarStatus = 'thinking'; updateAvatarHud();
     const wav = await fetchGeminiTtsWav(fullText, p);
@@ -1732,7 +1963,7 @@ async function flushLiveSttChunk(isFinal=false){
   sttChunkStartMs = cEnd;
   sttChunkPeak = 0;
 
-  if (!hasPeak || key.length < 10 || state.settings.liveSubtitles === false) return;
+  if (!hasPeak || !hasGeminiConfigured() || state.settings.liveSubtitles === false) return;
   if (!isFinal && chunks.length < 4) return;
   const wav = encodePcm16ToWav(chunks, sttSampleRate, 16000);
   if (!wav) return;
@@ -1984,7 +2215,7 @@ async function startAudioEngine(labOnly=false){
   const td = new Float32Array(analyser.fftSize), fd = new Uint8Array(analyser.frequencyBinCount);
 
   // v6 Tier 1 Live Subtitles: stream 2.8s 16kHz WAV chunks to Gemini Flash while speaking!
-  const hasGem = (state.settings.geminiApiKey || '').trim().length >= 10;
+  const hasGem = hasGeminiConfigured();
   if (!labOnly && hasGem && state.settings.liveSubtitles !== false && typeof audioCtx.createScriptProcessor === 'function') {
     try {
       sttModeLabel = 'Live Gemini Chunks';
@@ -2405,7 +2636,7 @@ async function finishAnswer(mode){
 
   let finalText = (mode==='typed' ? state.typedVal.trim() : [state.tFinal,state.tInterim].filter(Boolean).join(' ').trim() || state.typedVal.trim());
   const vis = getVisSummary();
-  const hasGemini = (state.settings.geminiApiKey || '').trim().length >= 10;
+  const hasGemini = hasGeminiConfigured();
 
   if (!hasGemini && !finalText) {
     if (audioBlob && audioBlob.size > 800) {
@@ -2631,28 +2862,846 @@ async function openWordCoach(word){
 }
 
 // ===== VIEWS =====
-const NAV = [{id:'setup',l:'Setup & Avatar',s:'Setup'},{id:'interview',l:'Video Call',s:'Call'},{id:'lab',l:'Articulation Lab',s:'Lab'},{id:'report',l:'Report & Psych',s:'Report'},{id:'history',l:'History',s:'History'}];
+const SIDEBAR_NAV = [
+  { id:'home', l:'Home', icon:'<path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1z"/>' },
+  { id:'voice', l:'Voice Assistant', badge:'LIVE', icon:'<path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/>' },
+  { id:'interview', l:'Interview Lab', icon:'<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>' },
+  { id:'setup', l:'Setup & Resume', icon:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/>' },
+  { id:'lab', l:'Practice & Therapy', icon:'<path d="M3 12h4l3-7 4 14 3-7h4"/>' },
+  { id:'report', l:'Insights & Reports', icon:'<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>' },
+  { id:'history', l:'My Recordings', icon:'<circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/>' }
+];
+const TOP_NAV = [
+  { id:'interview', l:'Practice Interview' },
+  { id:'voice', l:'Voice Assistant' },
+  { id:'lab', l:'Therapy Mode' },
+  { id:'setup', l:'Custom Scenario' }
+];
+const MOB_NAV = [
+  { id:'home', s:'Home' },
+  { id:'voice', s:'Voice' },
+  { id:'interview', s:'Call' },
+  { id:'lab', s:'Lab' },
+  { id:'report', s:'Report' }
+];
+
+function goToTab(tabId){
+  if (tabId !== 'interview') { stopSpeak(); stopAudioEngine(); stopCamera(); }
+  if (tabId !== 'voice' && state.va.connected) { vaStopSession(); }
+  state.tab = tabId;
+  if (tabId === 'interview' && !state.question) {
+    state.loadingQ = true; state.turns = []; state.lastTurn = null; render();
+    generateOfflineTurn([]).then(q=>{state.question=q;state.loadingQ=false;updateAvatarHud();syncCallButtons();speakAvatar(q);});
+    return;
+  }
+  if (tabId === 'voice') { vaListMics(); }
+  window.scrollTo({ top:0 });
+  render();
+}
 
 function renderNav(){
-  document.getElementById('desk-nav').innerHTML = NAV.map(n=>`<button type="button" class="nav-btn ${state.tab===n.id?'active':''}" data-nav="${n.id}">${n.l}</button>`).join('');
-  document.getElementById('mob-nav').innerHTML = NAV.map(n=>`<button type="button" class="mob-btn ${state.tab===n.id?'active':''}" data-nav="${n.id}">${n.s}</button>`).join('');
-  document.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>{
-    if (b.dataset.nav !== 'interview') { stopSpeak(); stopAudioEngine(); stopCamera(); }
-    state.tab=b.dataset.nav;
-    if (state.tab==='interview' && !state.question) {
-      state.loadingQ=true; state.turns=[]; state.lastTurn=null; render();
-      generateOfflineTurn([]).then(q=>{state.question=q;state.loadingQ=false;updateAvatarHud();syncCallButtons();speakAvatar(q);});
-      return;
-    }
-    window.scrollTo({top:0}); render();
-  });
+  const sb = document.getElementById('sb-nav');
+  if (sb) sb.innerHTML = SIDEBAR_NAV.map(n=>`<button type="button" class="sb-item ${state.tab===n.id?'active':''}" data-nav="${n.id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${n.icon}</svg><span>${n.l}</span>${n.badge?`<span class="sb-pill">${n.badge}</span>`:''}</button>`).join('');
+  document.getElementById('desk-nav').innerHTML = TOP_NAV.map(n=>`<button type="button" class="nav-btn ${state.tab===n.id?'active':''}" data-nav="${n.id}">${n.l}</button>`).join('');
+  document.getElementById('mob-nav').innerHTML = MOB_NAV.map(n=>`<button type="button" class="mob-btn ${state.tab===n.id?'active':''}" data-nav="${n.id}">${n.s}</button>`).join('');
+  document.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>goToTab(b.dataset.nav));
   const hs=document.getElementById('hdr-score');
   if (state.sessions.length){hs.textContent='Score '+state.sessions[0].overall;hs.classList.remove('hidden');}else hs.classList.add('hidden');
+  const dot=document.getElementById('hdr-ai-dot'), txt=document.getElementById('hdr-ai-txt');
+  if (dot && txt) {
+    const ok = hasGeminiConfigured() && !state.settings.localOnly;
+    dot.className = 'mdot' + (ok ? ' live' : '');
+    txt.textContent = state.settings.localOnly ? 'Local-Only' : ok ? (IS_DESKTOP_VAULT ? 'Gemini Live Ready' : 'Gemini Ready') : 'Add API Key';
+  }
+}
+
+// ===== REAL-TIME GEMINI LIVE VOICE ASSISTANT (16kHz PCM IN -> 24kHz PCM STREAM OUT) =====
+let vaMicStream = null;
+let vaInCtx = null;
+let vaInProc = null;
+let vaInMute = null;
+let vaOutCtx = null;
+let vaOutNextTime = 0;
+let vaOutNodes = [];
+let vaWaveRaf = 0;
+let vaInSpeechActive = false;
+let vaSilenceStart = 0;
+
+function vaFloatToPcm16Base64(floatBuf, inRate, outRate=16000){
+  const ratio = inRate / outRate;
+  const outLen = Math.max(1, Math.floor(floatBuf.length / ratio));
+  const pcm = new Int16Array(outLen);
+  for (let i = 0; i < outLen; i++) {
+    const start = Math.floor(i * ratio);
+    const end = Math.min(floatBuf.length, Math.floor((i + 1) * ratio));
+    let sum = 0, cnt = 0;
+    for (let j = start; j < end; j++) { sum += floatBuf[j]; cnt++; }
+    const s = Math.max(-1, Math.min(1, cnt ? sum / cnt : floatBuf[start] || 0));
+    pcm[i] = s < 0 ? s * 0x8000 : s * 0x7FFF;
+  }
+  const bytes = new Uint8Array(pcm.buffer);
+  let bin = '';
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) {
+    bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+  }
+  return btoa(bin);
+}
+
+function vaBase64Pcm16ToFloat32(b64){
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  const view = new DataView(bytes.buffer);
+  const count = Math.floor(bytes.length / 2);
+  const out = new Float32Array(count);
+  for (let i = 0; i < count; i++) {
+    out[i] = view.getInt16(i * 2, true) / 32768;
+  }
+  return out;
+}
+
+function vaEnsureOutCtx(){
+  if (!vaOutCtx || vaOutCtx.state === 'closed') {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    vaOutCtx = new AC({ sampleRate: 24000 });
+    vaOutNextTime = 0;
+  }
+  if (vaOutCtx.state === 'suspended') {
+    vaOutCtx.resume().catch(()=>{});
+  }
+  return vaOutCtx;
+}
+
+function vaEnqueuePcm24(b64, sampleRate=24000){
+  try {
+    const ctx = vaEnsureOutCtx();
+    const samples = vaBase64Pcm16ToFloat32(b64);
+    if (!samples.length) return;
+    const buf = ctx.createBuffer(1, samples.length, sampleRate || 24000);
+    buf.getChannelData(0).set(samples);
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    src.connect(ctx.destination);
+    const now = ctx.currentTime;
+    const startAt = vaOutNextTime > now + 0.02 ? vaOutNextTime : now + 0.04;
+    src.start(startAt);
+    vaOutNextTime = startAt + buf.duration;
+    vaOutNodes.push(src);
+    state.va.status = 'speaking';
+    state.va.statusMsg = 'Speaking — speak or click Stop Speaking to interrupt';
+    vaPatchStatusUI();
+    src.onended = () => {
+      vaOutNodes = vaOutNodes.filter(n => n !== src);
+      if (!vaOutNodes.length && state.va.connected && state.va.status === 'speaking') {
+        state.va.status = state.va.muted ? 'muted' : 'listening';
+        state.va.statusMsg = state.va.muted ? 'Microphone muted' : 'Listening… take your time';
+        vaPatchStatusUI();
+      }
+    };
+  } catch (err) {
+    console.warn('PCM playback error:', err);
+  }
+}
+
+function vaFlushAudioQueue(){
+  for (const node of vaOutNodes) {
+    try { node.stop(); node.disconnect(); } catch {}
+  }
+  vaOutNodes = [];
+  if (vaOutCtx) vaOutNextTime = vaOutCtx.currentTime;
+  if (state.va.connected) {
+    state.va.status = state.va.muted ? 'muted' : 'listening';
+    state.va.statusMsg = state.va.muted ? 'Microphone muted' : 'Listening… speak anytime';
+    vaPatchStatusUI();
+  }
+}
+
+function vaStopMicCapture(){
+  if (vaWaveRaf) { cancelAnimationFrame(vaWaveRaf); vaWaveRaf = 0; }
+  if (vaInProc) { try { vaInProc.disconnect(); } catch {} vaInProc = null; }
+  if (vaInMute) { try { vaInMute.disconnect(); } catch {} vaInMute = null; }
+  if (vaInCtx) { try { vaInCtx.close(); } catch {} vaInCtx = null; }
+  if (vaMicStream) { try { vaMicStream.getTracks().forEach(t=>t.stop()); } catch {} vaMicStream = null; }
+  vaInSpeechActive = false;
+  vaSilenceStart = 0;
+  state.va.energy = 0;
+}
+
+async function vaListMics(){
+  try {
+    if (!navigator.mediaDevices?.enumerateDevices) return;
+    const devs = await navigator.mediaDevices.enumerateDevices();
+    state.va.micDevices = devs.filter(d => d.kind === 'audioinput');
+    if (state.tab === 'voice') {
+      const sel = document.getElementById('va-mic-sel');
+      if (sel) {
+        sel.innerHTML = '<option value="">Default Microphone</option>' + state.va.micDevices.map((d,i)=>`<option value="${esc(d.deviceId)}" ${state.settings.preferredMicId===d.deviceId?'selected':''}>${esc(d.label||'Microphone '+(i+1))}</option>`).join('');
+      }
+    }
+  } catch {}
+}
+
+async function vaStartMicCapture(){
+  vaStopMicCapture();
+  const audioConstraint = {
+    echoCancellation: true,
+    noiseSuppression: true,
+    autoGainControl: true,
+    channelCount: 1
+  };
+  if (state.settings.preferredMicId) audioConstraint.deviceId = { ideal: state.settings.preferredMicId };
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: audioConstraint, video: false });
+  vaMicStream = stream;
+  vaListMics();
+
+  const AC = window.AudioContext || window.webkitAudioContext;
+  vaInCtx = new AC();
+  if (vaInCtx.state === 'suspended') await vaInCtx.resume().catch(()=>{});
+  const src = vaInCtx.createMediaStreamSource(stream);
+  vaInProc = vaInCtx.createScriptProcessor(2048, 1, 1);
+  vaInMute = vaInCtx.createGain();
+  vaInMute.gain.value = 0;
+
+  let pcmAccum = [];
+  let accumSamples = 0;
+  const targetBatch = Math.floor(vaInCtx.sampleRate * 0.1); // ~100ms low-latency frames!
+
+  vaInProc.onaudioprocess = (ev) => {
+    const ch = ev.inputBuffer.getChannelData(0);
+    let sum = 0;
+    for (let i = 0; i < ch.length; i++) sum += ch[i] * ch[i];
+    const rms = Math.sqrt(sum / ch.length);
+    const pct = Math.min(100, Math.round(rms * 380));
+    state.va.energy = state.va.muted ? 0 : pct;
+
+    if (!state.va.connected || state.va.muted) return;
+
+    // Gentle local energy cue + optional barge-in stop if user speaks loudly while assistant talks
+    const speakingThreshold = 0.032;
+    if (rms > speakingThreshold) {
+      vaInSpeechActive = true;
+      vaSilenceStart = 0;
+    } else if (vaInSpeechActive) {
+      if (!vaSilenceStart) vaSilenceStart = performance.now();
+    }
+
+    const copy = new Float32Array(ch.length);
+    copy.set(ch);
+    pcmAccum.push(copy);
+    accumSamples += copy.length;
+
+    if (accumSamples >= targetBatch) {
+      const merged = new Float32Array(accumSamples);
+      let off = 0;
+      for (const piece of pcmAccum) { merged.set(piece, off); off += piece.length; }
+      pcmAccum = [];
+      accumSamples = 0;
+      const b64 = vaFloatToPcm16Base64(merged, vaInCtx.sampleRate, 16000);
+      window.vaaniLensDesktop?.liveSendAudio?.(b64);
+    }
+  };
+
+  src.connect(vaInProc);
+  vaInProc.connect(vaInMute);
+  vaInMute.connect(vaInCtx.destination);
+  vaStartVisualizer();
+}
+
+function vaStartVisualizer(){
+  if (vaWaveRaf) cancelAnimationFrame(vaWaveRaf);
+  const draw = () => {
+    const cv = document.getElementById('va-wave-cv');
+    const orb = document.getElementById('va-orb');
+    const ring1 = document.getElementById('va-ring1');
+    const ring2 = document.getElementById('va-ring2');
+    const e = state.va.status === 'speaking'
+      ? 36 + Math.sin(performance.now()/85)*22 + Math.cos(performance.now()/140)*14
+      : state.va.energy;
+
+    if (orb && state.va.connected) {
+      const sc = 1 + Math.min(0.16, e / 520);
+      orb.style.transform = `scale(${sc.toFixed(3)})`;
+      if (ring1) ring1.style.transform = `scale(${(1 + Math.min(0.24, e / 380)).toFixed(3)})`;
+      if (ring2) ring2.style.transform = `scale(${(1 + Math.min(0.18, e / 430)).toFixed(3)})`;
+    }
+    if (cv) {
+      const w = cv.width = cv.clientWidth || 360;
+      const h = cv.height = cv.clientHeight || 54;
+      const ctx = cv.getContext('2d');
+      ctx.clearRect(0, 0, w, h);
+      const bars = 40;
+      const bw = w / bars;
+      const t = performance.now() / 160;
+      for (let i = 0; i < bars; i++) {
+        const dist = Math.abs(i - bars / 2) / (bars / 2);
+        const env = Math.max(0.12, 1 - dist * 0.92);
+        const wave = state.va.connected
+          ? (0.28 + 0.72 * Math.abs(Math.sin(t + i * 0.42))) * Math.max(0.12, e / 78)
+          : 0.14 + 0.08 * Math.sin(t * 0.6 + i * 0.5);
+        const bh = Math.max(4, Math.min(h - 10, wave * env * h));
+        ctx.fillStyle = state.va.status === 'speaking'
+          ? (i % 2 ? '#c084fc' : '#818cf8')
+          : state.va.connected
+            ? (i % 2 ? '#22d3ee' : '#34d399')
+            : 'rgba(148,163,255,.35)';
+        ctx.beginPath();
+        const x = i * bw + 2;
+        const y = (h - bh) / 2;
+        ctx.roundRect(x, y, Math.max(2, bw - 4), bh, 4);
+        ctx.fill();
+      }
+    }
+    if (state.tab === 'voice') vaWaveRaf = requestAnimationFrame(draw);
+    else vaWaveRaf = 0;
+  };
+  vaWaveRaf = requestAnimationFrame(draw);
+}
+
+function vaPatchStatusUI(){
+  const stage = document.getElementById('va-stage');
+  if (stage) stage.className = `va-stage state-${state.va.status}`;
+  const pill = document.getElementById('va-pill');
+  if (pill) {
+    const cls = state.va.status === 'speaking' ? 'speak' : state.va.status === 'listening' ? 'ok' : state.va.status === 'connecting' ? 'busy' : state.va.status === 'error' ? 'err' : '';
+    const label = state.va.status === 'listening' ? 'Listening' : state.va.status === 'speaking' ? 'Speaking' : state.va.status === 'connecting' ? 'Connecting…' : state.va.status === 'muted' ? 'Muted' : state.va.status === 'error' ? 'Error' : 'Idle';
+    pill.className = `va-status-pill ${cls}`;
+    pill.innerHTML = `<span class="sdot"></span><span>${esc(label)}${state.va.model && state.va.connected ? ' • ' + esc(state.va.model) : ''}</span>`;
+  }
+  const msg = document.getElementById('va-status-msg');
+  if (msg) msg.textContent = state.va.statusMsg || '';
+  const orbLbl = document.getElementById('va-orb-lbl');
+  if (orbLbl) {
+    orbLbl.textContent = state.va.status === 'listening' ? 'Listening' : state.va.status === 'speaking' ? 'Speaking' : state.va.status === 'connecting' ? 'Linking…' : state.va.status === 'muted' ? 'Muted' : 'Tap Start';
+  }
+  const stopSpk = document.getElementById('va-stop-speak');
+  if (stopSpk) stopSpk.classList.toggle('hidden', !(state.va.connected && state.va.status === 'speaking'));
+}
+
+function vaRenderTranscriptUI(){
+  const box = document.getElementById('va-msgs');
+  if (!box) return;
+  const rows = [...state.va.messages];
+  if (state.va.liveUserText) rows.push({ role:'user', text: state.va.liveUserText, live:true });
+  if (state.va.liveModelText) rows.push({ role:'assistant', text: state.va.liveModelText, live:true });
+  if (!rows.length) {
+    box.innerHTML = `<div class="muted sm" style="margin:auto;text-align:center;max-width:34ch">Click <b>Start Voice</b> and speak naturally in <b>Hinglish, Hindi, or English</b>.<br><span class="xs">Pause freely — pauses and stammering are never rushed or judged.</span></div>`;
+    return;
+  }
+  box.innerHTML = rows.map(m => `<div class="va-msg ${m.role}"><span class="who">${m.role==='user'?'You':'VaaniLens Coach'}${m.live?' • live':''}</span>${esc(m.text)}</div>`).join('');
+  box.scrollTop = box.scrollHeight;
+}
+
+function vaCommitLiveText(who){
+  if (who === 'user' && state.va.liveUserText.trim()) {
+    state.va.messages.push({ role:'user', text: state.va.liveUserText.trim() });
+    state.va.liveUserText = '';
+  }
+  if (who === 'model' && state.va.liveModelText.trim()) {
+    state.va.messages.push({ role:'assistant', text: state.va.liveModelText.trim() });
+    state.va.liveModelText = '';
+  }
+}
+
+function vaHandleLiveEvent(evt){
+  if (!evt) return;
+  if (evt.type === 'status') {
+    if (evt.state === 'connected') {
+      state.va.connected = true;
+      state.va.model = evt.model || state.va.model;
+      state.va.status = state.va.muted ? 'muted' : 'listening';
+      state.va.statusMsg = 'Live & listening — speak naturally anytime';
+    } else if (evt.state === 'connecting') {
+      state.va.status = 'connecting';
+      state.va.statusMsg = evt.message || 'Connecting…';
+    } else if (evt.state === 'disconnected' || evt.state === 'idle-closing') {
+      vaCommitLiveText('user');
+      vaCommitLiveText('model');
+      state.va.connected = false;
+      vaStopMicCapture();
+      vaFlushAudioQueue();
+      state.va.status = state.va.error ? 'error' : 'idle';
+      state.va.statusMsg = evt.message || 'Disconnected';
+    }
+    vaPatchStatusUI();
+    return;
+  }
+  if (evt.type === 'ready') {
+    state.va.connected = true;
+    state.va.model = evt.model || '';
+    state.va.error = '';
+    state.va.status = state.va.muted ? 'muted' : 'listening';
+    state.va.statusMsg = 'Connected! Say hi or start speaking.';
+    vaPatchStatusUI();
+    if (state.tab === 'voice') render();
+    return;
+  }
+  if (evt.type === 'audio' && evt.data) {
+    vaCommitLiveText('user');
+    vaEnqueuePcm24(evt.data, evt.sampleRate || 24000);
+    return;
+  }
+  if (evt.type === 'input-transcript' && evt.text) {
+    state.va.liveUserText = (state.va.liveUserText + evt.text).trimStart();
+    vaRenderTranscriptUI();
+    return;
+  }
+  if (evt.type === 'output-transcript' && evt.text) {
+    state.va.liveModelText = (state.va.liveModelText + evt.text).trimStart();
+    vaRenderTranscriptUI();
+    return;
+  }
+  if (evt.type === 'interrupted') {
+    vaCommitLiveText('model');
+    vaFlushAudioQueue();
+    state.va.statusMsg = 'Interrupted — go ahead, I am listening';
+    vaPatchStatusUI();
+    return;
+  }
+  if (evt.type === 'turn-complete') {
+    vaCommitLiveText('user');
+    vaCommitLiveText('model');
+    vaRenderTranscriptUI();
+    if (!vaOutNodes.length && state.va.connected) {
+      state.va.status = state.va.muted ? 'muted' : 'listening';
+      state.va.statusMsg = state.va.muted ? 'Microphone muted' : 'Listening… take your time';
+      vaPatchStatusUI();
+    }
+    return;
+  }
+  if (evt.type === 'go-away') {
+    state.va.statusMsg = 'Session nearing server limit — reconnect when ready.';
+    vaPatchStatusUI();
+    return;
+  }
+  if (evt.type === 'error') {
+    state.va.error = evt.message || 'Voice Assistant connection error.';
+    state.va.status = 'error';
+    state.va.statusMsg = state.va.error;
+    vaPatchStatusUI();
+    if (state.tab === 'voice') render();
+  }
+}
+
+async function vaStartSession(){
+  state.va.error = '';
+  state.va.micError = '';
+  if (state.settings.localOnly) {
+    state.va.error = 'Local-Only Mode is ON in Settings. Turn it off to use Gemini Live Voice.';
+    state.va.status = 'error';
+    render();
+    return;
+  }
+  if (!IS_DESKTOP_VAULT) {
+    state.va.error = 'Real-time Gemini Live Voice Assistant requires the VaaniLens Desktop App so your API key stays encrypted in the main process. Open the Desktop app or use Interview Lab in browser mode.';
+    state.va.status = 'error';
+    render();
+    return;
+  }
+  if (!hasGeminiConfigured()) {
+    openSettings();
+    return;
+  }
+  state.va.status = 'connecting';
+  state.va.statusMsg = 'Opening microphone & connecting to Gemini Live…';
+  render();
+  try {
+    await vaStartMicCapture();
+  } catch (err) {
+    state.va.micError = err?.name === 'NotAllowedError'
+      ? 'Microphone permission denied. Allow mic in Windows Settings → Privacy → Microphone, then retry.'
+      : `Could not open microphone: ${err?.message || 'Check mic connection.'}`;
+    state.va.error = state.va.micError;
+    state.va.status = 'error';
+    render();
+    return;
+  }
+  vaEnsureOutCtx();
+  const mode = state.settings.liveMode || 'conversation';
+  const lang = state.settings.liveLanguage || 'Hinglish';
+  const greetingMap = {
+    interview: `Hi! Please warmly greet the candidate in ${lang} and ask the first realistic interview question for ${getRoleTitle()}. Keep it short.`,
+    english: `Greet the user warmly in friendly English in 1-2 short sentences and ask a relaxed starter question.`,
+    intro: `Greet the user warmly in ${lang} in 1-2 short sentences and invite them to practice their self-introduction at their own pace.`,
+    difficult: `Greet the user warmly in ${lang} and invite them to share 1-2 words or sounds they want to practice calmly.`,
+    confidence: `Greet the user warmly in ${lang} and invite them to talk about any upcoming speaking moment calmly.`,
+    conversation: `Greet the user warmly in natural ${lang} in one short friendly sentence and ask how you can help today.`
+  };
+  const r = await window.vaaniLensDesktop.liveStart({
+    mode,
+    language: lang,
+    voiceName: state.settings.liveVoiceName || 'auto',
+    patienceMs: Number(state.settings.livePatienceMs || 1400),
+    roleContext: `${getRoleTitle()}${state.config.company ? ' at ' + state.config.company : ''}`,
+    resumeSummary: state.resume?.rawText ? state.resume.rawText.slice(0, 800) : '',
+    personaName: getPersona(state.config.avatarId).name.split(' ')[0],
+    greeting: greetingMap[mode] || greetingMap.conversation
+  });
+  if (!r?.ok) {
+    vaStopMicCapture();
+    state.va.connected = false;
+    state.va.error = r?.error || 'Could not start Gemini Live session.';
+    state.va.status = 'error';
+    state.va.statusMsg = state.va.error;
+    render();
+  }
+}
+
+async function vaStopSession(){
+  vaCommitLiveText('user');
+  vaCommitLiveText('model');
+  vaFlushAudioQueue();
+  vaStopMicCapture();
+  state.va.connected = false;
+  state.va.status = 'idle';
+  state.va.statusMsg = 'Session paused — click Start Voice anytime';
+  try { await window.vaaniLensDesktop?.liveStop?.(); } catch {}
+  if (state.tab === 'voice') render();
+}
+
+async function vaSendTyped(){
+  const inp = document.getElementById('va-typed-in');
+  const text = (inp?.value || state.va.typedText || '').trim();
+  if (!text) return;
+  state.va.typedText = '';
+  if (inp) inp.value = '';
+  if (!state.va.connected) {
+    state.va.error = 'Click Start Voice first to chat live.';
+    render();
+    return;
+  }
+  vaFlushAudioQueue();
+  state.va.messages.push({ role:'user', text });
+  vaRenderTranscriptUI();
+  await window.vaaniLensDesktop?.liveSendText?.(text);
+}
+
+async function vaRequestGentleFeedback(){
+  if (!state.va.messages.length || !IS_DESKTOP_VAULT) return;
+  state.va.feedbackLoading = true; state.va.feedback = null; render();
+  const r = await window.vaaniLensDesktop.liveFeedback({ turns: state.va.messages, language: state.settings.liveLanguage || 'Hinglish' });
+  state.va.feedbackLoading = false;
+  if (r?.ok && r.text) {
+    try {
+      const clean = String(r.text).replace(/^```json\s*/i,'').replace(/```$/,'').trim();
+      state.va.feedback = JSON.parse(clean);
+    } catch {
+      state.va.feedback = { summary: r.text, strengths: [], gentleTips: [], practiceWords: [] };
+    }
+  } else {
+    state.va.error = r?.error || 'Could not generate feedback right now.';
+  }
+  render();
+}
+
+// ===== HOME STUDIO DASHBOARD (FAITHFUL TO DARK INDIGO/TEAL MOCKUP, REAL DATA ONLY) =====
+function renderHome(){
+  const p = getPersona(state.config.avatarId);
+  const latest = state.sessions[0] || null;
+  const latestTurn = latest?.turns?.[latest.turns.length - 1] || state.lastTurn || null;
+  const hasReal = !!latest;
+  const score = latest ? latest.overall : null;
+  const flowPct = latest ? clamp((latest.voice + latest.delivery) / 2) : null;
+  const wpm = latestTurn?.speech?.wpm || (latest ? state.settings.targetWpm : null);
+  const eyePct = latest ? (latest.eyeContact || latestTurn?.vision?.eye || null) : null;
+  const confPct = latest ? (latest.psych?.confidence || latest.delivery || null) : null;
+  const disCount = latestTurn ? ((latestTurn.speech?.blocks||0) + (latestTurn.speech?.repeats||0)) : null;
+  const disLabel = disCount === null ? 'No data' : disCount === 0 ? 'Smooth' : disCount <= 2 ? 'Good' : `${disCount} flagged`;
+
+  // Progress SVG from REAL sessions (reversed chronological -> oldest left)
+  const hist = [...state.sessions].reverse().slice(-7);
+  let progSvg = `<div class="muted xs" style="padding:1.4rem .5rem;text-align:center">Complete 1–2 practice sessions to plot your real progress trend.</div>`;
+  if (hist.length >= 2) {
+    const pts = hist.map((s, i) => {
+      const x = 28 + (i / (hist.length - 1)) * 244;
+      const y = 98 - ((Math.max(20, Math.min(100, s.overall || 50)) - 20) / 80) * 76;
+      return `${x.toFixed(1)},${y.toFixed(1)}`;
+    }).join(' ');
+    const dots = hist.map((s, i) => {
+      const x = 28 + (i / (hist.length - 1)) * 244;
+      const y = 98 - ((Math.max(20, Math.min(100, s.overall || 50)) - 20) / 80) * 76;
+      return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.2" fill="#e9d5ff" stroke="#9333ea" stroke-width="2"/><text x="${x.toFixed(1)}" y="114" text-anchor="middle" fill="#7e87b0" font-size="9">S${i+1}</text>`;
+    }).join('');
+    progSvg = `<svg viewBox="0 0 296 122" style="width:100%;height:122px"><defs><linearGradient id="pg" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#6366f1"/><stop offset="100%" stop-color="#c084fc"/></linearGradient></defs><line x1="22" y1="22" x2="282" y2="22" stroke="rgba(148,163,255,.1)"/><line x1="22" y1="60" x2="282" y2="60" stroke="rgba(148,163,255,.1)"/><line x1="22" y1="98" x2="282" y2="98" stroke="rgba(148,163,255,.14)"/><polyline fill="none" stroke="url(#pg)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="${pts}"/>${dots}</svg>`;
+  }
+
+  // Event-coded waveform bars (real latest turn timeline if recorded, else calm idle visual!)
+  const tl = latestTurn?.speech?.timeline || [];
+  const barCount = 68;
+  const waveBars = Array.from({ length: barCount }, (_, i) => {
+    let h = 12 + Math.round(10 * Math.abs(Math.sin(i * 0.45)));
+    let col = 'rgba(148,163,255,.38)';
+    if (tl.length) {
+      const sample = tl[Math.min(tl.length - 1, Math.floor((i / barCount) * tl.length))];
+      h = Math.max(8, Math.min(44, Math.round((sample.e || 18) * 0.48)));
+      if (sample.ev === 'block' || sample.ev === 'spike') col = '#f43f5e';
+      else if (sample.ev === 'pause') col = '#f59e0b';
+      else if (sample.ev === 'rep') col = '#a855f7';
+      else if (sample.ev === 'filler') col = '#3b82f6';
+      else col = '#818cf8';
+    }
+    return `<rect x="${i * 10 + 1}" y="${26 - Math.round(h / 2)}" width="5" height="${h}" rx="2.5" fill="${col}"/>`;
+  }).join('');
+
+  const ringCirc = 2 * Math.PI * 46;
+  const ringDash = score !== null ? ringCirc * (1 - clamp(score) / 100) : ringCirc;
+
+  const deltaTxt = hist.length >= 2 ? `${hist[hist.length-1].overall - hist[0].overall >= 0 ? '+' : ''}${hist[hist.length-1].overall - hist[0].overall} pts` : 'Start';
+  const promptPreview = state.question?.text || `Can you briefly introduce yourself for ${getRoleTitle()} and highlight your key strengths?`;
+  const userPosture = latestTurn?.vision?.posture ? `${latestTurn.vision.posture}%` : '—';
+  const userJaw = latestTurn?.vision?.jaw !== undefined ? `${latestTurn.vision.jaw}%` : '—';
+  const userTouches = latestTurn?.vision?.touches !== undefined ? `${latestTurn.vision.touches}` : '—';
+  const userExpr = latestTurn?.vision?.expr || 'Open Interview Lab to track';
+
+  return `
+  <div class="stack-md">
+    <div class="home-hero">
+      <div>
+        <h1 style="font-size:clamp(1.35rem,2.4vw,1.85rem);letter-spacing:-.025em">Interview Simulation</h1>
+        <p class="sm muted" style="margin-top:.18rem">Realistic interviews, real-time Gemini Live voice coaching, and expression &amp; fluency feedback.</p>
+      </div>
+      <div class="home-controls">
+        <label class="home-sel">Role:
+          <select id="home-role">
+            ${ROLES.map(r=>`<option value="${r.id}" ${state.config.roleId===r.id?'selected':''}>${esc(r.label)}</option>`).join('')}
+          </select>
+        </label>
+        <label class="home-sel">Difficulty:
+          <select id="home-diff">
+            <option value="supportive" ${state.config.difficulty==='supportive'?'selected':''}>Supportive</option>
+            <option value="balanced" ${state.config.difficulty==='balanced'?'selected':''}>Medium</option>
+            <option value="challenging" ${state.config.difficulty==='challenging'?'selected':''}>Challenging</option>
+          </select>
+        </label>
+      </div>
+    </div>
+
+    <div class="dash-top">
+      <div class="dash-stage-wrap">
+        <div class="dash-dual">
+          <div class="dash-pane dash-pane-left">
+            <img src="${p.img}" alt="${esc(p.name)}" />
+          </div>
+          <div class="dash-pane" style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1.2rem;text-align:center;background:radial-gradient(circle at 50% 38%,rgba(124,58,237,.24),#0a0d1e 72%)">
+            <span class="dash-rec-pill ${hasReal?'':'idle'}"><span style="width:6px;height:6px;border-radius:50%;background:${hasReal?'#fff':'#94a3ff'}"></span>${hasReal?'READY':'CAMERA OFF'}</span>
+            <div style="width:68px;height:68px;border-radius:50%;border:2px dashed rgba(34,211,238,.55);display:grid;place-items:center;margin-bottom:.7rem;color:#67e8f9;font-size:1.55rem">◎</div>
+            <strong style="color:#f1f3ff;font-size:.94rem">Live Camera + Face Mesh</strong>
+            <span class="xs" style="color:#9ea8d1;max-width:26ch;margin-top:.22rem">Start Interview Lab for webcam + MediaPipe lip, jaw, eye &amp; gesture tracking.</span>
+            <div class="row" style="margin-top:.85rem;justify-content:center">
+              <button type="button" class="btn btn-primary" id="home-start-call">▶ Start Interview</button>
+              <button type="button" class="btn btn-secondary" id="home-start-voice">🎙 Live Voice</button>
+            </div>
+          </div>
+          <div class="dash-subbar">
+            <div class="dash-sub-name">
+              <span style="width:24px;height:24px;border-radius:50%;background:var(--accent-grad);display:grid;place-items:center;font-size:.66rem">AI</span>
+              <div><div style="line-height:1.05">${esc(p.name)}</div><div style="font-size:.62rem;color:#9ea8d1;font-weight:400">${esc(p.title)}</div></div>
+            </div>
+            <div class="dash-sub-q">${esc(promptPreview)}</div>
+          </div>
+        </div>
+
+        <div class="dash-timeline">
+          <div class="row-between">
+            <strong class="xs" style="letter-spacing:.04em;text-transform:uppercase;color:var(--ink2)">${tl.length ? 'Latest Answer Speech Timeline' : 'Speech Event Timeline Preview (record an answer to populate)'}</strong>
+            <span class="xs mono muted">${latestTurn?.speech?.duration ? latestTurn.speech.duration+'s' : '00:00'}</span>
+          </div>
+          <svg viewBox="0 0 ${barCount*10} 52" style="width:100%;height:52px;display:block">${waveBars}</svg>
+          <div class="dash-tl-legend">
+            <span><i class="dash-tl-dot" style="background:#f43f5e"></i>Possible Block / High Pressure</span>
+            <span><i class="dash-tl-dot" style="background:#f59e0b"></i>Long Pause</span>
+            <span><i class="dash-tl-dot" style="background:#a855f7"></i>Repetition</span>
+            <span><i class="dash-tl-dot" style="background:#3b82f6"></i>Filler Word</span>
+            <span><i class="dash-tl-dot" style="background:#818cf8"></i>Normal Speech</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="live-rail">
+        <div class="card stack-sm" style="padding:1rem 1.05rem">
+          <div class="row-between">
+            <h3 style="font-size:.95rem">Live Analysis <span class="xs muted" style="font-weight:400">(${hasReal?'Last session':'Ready'})</span></h3>
+            <span class="badge ${hasGeminiConfigured()?'b-good':'b-neutral'}">${hasGeminiConfigured()?'● Ready':'Setup'}</span>
+          </div>
+          <div class="stack-xs" style="gap:.58rem">
+            <div class="la-row"><span class="la-label">Speech Flow</span><div class="la-bar"><div class="la-fill" style="width:${flowPct||0}%"></div></div><span class="la-val">${flowPct!==null?flowPct+'%':'—'}</span></div>
+            <div class="la-row"><span class="la-label">Fluency</span><div class="la-bar"><div class="la-fill ${disCount>2?'warn':''}" style="width:${disCount===null?0:Math.max(18,100-disCount*14)}%"></div></div><span class="la-val" style="color:${disCount===null?'var(--muted)':disCount<=2?'var(--good)':'var(--warn)'}">${disLabel}</span></div>
+            <div class="la-row"><span class="la-label">Pace (WPM)</span><div class="la-bar"><div class="la-fill" style="width:${wpm?Math.min(100,Math.round(wpm/1.8)):0}%"></div></div><span class="la-val">${wpm?wpm+' WPM':'—'}</span></div>
+            <div class="la-row"><span class="la-label">Confidence</span><div class="la-bar"><div class="la-fill" style="width:${confPct||0}%"></div></div><span class="la-val">${confPct!==null?confPct+'%':'—'}</span></div>
+            <div class="la-row"><span class="la-label">Eye Contact</span><div class="la-bar"><div class="la-fill" style="width:${eyePct||0}%"></div></div><span class="la-val">${eyePct!==null?eyePct+'%':'—'}</span></div>
+          </div>
+        </div>
+
+        <div class="card stack-sm" style="padding:1rem 1.05rem;flex:1">
+          <h3 style="font-size:.95rem">Expression &amp; Body Cues</h3>
+          <div class="cue-grid">
+            <div class="cue-sil">
+              <svg viewBox="0 0 80 110" style="width:66px;height:102px">
+                <circle cx="40" cy="20" r="12" fill="rgba(6,182,212,.28)" stroke="#22d3ee" stroke-width="1.8"/>
+                <path d="M22 46 C22 36 58 36 58 46 L63 86 C63 92 54 92 54 86 L50 62 L50 100 L30 100 L30 62 L26 86 C26 92 17 92 17 86 Z" fill="rgba(6,182,212,.2)" stroke="#22d3ee" stroke-width="1.8" stroke-linejoin="round"/>
+                <circle cx="40" cy="22" r="2.2" fill="#34d399"/>
+              </svg>
+            </div>
+            <div class="cue-list">
+              <div><span style="color:var(--good)">●</span> Posture: <strong style="color:var(--ink)">${userPosture}</strong></div>
+              <div><span style="color:var(--velar)">●</span> Jaw Tension: <strong style="color:var(--ink)">${userJaw}</strong></div>
+              <div><span style="color:var(--plosive)">●</span> Face Touches: <strong style="color:var(--ink)">${userTouches}</strong></div>
+              <div><span style="color:var(--rep)">●</span> State: <strong style="color:var(--ink)">${esc(userExpr)}</strong></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="dash-cards5">
+      <button type="button" class="q-card teal" data-nav="voice"><span class="q-ic">🎙</span><div><strong>Voice Assistant</strong><span>Real-time Gemini Live voice chat (Hinglish/EN)</span></div></button>
+      <button type="button" class="q-card violet" data-nav="lab"><span class="q-ic">🗣</span><div><strong>Articulation Lab</strong><span>Practice /p/, /b/, /t/, /k/ &amp; clusters</span></div></button>
+      <button type="button" class="q-card" data-nav="lab"><span class="q-ic">🫁</span><div><strong>Breathing &amp; Pace</strong><span>Calm your breath &amp; speaking rate</span></div></button>
+      <button type="button" class="q-card" data-nav="interview"><span class="q-ic">🎯</span><div><strong>Mock Interview</strong><span>Avatar call + face mesh + recording</span></div></button>
+      <button type="button" class="q-card" data-nav="setup"><span class="q-ic">📄</span><div><strong>Resume &amp; Roles</strong><span>Upload resume for cross-questions</span></div></button>
+    </div>
+
+    <div class="dash-bot">
+      <div class="card stack-xs" style="padding:1rem 1.05rem">
+        <div class="row-between"><h3 style="font-size:.94rem">Your Progress</h3><span class="badge b-accent mono">${deltaTxt}</span></div>
+        ${progSvg}
+      </div>
+
+      <div class="card stack-xs" style="padding:1rem 1.05rem">
+        <h3 style="font-size:.94rem">Key Insights <span class="xs muted" style="font-weight:400">${latest?'(Latest Session)':'(After your first call)'}</span></h3>
+        <div class="insights-split">
+          <ul class="stack-xs xs sec" style="list-style:none;padding:0;flex:1;min-width:170px">
+            ${latest ? (latest.focus || []).slice(0,3).map(t=>`<li>• ${esc(t)}</li>`).join('') || '<li>• Complete a multi-turn interview for detailed coaching notes.</li>' : `
+              <li>• Speak naturally in <b>Voice Assistant</b> to practice flow.</li>
+              <li>• Use <b>Interview Lab</b> to record webcam + speech together.</li>
+              <li>• All analysis runs non-judgmentally with no medical claims.</li>`}
+          </ul>
+          <div style="text-align:center">
+            <div class="score-ring" style="width:104px;height:104px">
+              <svg width="104" height="104" viewBox="0 0 104 104" style="transform:rotate(-90deg)">
+                <circle cx="52" cy="52" r="46" fill="none" stroke="rgba(148,163,255,.16)" stroke-width="8"/>
+                <circle cx="52" cy="52" r="46" fill="none" stroke="#10b981" stroke-width="8" stroke-linecap="round" stroke-dasharray="${ringCirc.toFixed(1)}" stroke-dashoffset="${ringDash.toFixed(1)}"/>
+              </svg>
+              <div class="score-num"><span class="score-big" style="font-size:1.55rem">${score!==null?score:'—'}</span><span class="xs muted">${score!==null?'/100':'score'}</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card stack-sm" style="padding:1rem 1.05rem;justify-content:space-between">
+        <div class="stack-xs">
+          <h3 style="font-size:.94rem">Next Step for You</h3>
+          <ul class="stack-xs xs sec" style="list-style:none;padding:0">
+            <li>✓ Try 2-min <b>Gemini Live Voice</b> warm-up</li>
+            <li>✓ Practice difficult onset words gently</li>
+            <li>✓ Run 1 mock interview with camera on</li>
+          </ul>
+        </div>
+        <button type="button" class="btn btn-primary btn-lg" style="width:100%" data-nav="interview">▶ Start Practice →</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderVoice(){
+  const v = state.va;
+  const hasGem = hasGeminiConfigured();
+  const modeOpts = [
+    { id:'conversation', l:'Natural Chat' },
+    { id:'interview', l:'Job Interview' },
+    { id:'english', l:'Spoken English' },
+    { id:'intro', l:'Intro & Pitch' },
+    { id:'difficult', l:'Difficult Words' },
+    { id:'confidence', l:'Confidence Coach' }
+  ];
+  const pillCls = v.status === 'speaking' ? 'speak' : v.status === 'listening' ? 'ok' : v.status === 'connecting' ? 'busy' : v.status === 'error' ? 'err' : '';
+  const pillLbl = v.status === 'listening' ? 'Listening' : v.status === 'speaking' ? 'Speaking' : v.status === 'connecting' ? 'Connecting…' : v.status === 'muted' ? 'Muted' : v.status === 'error' ? 'Error' : 'Idle';
+
+  return `
+  <div class="stack-md">
+    <div class="row-between">
+      <div>
+        <span class="eyebrow">Real-Time Gemini Live API • BidiGenerateContent</span>
+        <h1 style="font-size:clamp(1.3rem,2.2vw,1.7rem)">Live Voice Assistant</h1>
+        <p class="sm muted">Speak naturally in Hinglish, Hindi, or English — interrupt anytime, pause freely, zero robotic wait.</p>
+      </div>
+      <span id="va-pill" class="va-status-pill ${pillCls}"><span class="sdot"></span><span>${esc(pillLbl)}${v.model && v.connected ? ' • ' + esc(v.model) : ''}</span></span>
+    </div>
+
+    ${!IS_DESKTOP_VAULT ? `<div class="card-sub row-between" style="border-color:var(--warn)"><span class="xs"><strong>Desktop App Required for Live Audio Proxy:</strong> Open the installed <b>VaaniLens Studio</b> desktop app so your Gemini API key stays encrypted in the main process (never exposed in browser JS).</span><button type="button" class="btn btn-secondary xs" data-nav="interview">Use Interview Lab</button></div>` : ''}
+    ${IS_DESKTOP_VAULT && !hasGem ? `<div class="gemini-banner"><div><strong>Connect Your Gemini API Key to Start Talking</strong><p>Your key is stored encrypted inside Electron’s main process via OS Keychain / safeStorage — never exposed to frontend code or GitHub.</p></div><button type="button" class="btn btn-light" id="va-open-key">Add Key in Settings</button></div>` : ''}
+    ${v.error ? `<div class="card-sub row-between" style="border-color:var(--focus);background:var(--focus-s)"><span class="xs" style="color:var(--ink)"><strong>Voice Notice:</strong> ${esc(v.error)}</span><button type="button" class="btn btn-secondary xs" data-nav="interview">Try Classic Turn-Based Mode</button></div>` : ''}
+
+    <div class="va-mode-chips">
+      ${modeOpts.map(m=>`<button type="button" class="va-chip ${(state.settings.liveMode||'conversation')===m.id?'active':''}" data-vamode="${m.id}">${m.l}</button>`).join('')}
+    </div>
+
+    <div class="va-layout">
+      <div class="va-stage state-${v.status}" id="va-stage">
+        <div class="row-between" style="width:100%">
+          <span class="badge ${state.settings.localOnly?'b-warn':'b-accent'}">${state.settings.localOnly?'Local-Only (Paused)':'16kHz In • 24kHz Native Out'}</span>
+          <div class="row" style="gap:.4rem">
+            <select id="va-lang-sel" style="width:auto;min-height:30px;padding:.2rem .5rem;font-size:.76rem">
+              <option value="Hinglish" ${(state.settings.liveLanguage||'Hinglish')==='Hinglish'?'selected':''}>Hinglish + EN/HI</option>
+              <option value="English" ${state.settings.liveLanguage==='English'?'selected':''}>English</option>
+              <option value="Hindi" ${state.settings.liveLanguage==='Hindi'?'selected':''}>Hindi</option>
+            </select>
+            <select id="va-voice-sel" style="width:auto;min-height:30px;padding:.2rem .5rem;font-size:.76rem" title="Voice">
+              ${['auto','Kore','Aoede','Charon','Puck','Fenrir','Leda','Zephyr'].map(vn=>`<option value="${vn}" ${(state.settings.liveVoiceName||'auto')===vn?'selected':''}>${vn==='auto'?'Voice: Auto':vn}</option>`).join('')}
+            </select>
+            <select id="va-patience-sel" style="width:auto;min-height:30px;padding:.2rem .5rem;font-size:.76rem" title="Pause tolerance before AI replies">
+              <option value="900" ${Number(state.settings.livePatienceMs)===900?'selected':''}>Balanced (0.9s pause)</option>
+              <option value="1400" ${Number(state.settings.livePatienceMs||1400)===1400?'selected':''}>Patient (1.4s pause)</option>
+              <option value="2200" ${Number(state.settings.livePatienceMs)===2200?'selected':''}>Very Patient (2.2s)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="va-orb-wrap">
+          <div class="va-ring" id="va-ring1"></div>
+          <div class="va-ring r2" id="va-ring2"></div>
+          <div class="va-orb" id="va-orb"><span id="va-orb-lbl">${v.connected ? (v.muted?'Muted':'Listening') : 'Tap Start'}</span></div>
+        </div>
+
+        <div class="va-wave"><canvas id="va-wave-cv"></canvas></div>
+        <div id="va-status-msg" class="xs muted" style="text-align:center;min-height:1.1em">${esc(v.statusMsg)}</div>
+
+        <div class="va-controls">
+          ${!v.connected
+            ? `<button type="button" class="va-btn-round btn-primary" id="va-start">🎙 Start Voice</button>`
+            : `<button type="button" class="va-btn-round btn-warn" id="va-stop">■ End Session</button>`}
+          <button type="button" class="va-btn-round btn-secondary ${v.connected?'':'hidden'}" id="va-mute">${v.muted?'Unmute Mic':'Mute Mic'}</button>
+          <button type="button" class="va-btn-round btn-secondary ${v.connected && v.status==='speaking'?'':'hidden'}" id="va-stop-speak">✋ Stop Speaking</button>
+        </div>
+
+        <div class="row-between" style="width:100%;gap:.5rem">
+          <select id="va-mic-sel" style="flex:1;min-height:32px;padding:.24rem .5rem;font-size:.75rem"><option value="">Default Microphone</option>${v.micDevices.map((d,i)=>`<option value="${esc(d.deviceId)}" ${state.settings.preferredMicId===d.deviceId?'selected':''}>${esc(d.label||'Microphone '+(i+1))}</option>`).join('')}</select>
+          <span class="xs muted">Supportive • Non-diagnostic</span>
+        </div>
+      </div>
+
+      <div class="va-transcript">
+        <div class="row-between">
+          <h3>Live Conversation Transcript</h3>
+          <div class="row" style="gap:.35rem">
+            <button type="button" class="btn btn-secondary xs" id="va-feedback-btn" ${v.messages.length && IS_DESKTOP_VAULT ? '' : 'disabled'}>${v.feedbackLoading?'Thinking…':'Gentle Feedback'}</button>
+            <button type="button" class="btn btn-secondary xs" id="va-clear-btn" ${v.messages.length?'':'disabled'}>Clear</button>
+          </div>
+        </div>
+        <div class="va-msgs" id="va-msgs"></div>
+        ${v.feedback ? `<div class="card-sub stack-xs" style="border-color:rgba(16,185,129,.4)"><strong class="xs" style="color:var(--good)">Supportive Coach Notes</strong><p class="xs sec">${esc(v.feedback.summary||'')}</p>${Array.isArray(v.feedback.strengths)&&v.feedback.strengths.length?`<div class="xs"><b>Worked well:</b> ${v.feedback.strengths.map(esc).join(' • ')}</div>`:''}${Array.isArray(v.feedback.gentleTips)&&v.feedback.gentleTips.length?`<div class="xs"><b>Gentle try next:</b> ${v.feedback.gentleTips.map(esc).join(' • ')}</div>`:''}${Array.isArray(v.feedback.practiceWords)&&v.feedback.practiceWords.length?`<div class="row" style="gap:.3rem;margin-top:.2rem">${v.feedback.practiceWords.map(w=>`<span class="badge b-accent" data-word="${esc(w)}" style="cursor:pointer">${esc(w)}</span>`).join('')}</div>`:''}<span class="xs muted">Note: Supportive practice feedback only — not a medical diagnosis or cure.</span></div>` : ''}
+        <form class="va-text-row" id="va-text-form">
+          <input id="va-typed-in" type="text" placeholder="Or type a message during your live voice chat…" value="${esc(v.typedText)}" />
+          <button type="submit" class="btn btn-primary">Send</button>
+        </form>
+      </div>
+    </div>
+  </div>`;
 }
 
 function renderSetup(){
   const r = state.resume;
-  const hasGem = (state.settings.geminiApiKey||'').trim().length >= 10;
+  const hasGem = hasGeminiConfigured();
   return `
   <div class="stack-lg">
     ${!hasGem ? `
@@ -2743,7 +3792,7 @@ function renderSetup(){
 function renderInterview(){
   const p = getPersona(state.config.avatarId), q = state.question, m = state.vision;
   const done = state.turns.length >= state.config.questionLimit;
-  const hasGem = (state.settings.geminiApiKey||'').trim().length >= 10;
+  const hasGem = hasGeminiConfigured();
   return `
   <div class="stack-md">
     ${!hasGem?`<div class="card-sub row-between" style="border-color:var(--accent)"><span class="xs sec"><strong>Tip:</strong> Add your free Gemini API key so ${esc(p.name.split(' ')[0])} actually hears your recorded voice, transcribes stammers, and gives real coaching!</span><button class="btn btn-primary xs" type="button" id="call-gem">Add Key</button></div>`:''}
@@ -2945,17 +3994,38 @@ function render(){
   document.documentElement.setAttribute('data-theme', state.settings.darkTheme?'dark':'light');
   renderNav();
   const app = document.getElementById('app');
-  if (state.tab==='setup') app.innerHTML = renderSetup();
+  if (state.tab==='home') app.innerHTML = renderHome();
+  else if (state.tab==='voice') app.innerHTML = renderVoice();
+  else if (state.tab==='setup') app.innerHTML = renderSetup();
   else if (state.tab==='interview') app.innerHTML = renderInterview();
   else if (state.tab==='lab') app.innerHTML = renderLab();
   else if (state.tab==='report') app.innerHTML = renderReport();
   else app.innerHTML = renderHistory();
   bindEvents();
   if (state.tab==='interview') { startAvatarIdleLife(); updateLastTurnPanel(); }
+  if (state.tab==='voice') { vaRenderTranscriptUI(); vaStartVisualizer(); }
 }
 
 function bindEvents(){
   document.querySelectorAll('[data-word]').forEach(el=>el.onclick=()=>openWordCoach(el.dataset.word));
+  document.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>goToTab(b.dataset.nav));
+  const hr=document.getElementById('home-role'); if(hr) hr.onchange=e=>{state.config.roleId=e.target.value;state.question=null;saveJSON(LS.cfg,state.config);render();};
+  const hd=document.getElementById('home-diff'); if(hd) hd.onchange=e=>{state.config.difficulty=e.target.value;saveJSON(LS.cfg,state.config);};
+  const hsc=document.getElementById('home-start-call'); if(hsc) hsc.onclick=()=>goToTab('interview');
+  const hsv=document.getElementById('home-start-voice'); if(hsv) hsv.onclick=()=>goToTab('voice');
+  const vStart=document.getElementById('va-start'); if(vStart) vStart.onclick=vaStartSession;
+  const vStop=document.getElementById('va-stop'); if(vStop) vStop.onclick=vaStopSession;
+  const vMute=document.getElementById('va-mute'); if(vMute) vMute.onclick=()=>{state.va.muted=!state.va.muted;if(state.va.connected){state.va.status=state.va.muted?'muted':'listening';state.va.statusMsg=state.va.muted?'Microphone muted':'Listening… speak naturally';}render();};
+  const vStopSpk=document.getElementById('va-stop-speak'); if(vStopSpk) vStopSpk.onclick=()=>{vaFlushAudioQueue();state.va.statusMsg='Stopped speaking — go ahead';vaPatchStatusUI();};
+  const vClear=document.getElementById('va-clear-btn'); if(vClear) vClear.onclick=()=>{state.va.messages=[];state.va.liveUserText='';state.va.liveModelText='';state.va.feedback=null;render();};
+  const vFb=document.getElementById('va-feedback-btn'); if(vFb) vFb.onclick=vaRequestGentleFeedback;
+  const vKey=document.getElementById('va-open-key'); if(vKey) vKey.onclick=openSettings;
+  const vLang=document.getElementById('va-lang-sel'); if(vLang) vLang.onchange=e=>{state.settings.liveLanguage=e.target.value;saveJSON(LS.set,state.settings);};
+  const vVoice=document.getElementById('va-voice-sel'); if(vVoice) vVoice.onchange=e=>{state.settings.liveVoiceName=e.target.value;saveJSON(LS.set,state.settings);};
+  const vPat=document.getElementById('va-patience-sel'); if(vPat) vPat.onchange=e=>{state.settings.livePatienceMs=Number(e.target.value);saveJSON(LS.set,state.settings);};
+  const vMic=document.getElementById('va-mic-sel'); if(vMic) vMic.onchange=e=>{state.settings.preferredMicId=e.target.value;saveJSON(LS.set,state.settings);if(state.va.connected)vaStartMicCapture().catch(()=>{});};
+  const vForm=document.getElementById('va-text-form'); if(vForm) vForm.onsubmit=e=>{e.preventDefault();vaSendTyped();};
+  document.querySelectorAll('[data-vamode]').forEach(ch=>ch.onclick=()=>{state.settings.liveMode=ch.dataset.vamode;saveJSON(LS.set,state.settings);render();});
 
   if (state.tab==='setup') {
     document.getElementById('go-lab').onclick=()=>{state.tab='lab';render();};
@@ -3131,9 +4201,21 @@ function bindEvents(){
   }
 }
 
-function openSettings(){
+async function openSettings(){
   const d=document.getElementById('settings-dlg');
-  document.getElementById('s-gemkey').value=state.settings.geminiApiKey;
+  const vb=document.getElementById('s-vault-badge');
+  const cb=document.getElementById('s-gemclear');
+  if (IS_DESKTOP_VAULT) {
+    try { state.keyStatus = await window.vaaniLensDesktop.getGeminiKeyStatus(); } catch {}
+    document.getElementById('s-gemkey').value = '';
+    document.getElementById('s-gemkey').placeholder = state.keyStatus.configured ? `Saved: ${state.keyStatus.masked} (paste new to replace)` : 'Paste AIza... key (encrypted in main process)';
+    if (vb) { vb.classList.toggle('hidden', !state.keyStatus.configured); vb.textContent = state.keyStatus.storageMode==='os-keychain' ? '🔒 OS Keychain Encrypted' : '🔒 Main-Process Vault'; }
+    if (cb) cb.classList.toggle('hidden', !state.keyStatus.configured);
+  } else {
+    document.getElementById('s-gemkey').value=state.settings.geminiApiKey;
+    if (vb) vb.classList.add('hidden');
+    if (cb) cb.classList.add('hidden');
+  }
   document.getElementById('s-gemmsg').textContent='';
   document.getElementById('s-voicemsg').textContent=`Active voice engine: ${state.voiceEngine||'Auto'}`;
   document.getElementById('s-wpm').value=state.settings.targetWpm;
@@ -3158,10 +4240,11 @@ function openSettings(){
 }
 
 document.getElementById('settings-btn').onclick=openSettings;
+const sbSet=document.getElementById('sb-settings-btn'); if(sbSet) sbSet.onclick=openSettings;
 document.getElementById('theme-btn').onclick=()=>{state.settings.darkTheme=!state.settings.darkTheme;saveJSON(LS.set,state.settings);render();};
 ['sdlg-close','sdlg-done'].forEach(id=>document.getElementById(id).onclick=()=>{document.getElementById('settings-dlg').close();render();});
 ['wdlg-close','wdlg-done'].forEach(id=>document.getElementById(id).onclick=()=>document.getElementById('word-dlg').close());
-document.getElementById('s-gemkey').oninput=e=>{state.settings.geminiApiKey=e.target.value.trim();cachedGeminiModels=[];cachedGeminiTtsModels=[];ttsCache.clear();saveJSON(LS.set,state.settings);};
+document.getElementById('s-gemkey').oninput=e=>{if(!IS_DESKTOP_VAULT){state.settings.geminiApiKey=e.target.value.trim();saveJSON(LS.set,state.settings);}cachedGeminiModels=[];cachedGeminiTtsModels=[];cachedGeminiLiveModels=[];ttsCache.clear();};
 document.getElementById('s-wpm').oninput=e=>{state.settings.targetWpm=Number(e.target.value);document.getElementById('s-wpm-val').textContent=e.target.value+' WPM';saveJSON(LS.set,state.settings);};
 document.getElementById('s-voice').onchange=e=>{state.settings.preferredVoiceName=e.target.value;saveJSON(LS.set,state.settings);};
 document.getElementById('s-neural').onchange=e=>{state.settings.neuralVoice=e.target.checked;saveJSON(LS.set,state.settings);};
@@ -3220,8 +4303,30 @@ document.getElementById('s-voice-test').onclick=async()=>{
 document.getElementById('s-gemtest').onclick=async()=>{
   const msg=document.getElementById('s-gemmsg');
   const k=(document.getElementById('s-gemkey').value || '').trim();
+  cachedGeminiModels=[]; cachedGeminiTtsModels=[]; cachedGeminiLiveModels=[]; ttsCache.clear();
+  if (IS_DESKTOP_VAULT) {
+    if (k) {
+      const saved = await window.vaaniLensDesktop.saveGeminiKey(k);
+      if (saved && saved.ok === false) { msg.style.color='var(--focus)'; msg.textContent=saved.error||'Invalid key.'; return; }
+      state.keyStatus = saved || state.keyStatus;
+      state.settings.geminiApiKey = ''; saveJSON(LS.set, state.settings); // never keep raw key in localStorage!
+      document.getElementById('s-gemkey').value = '';
+    }
+    if (!state.keyStatus.configured) { msg.style.color='var(--warn)'; msg.textContent='Paste your Gemini API key first.'; return; }
+    msg.style.color='var(--muted)'; msg.textContent='Key encrypted in main process. Discovering chat, TTS & Gemini Live models…';
+    const disc = await discoverGeminiModels('');
+    const liveTxt = disc.liveModels?.length ? ` • Live: ${disc.liveModels[0]}` : ' • Live fallback ready';
+    const r = await callGemini([{text:'Reply strictly: OK'}], '', false);
+    const ttsNote = cachedGeminiTtsModels.length ? ` • TTS: ${cachedGeminiTtsModels[0]}` : '';
+    msg.style.color = r.ok ? 'var(--good)' : 'var(--focus)';
+    msg.textContent = r.ok ? `✓ Encrypted & Connected (${r.model}${ttsNote}${liveTxt})` : `Failed: ${r.error}`;
+    const vb=document.getElementById('s-vault-badge'), cb=document.getElementById('s-gemclear');
+    if (vb) { vb.classList.remove('hidden'); vb.textContent = state.keyStatus.storageMode==='os-keychain' ? '🔒 OS Keychain Encrypted' : '🔒 Main-Process Vault'; }
+    if (cb) cb.classList.remove('hidden');
+    renderNav();
+    return;
+  }
   state.settings.geminiApiKey=k; saveJSON(LS.set,state.settings);
-  cachedGeminiModels=[]; cachedGeminiTtsModels=[]; ttsCache.clear();
   if(!k){msg.style.color='var(--warn)';msg.textContent='Enter your Gemini API key first.';return;}
   msg.style.color='var(--muted)';msg.textContent='Discovering Gemini chat + Neural Voice TTS models…';
   const r = await callGemini([{text:'Reply strictly: OK'}], k, false);
@@ -3229,7 +4334,18 @@ document.getElementById('s-gemtest').onclick=async()=>{
   msg.style.color = r.ok ? 'var(--good)' : 'var(--focus)';
   msg.textContent = r.ok ? `✓ Connected (${r.model})${ttsNote}` : `Failed: ${r.error}`;
 };
-document.getElementById('s-clear').onclick=()=>{localStorage.removeItem(LS.res);localStorage.removeItem(LS.ses);localStorage.removeItem(LS.set);localStorage.removeItem(LS.cfg);localStorage.removeItem(LS.pre);idbClearClips().catch(()=>{});state.resume=null;state.sessions=[];state.activeReport=null;state.settings={...DEFAULT_SETTINGS};state.config={...DEFAULT_CONFIG};state.presets={};document.getElementById('settings-dlg').close();render();};
+const gemClrBtn=document.getElementById('s-gemclear');
+if (gemClrBtn) gemClrBtn.onclick=async()=>{
+  if (IS_DESKTOP_VAULT) {
+    state.keyStatus = await window.vaaniLensDesktop.clearGeminiKey();
+    state.settings.geminiApiKey=''; saveJSON(LS.set,state.settings);
+    const vb=document.getElementById('s-vault-badge'); if(vb) vb.classList.add('hidden');
+    gemClrBtn.classList.add('hidden');
+    document.getElementById('s-gemmsg').textContent='Saved key removed from desktop vault.';
+    renderNav();
+  }
+};
+document.getElementById('s-clear').onclick=async()=>{if(IS_DESKTOP_VAULT){try{state.keyStatus=await window.vaaniLensDesktop.clearGeminiKey();}catch{}}localStorage.removeItem(LS.res);localStorage.removeItem(LS.ses);localStorage.removeItem(LS.set);localStorage.removeItem(LS.cfg);localStorage.removeItem(LS.pre);idbClearClips().catch(()=>{});state.resume=null;state.sessions=[];state.activeReport=null;state.settings={...DEFAULT_SETTINGS};state.config={...DEFAULT_CONFIG};state.presets={};document.getElementById('settings-dlg').close();render();};
 
 // ===== LIVE QUICK-CHANGE TERMINAL ENGINE (OFFLINE + GEMINI AI + EXTERNAL CLI BRIDGE) =====
 function addTermLog(kind, text){
@@ -3244,7 +4360,7 @@ function addTermLog(kind, text){
 
 function getStatusSummary(){
   const p = getPersona(state.config.avatarId);
-  const hasGem = (state.settings.geminiApiKey||'').trim().length >= 10;
+  const hasGem = hasGeminiConfigured();
   return [
     `Role: ${getRoleTitle()}${state.config.company ? ' at ' + state.config.company : ''}`,
     `Round: ${state.config.round} | Difficulty: ${state.config.difficulty} | Questions: ${state.config.questionLimit}`,
@@ -3481,7 +4597,7 @@ async function executeLiveCommand(rawText){
 
   // Free-form natural language fallback using Gemini (English or Hinglish!)
   const key = (state.settings.geminiApiKey || '').trim();
-  if (key.length >= 10) {
+  if (hasGeminiConfigured()) {
     const prompt = [
       'Convert this user request into a STRICT JSON object of allowed VaaniLens interview requirement changes. Return ONLY valid JSON (no markdown).',
       'Allowed optional keys ONLY:',
@@ -3578,6 +4694,29 @@ if (window.vaaniLensDesktop?.onExternalCommand) {
 }
 if (window.vaaniLensDesktop?.onOpenTerminal) {
   window.vaaniLensDesktop.onOpenTerminal(() => openTerminal());
+}
+if (window.vaaniLensDesktop?.onLiveEvent) {
+  window.vaaniLensDesktop.onLiveEvent((evt) => vaHandleLiveEvent(evt));
+}
+if (IS_DESKTOP_VAULT) {
+  (async () => {
+    try {
+      // Seamless one-time migration: move any old localStorage raw key into encrypted main-process vault & wipe localStorage!
+      const legacyKey = String(state.settings.geminiApiKey || '').trim();
+      if (legacyKey.length >= 10) {
+        const res = await window.vaaniLensDesktop.saveGeminiKey(legacyKey);
+        if (res && res.configured) {
+          state.keyStatus = res;
+          state.settings.geminiApiKey = '';
+          saveJSON(LS.set, state.settings);
+        }
+      } else {
+        state.keyStatus = await window.vaaniLensDesktop.getGeminiKeyStatus();
+      }
+      renderNav();
+      if (state.tab === 'home' || state.tab === 'voice') render();
+    } catch {}
+  })();
 }
 
 // Keep user-added custom words ready in Articulation Lab

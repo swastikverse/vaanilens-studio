@@ -3,7 +3,7 @@ const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('vaaniLensDesktop', {
   isDesktop: true,
   platform: process.platform,
-  appVersion: '4.0.0',
+  appVersion: '7.0.0',
   getMediaStatus: () => ipcRenderer.invoke('vaanilens:media-status'),
   openCameraSettings: () => ipcRenderer.invoke('vaanilens:open-privacy', 'camera'),
   openMicSettings: () => ipcRenderer.invoke('vaanilens:open-privacy', 'mic'),
@@ -13,6 +13,30 @@ contextBridge.exposeInMainWorld('vaaniLensDesktop', {
   checkLocalTools: () => ipcRenderer.invoke('vaanilens:check-local-tools'),
   openModelsFolder: () => ipcRenderer.invoke('vaanilens:open-models-folder'),
   installLocalTool: (toolId) => ipcRenderer.invoke('vaanilens:install-local-tool', toolId),
+
+  // Secure main-process Gemini credential vault (raw key NEVER returned to renderer)
+  getGeminiKeyStatus: () => ipcRenderer.invoke('vaanilens:key-status'),
+  saveGeminiKey: (key) => ipcRenderer.invoke('vaanilens:key-save', key),
+  clearGeminiKey: () => ipcRenderer.invoke('vaanilens:key-clear'),
+
+  // Secure main-process Gemini REST proxy (discover, chat/JSON analysis, neural TTS)
+  geminiDiscover: () => ipcRenderer.invoke('vaanilens:gemini-discover'),
+  geminiGenerate: (payload) => ipcRenderer.invoke('vaanilens:gemini-generate', payload),
+
+  // Secure main-process Gemini Live API (BidiGenerateContent WebSocket)
+  liveStart: (opts) => ipcRenderer.invoke('vaanilens:live-start', opts),
+  liveSendAudio: (base64Pcm16) => ipcRenderer.send('vaanilens:live-audio', base64Pcm16),
+  liveSendAudioEnd: () => ipcRenderer.send('vaanilens:live-audio-end'),
+  liveSendText: (text) => ipcRenderer.invoke('vaanilens:live-text', text),
+  liveStop: () => ipcRenderer.invoke('vaanilens:live-stop'),
+  liveFeedback: (payload) => ipcRenderer.invoke('vaanilens:live-feedback', payload),
+  onLiveEvent: (cb) => {
+    if (typeof cb !== 'function') return () => {};
+    const listener = (_event, payload) => cb(payload);
+    ipcRenderer.on('vaanilens:live-event', listener);
+    return () => ipcRenderer.removeListener('vaanilens:live-event', listener);
+  },
+
   sendCommandResult: (payload) => ipcRenderer.send('vaanilens:command-result', payload),
   onExternalCommand: (cb) => {
     if (typeof cb !== 'function') return () => {};

@@ -1,10 +1,12 @@
-const { app, BrowserWindow, Menu, dialog, ipcMain, session, shell, systemPreferences } = require('electron');
+const { app, BrowserWindow, Menu, dialog, ipcMain, safeStorage, session, shell, systemPreferences } = require('electron');
 const crypto = require('node:crypto');
 const http = require('node:http');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { execFile, spawn } = require('node:child_process');
+const { createCredentialVault } = require('./gemini-vault');
+const { GeminiLiveManager } = require('./gemini-live');
 
 const PROJECT_DIR = path.join(__dirname, '..');
 const APP_DIR = path.join(PROJECT_DIR, 'app');
@@ -15,6 +17,8 @@ const RUNTIME_FILE = path.join(RUNTIME_DIR, 'runtime.json');
 
 const BRIDGE_TOKEN = crypto.randomBytes(24).toString('hex');
 const pendingCommands = new Map();
+const geminiVault = createCredentialVault({ safeStorage, vaultDir: RUNTIME_DIR });
+let geminiLive = null;
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -376,6 +380,80 @@ function setupDesktopIpc() {
     }
   });
 
+  // Secure main-process Gemini credential vault & Live Voice engine
+  geminiLive = new GeminiLiveManager({
+    vault: geminiVault,
+    emit: (evt) => {
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        mainWindow.webContents.send('vaanilens:live-event', evt);
+      }
+    },
+  });
+
+  ipcMain.handle('vaanilens:key-status', () => geminiVault.getStatus());
+  ipcMain.handle('vaanilens:key-save', (_event, key) => {
+    const res = geminiVault.saveKey(key);
+    if (geminiLive) {
+      geminiLive.cachedGenModels = [];
+      geminiLive.cachedTtsModels = [];
+      geminiLive.cachedLiveModels = [];
+    }
+    return res;
+  });
+  ipcMain.handle('vaanilens:key-clear', () => {
+    if (geminiLive) {
+      geminiLive.stop('user');
+      geminiLive.cachedGenModels = [];
+      geminiLive.cachedTtsModels = [];
+      geminiLive.cachedLiveModels = [];
+    }
+    return geminiVault.clearKey();
+  });
+
+  ipcMain.handle('vaanilens:gemini-discover', () => geminiLive.discover());
+  ipcMain.handle('vaanilens:gemini-generate', (_event, payload) => {
+    if (!payload || !Array.isArray(payload.parts)) {
+      return { ok: false, error: 'Invalid Gemini request payload.' };
+    }
+    return geminiLive.generateContent({
+      parts: payload.parts,
+      jsonMode: payload.jsonMode !== undefined ? payload.jsonMode : true,
+      model: String(payload.model || ''),
+      purpose: String(payload.purpose || 'chat'),
+      timeoutMs: Number(payload.timeoutMs || 30000),
+    });
+  });
+
+  ipcMain.handle('vaanilens:live-start', (_event, opts) => geminiLive.start(opts || {}));
+  ipcMain.on('vaanilens:live-audio', (_event, base64Pcm16) => {
+    geminiLive?.sendAudio(base64Pcm16);
+  });
+  ipcMain.on('vaanilens:live-audio-end', () => {
+    geminiLive?.sendAudioEnd();
+  });
+  ipcMain.handle('vaanilens:live-text', (_event, text) => ({ ok: geminiLive.sendText(text) }));
+  ipcMain.handle('vaanilens:live-stop', () => {
+    geminiLive.stop('user');
+    return { ok: true };
+  });
+  ipcMain.handle('vaanilens:live-feedback', async (_event, payload) => {
+    const turns = Array.isArray(payload?.turns) ? payload.turns : [];
+    const language = String(payload?.language || 'Hinglish');
+    if (!turns.length) return { ok: false, error: 'Have a short voice exchange first to get feedback.' };
+    const transcript = turns
+      .slice(-24)
+      .map((t) => `${t.role === 'user' ? 'User' : 'Coach'}: ${String(t.text || '').trim()}`)
+      .join('\n');
+    const prompt = [
+      `Give warm, brief, non-judgmental speaking feedback in natural ${language} on this short voice practice conversation.`,
+      'Return JSON with keys: strengths (array of 2-3 short strings), gentleTips (array of 2-3 short actionable strings), practiceWords (array of up to 4 words/phrases worth practicing calmly), summary (1-2 supportive sentences).',
+      'Rules: Do NOT criticize stammering, do NOT diagnose any speech disorder, do NOT claim to cure stammering. Acknowledge pauses/repetitions gently as normal parts of spontaneous speech.',
+      `Conversation:\n${transcript}`,
+    ].join('\n\n');
+    const res = await geminiLive.generateContent({ parts: [{ text: prompt }], jsonMode: true, purpose: 'chat', timeoutMs: 22000 });
+    return res;
+  });
+
   ipcMain.on('vaanilens:command-result', (_event, payload) => {
     if (!payload || !payload.id) return;
     const cb = pendingCommands.get(payload.id);
@@ -476,11 +554,11 @@ function buildMenu() {
             dialog.showMessageBox(mainWindow, {
               type: 'info',
               title: 'About VaaniLens Studio',
-              message: 'VaaniLens Studio Desktop v4.0.0',
+              message: 'VaaniLens Studio Desktop v7.0.0',
               detail:
-                'AI Avatar Video-Call Interview, Psychological Assessment, Speech Articulation Coach & Live Quick-Change Terminal.\n\n' +
-                'Press Ctrl+K anytime to type changes in English or Hinglish.\n' +
-                'Your camera video, microphone audio, and resume stay directly on your computer.',
+                'AI Avatar Video-Call Interview, Real-Time Gemini Live Voice Assistant, Speech & Fluency Coach & Live Quick-Change Terminal.\n\n' +
+                'Your Gemini API key is encrypted inside the desktop main process.\n' +
+                'Press Ctrl+K anytime to type changes in English or Hinglish.',
             });
           },
         },
@@ -492,13 +570,13 @@ function buildMenu() {
 
 function createWindow() {
   mainWindow = new BrowserWindow({
-    width: 1280,
-    height: 820,
+    width: 1380,
+    height: 860,
     minWidth: 420,
     minHeight: 640,
-    title: 'VaaniLens Studio v4 — Interview, Coach & Live Terminal',
+    title: 'VaaniLens Studio v7 — AI Interview, Live Voice & Fluency Lab',
     icon: fs.existsSync(ICON_PATH) ? ICON_PATH : undefined,
-    backgroundColor: '#f6f5f1',
+    backgroundColor: '#0b0d19',
     autoHideMenuBar: false,
     show: false,
     webPreferences: {
@@ -544,10 +622,12 @@ app.whenReady().then(async () => {
 });
 
 app.on('before-quit', () => {
+  try { geminiLive?.stop('user'); } catch { /* ignore */ }
   removeRuntimeFile();
 });
 
 app.on('window-all-closed', () => {
+  try { geminiLive?.stop('user'); } catch { /* ignore */ }
   removeRuntimeFile();
   if (localServer) {
     try { localServer.close(); } catch { /* ignore */ }
