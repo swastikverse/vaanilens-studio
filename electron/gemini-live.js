@@ -65,7 +65,9 @@ function buildVoiceCoachSystemPrompt({
     '- Understand incomplete sentences, spontaneous speech, accents, fillers, pauses, repetitions, and stammering gracefully without forcing perfect grammar.',
     '- Ask clarifying questions only when genuinely needed.',
     '- Remember details shared earlier in this conversation.',
-    'Important Ethical & Support Rules:',
+    'Important Interruption & Turn-Taking Rules (CRITICAL):',
+    '- NEVER jump in early or start speaking before the user finishes their full thought. Pauses of 2 to 4 seconds are completely normal while thinking or stammering.',
+    '- If the user says "wait", "hold on", "one second", "one minute", "give me a moment", "let me think", "pause", "stop", "ruko", "ek minute", "ek second", "thoda ruko", or "sochne do": STOP talking immediately and stay completely quiet. Do NOT ask the next question and do NOT fill the silence. Wait patiently until the user finishes speaking or says they are ready.',
     '- Never interrupt, finish the user’s sentences for them, or criticize pauses, repetitions, or stammering.',
     '- Never treat stammering as a failure.',
     '- Never claim to medically diagnose, grade clinical severity, or cure any speech disorder. If asked for medical diagnosis, warmly suggest consulting a certified Speech-Language Pathologist (SLP).',
@@ -112,7 +114,8 @@ function buildSetupMessage({
   model = 'gemini-live-1',
   systemPrompt = '',
   voiceName = '',
-  patienceMs = 1400,
+  patienceMs = 2800,
+  manualVad = false,
   minimal = false,
 } = {}) {
   const modelRef = model.startsWith('models/') ? model : `models/${model}`;
@@ -138,17 +141,25 @@ function buildSetupMessage({
     },
   };
 
-  // Patient stammer-friendly VAD so mid-word pauses or blocks never cut off the speaker
-  if (!minimal && Number.isFinite(patienceMs) && patienceMs >= 400) {
-    setup.realtimeInputConfig = {
-      automaticActivityDetection: {
-        disabled: false,
-        startOfSpeechSensitivity: 'START_SENSITIVITY_LOW',
-        endOfSpeechSensitivity: 'END_SENSITIVITY_LOW',
-        prefixPaddingMs: 250,
-        silenceDurationMs: Math.min(3500, Math.max(500, Math.round(patienceMs))),
-      },
-    };
+  // Patient stammer-friendly VAD so mid-word pauses, blocks, or "wait/ruko" never get cut off!
+  if (!minimal) {
+    if (manualVad) {
+      setup.realtimeInputConfig = {
+        automaticActivityDetection: { disabled: true },
+        activityHandling: 'START_OF_ACTIVITY_INTERRUPTS',
+      };
+    } else if (Number.isFinite(patienceMs) && patienceMs >= 400) {
+      setup.realtimeInputConfig = {
+        automaticActivityDetection: {
+          disabled: false,
+          startOfSpeechSensitivity: 'START_SENSITIVITY_LOW',
+          endOfSpeechSensitivity: 'END_SENSITIVITY_LOW',
+          prefixPaddingMs: 300,
+          silenceDurationMs: Math.min(5000, Math.max(800, Math.round(patienceMs))),
+        },
+        activityHandling: 'START_OF_ACTIVITY_INTERRUPTS',
+      };
+    }
   }
 
   return { setup };
@@ -169,6 +180,22 @@ function buildAudioStreamEndMessage() {
   return {
     realtimeInput: {
       audioStreamEnd: true,
+    },
+  };
+}
+
+function buildActivityStartMessage() {
+  return {
+    realtimeInput: {
+      activityStart: {},
+    },
+  };
+}
+
+function buildActivityEndMessage() {
+  return {
+    realtimeInput: {
+      activityEnd: {},
     },
   };
 }
@@ -535,7 +562,8 @@ class GeminiLiveManager {
           model,
           systemPrompt,
           voiceName: opts.voiceName || 'auto',
-          patienceMs: Number(opts.patienceMs || 1400),
+          patienceMs: Number(opts.patienceMs || 2800),
+          manualVad: !!opts.manualVad,
           minimal,
           greeting: opts.greeting || '',
         });
@@ -559,7 +587,7 @@ class GeminiLiveManager {
     return { ok: false, error: lastErr };
   }
 
-  _connectOnce({ seq, apiKey, model, systemPrompt, voiceName, patienceMs, minimal, greeting }) {
+  _connectOnce({ seq, apiKey, model, systemPrompt, voiceName, patienceMs, manualVad, minimal, greeting }) {
     return new Promise((resolve) => {
       let settled = false;
       let setupTimer = null;
@@ -599,7 +627,7 @@ class GeminiLiveManager {
           state: 'connecting',
           message: `Handshaking with ${model}${minimal ? ' (compat mode)' : ''}…`,
         });
-        const setupMsg = buildSetupMessage({ model, systemPrompt, voiceName, patienceMs, minimal });
+        const setupMsg = buildSetupMessage({ model, systemPrompt, voiceName, patienceMs, manualVad, minimal });
         try {
           ws.send(JSON.stringify(setupMsg));
           this.lastActivityAt = Date.now();
@@ -702,6 +730,28 @@ class GeminiLiveManager {
     if (!this.ws || !this.ready || this.ws.readyState !== this.WebSocketImpl.OPEN) return false;
     try {
       this.ws.send(JSON.stringify(buildAudioStreamEndMessage()));
+      this.lastActivityAt = Date.now();
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  sendActivityStart() {
+    if (!this.ws || !this.ready || this.ws.readyState !== this.WebSocketImpl.OPEN) return false;
+    try {
+      this.ws.send(JSON.stringify(buildActivityStartMessage()));
+      this.lastActivityAt = Date.now();
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  sendActivityEnd() {
+    if (!this.ws || !this.ready || this.ws.readyState !== this.WebSocketImpl.OPEN) return false;
+    try {
+      this.ws.send(JSON.stringify(buildActivityEndMessage()));
       this.lastActivityAt = Date.now();
       return true;
     } catch {
@@ -876,6 +926,8 @@ module.exports = {
   buildSetupMessage,
   buildAudioChunkMessage,
   buildAudioStreamEndMessage,
+  buildActivityStartMessage,
+  buildActivityEndMessage,
   buildTextMessage,
   parseServerMessage,
   classifyLiveError,

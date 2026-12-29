@@ -29,6 +29,7 @@ contextBridge.exposeInMainWorld('vaaniLensDesktop', {
   liveStart: (opts) => ipcRenderer.invoke('vaanilens:live-start', opts),
   liveSendAudio: (base64Pcm16) => ipcRenderer.send('vaanilens:live-audio', base64Pcm16),
   liveSendAudioEnd: () => ipcRenderer.send('vaanilens:live-audio-end'),
+  liveActivity: (phase) => ipcRenderer.invoke('vaanilens:live-activity', phase),
   liveSendText: (text) => ipcRenderer.invoke('vaanilens:live-text', text),
   liveStop: () => ipcRenderer.invoke('vaanilens:live-stop'),
   liveFeedback: (payload) => ipcRenderer.invoke('vaanilens:live-feedback', payload),

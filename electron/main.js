@@ -448,6 +448,9 @@ function setupDesktopIpc() {
   ipcMain.on('vaanilens:live-audio-end', () => {
     geminiLive?.sendAudioEnd();
   });
+  ipcMain.handle('vaanilens:live-activity', (_event, phase) => ({
+    ok: phase === 'start' ? geminiLive.sendActivityStart() : geminiLive.sendActivityEnd(),
+  }));
   ipcMain.handle('vaanilens:live-text', (_event, text) => ({ ok: geminiLive.sendText(text) }));
   ipcMain.handle('vaanilens:live-stop', () => {
     geminiLive.stop('user');

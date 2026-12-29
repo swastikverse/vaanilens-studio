@@ -456,6 +456,11 @@ body{background:radial-gradient(ellipse 900px 480px at 8% -10%,rgba(109,40,217,.
 .btn-live-iv:hover:not(:disabled){filter:brightness(1.08)}
 .live-iv-rec{display:inline-flex;align-items:center;gap:.32rem;padding:.18rem .52rem;border-radius:999px;background:rgba(244,63,94,.22);border:1px solid rgba(244,63,94,.5);color:#fda4af;font-size:.69rem;font-weight:700}
 
+
+/* ===== v7.3 HOLD / WAIT / INTERRUPTION UX ===== */
+.hold-banner{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap;padding:.55rem .85rem;border-radius:12px;background:rgba(245,158,11,.16);border:1px solid rgba(245,158,11,.5);color:var(--ink);font-size:.8rem}
+.btn-done-turn{background:linear-gradient(90deg,#10b981,#06b6d4);color:#041b17;font-weight:700}
+
 </style>
 </head>
 <body>
@@ -846,7 +851,7 @@ const SHORT_STOP = new Set(['a','an','the','to','of','in','on','at','by','is','i
 const VELAR_SOFT = new Set(['city','cycle','central','certain','cell','cinema','circle','cyber','gym','general','gentle','giant','generate','genuine','gem','germ','genre']);
 const SILENT_START = new Set(['know','knew','known','knowledge','knife','knee','knock','knot','knit','psychology','pneumonia','pseudo','ghost']);
 const LS = { set:'vl_v3_set', res:'vl_v3_res', ses:'vl_v3_ses', cfg:'vl_v4_cfg', pre:'vl_v4_pre' };
-const DEFAULT_SETTINGS = { geminiApiKey:'', localOnly:false, ollamaUrl:'http://127.0.0.1:11434', ollamaModel:'llama3.2:3b', targetWpm:125, neuralVoice:true, strictMode:true, liveSubtitles:true, recordVideo:true, enableLanguageTool:true, faceHudMode:'full', animatedAvatar:true, enablePoseAndHands:true, gentleCues:true, darkTheme:true, themeV7Init:true, cameraFacing:'user', preferredCameraId:'', voiceReadAloud:true, preferredVoiceName:'', liveVoiceName:'auto', livePatienceMs:1400, liveMode:'conversation', liveLanguage:'Hinglish', preferredMicId:'', convHandsFree:false, vadSilenceMs:2600, sttLangMode:'auto' };
+const DEFAULT_SETTINGS = { geminiApiKey:'', localOnly:false, ollamaUrl:'http://127.0.0.1:11434', ollamaModel:'llama3.2:3b', targetWpm:125, neuralVoice:true, strictMode:true, liveSubtitles:true, recordVideo:true, enableLanguageTool:true, faceHudMode:'full', animatedAvatar:true, enablePoseAndHands:true, gentleCues:true, darkTheme:true, themeV7Init:true, cameraFacing:'user', preferredCameraId:'', voiceReadAloud:true, preferredVoiceName:'', liveVoiceName:'auto', livePatienceMs:2800, liveManualVad:false, liveMode:'conversation', liveLanguage:'Hinglish', preferredMicId:'', convHandsFree:false, vadSilenceMs:2600, sttLangMode:'auto' };
 const DEFAULT_CONFIG = { roleId:'swe', customRole:'', company:'', round:'technical', situation:'mock-interview', difficulty:'challenging', questionLimit:5, avatarId:'meera', feedbackLang:'English', customRule:'', focusSounds:'p,b,t,d,k,g', customWords:[], openingQuestion:'' };
 
 const state = {
@@ -901,7 +906,11 @@ const state = {
   liveIvModelTurnText: '',
   liveIvTurnStartMs: 0,
   liveIvSessionId: '',
-  liveIvErr: ''
+  liveIvErr: '',
+  vaHoldMode: false,
+  vaSuppressAudio: false,
+  vaHoldReason: '',
+  vaManualTurnActive: false
 };
 state.activeReport = state.sessions[0] || null;
 if (!state.settings.themeV7Init) { state.settings.darkTheme = true; state.settings.themeV7Init = true; saveJSON(LS.set, state.settings); }
@@ -3336,6 +3345,56 @@ let vaOutNodes = [];
 let vaWaveRaf = 0;
 let vaInSpeechActive = false;
 let vaSilenceStart = 0;
+let vaBargeStartMs = 0;
+
+// ===== v7.3 INTERRUPTION, INSTANT BARGE-IN & "WAIT / RUKO" HOLD DETECTION =====
+const WAIT_PHRASE_RE = /\b(wait|hold on|one sec|one second|just a second|one min|one minute|give me a sec|give me a second|give me a moment|let me think|ruko|ek minute|ek second|thoda ruko|sochne do|abhi ruko|bas ruko|stop speaking|pause)\b/i;
+const RESUME_PHRASE_RE = /\b(continue|go ahead|i am ready|i'm ready|ready now|next question|chalo|aage badho|resume|okay ready|done)\b/i;
+
+function detectWaitCommand(text) {
+  return WAIT_PHRASE_RE.test(String(text || '').trim());
+}
+function detectResumeCommand(text) {
+  return RESUME_PHRASE_RE.test(String(text || '').trim());
+}
+
+function vaTriggerInterrupt(reason = 'manual', enterHold = false) {
+  state.vaSuppressAudio = true;
+  vaFlushAudioQueue();
+  if (enterHold) {
+    state.vaHoldMode = true;
+    state.vaHoldReason = reason === 'wait_phrase'
+      ? 'You said "wait / ruko" — AI is silent and waiting for you!'
+      : 'AI paused — take as much time as you need.';
+    state.va.status = 'muted';
+    state.va.statusMsg = state.vaHoldReason;
+    state.avatarStatus = 'listening';
+    // Tell Gemini Live explicitly to stop & stay quiet (no next question!)
+    try {
+      window.vaaniLensDesktop?.liveSendText?.('[SYSTEM NOTE: The user just interrupted and asked you to WAIT. Stop speaking immediately and stay completely silent until the user finishes speaking or says they are ready. Do NOT ask the next question.]');
+    } catch {}
+  } else {
+    state.va.status = state.va.muted ? 'muted' : 'listening';
+    state.va.statusMsg = 'Interrupted — go ahead, I am listening!';
+    state.avatarStatus = 'listening';
+  }
+  vaPatchStatusUI();
+  updateAvatarHud();
+  if (state.tab === 'interview' || state.tab === 'voice') render();
+}
+
+function vaResumeFromHold() {
+  state.vaHoldMode = false;
+  state.vaSuppressAudio = false;
+  state.vaHoldReason = '';
+  state.va.status = state.va.muted ? 'muted' : 'listening';
+  state.va.statusMsg = 'Listening — go ahead whenever you are ready!';
+  state.avatarStatus = 'listening';
+  vaPatchStatusUI();
+  updateAvatarHud();
+  if (state.tab === 'interview' || state.tab === 'voice') render();
+}
+
 
 function vaFloatToPcm16Base64(floatBuf, inRate, outRate=16000){
   const ratio = inRate / outRate;
@@ -3533,14 +3592,39 @@ async function vaStartMicCapture(){
 
     if (!state.va.connected || state.va.muted) return;
 
-    // Gentle local energy cue + optional barge-in stop if user speaks loudly while assistant talks
+    // v7.3 INSTANT LOCAL ACOUSTIC BARGE-IN (<100ms):
+    // If the user speaks loudly for >= 220ms while the AI is talking, flush the 24kHz queue immediately!
+    const bargeRms = 0.046;
+    const nowPerf = performance.now();
+    if (vaOutNodes.length > 0) {
+      if (rms >= bargeRms) {
+        if (!vaBargeStartMs) vaBargeStartMs = nowPerf;
+        if (nowPerf - vaBargeStartMs >= 220) {
+          vaBargeStartMs = 0;
+          vaTriggerInterrupt('barge_in', false);
+        }
+      } else {
+        vaBargeStartMs = 0;
+      }
+    } else {
+      vaBargeStartMs = 0;
+    }
+
+    // Gentle local energy cue
     const speakingThreshold = 0.032;
     if (rms > speakingThreshold) {
       vaInSpeechActive = true;
       vaSilenceStart = 0;
+      // When user actually starts a fresh utterance after a manual interrupt (not hold mode), re-enable AI voice for their reply
+      if (state.vaSuppressAudio && !state.vaHoldMode && vaOutNodes.length === 0) {
+        state.vaSuppressAudio = false;
+      }
     } else if (vaInSpeechActive) {
-      if (!vaSilenceStart) vaSilenceStart = performance.now();
+      if (!vaSilenceStart) vaSilenceStart = nowPerf;
     }
+
+    // If user put AI on manual HOLD (button), don't forward silence frames so Gemini never jumps to next question!
+    if (state.vaHoldMode) return;
 
     const copy = new Float32Array(ch.length);
     copy.set(ch);
@@ -3725,6 +3809,8 @@ function vaHandleLiveEvent(evt){
     return;
   }
   if (evt.type === 'audio' && evt.data) {
+    // Drop trailing buffered packets from an interrupted or held AI turn!
+    if (state.vaSuppressAudio || state.vaHoldMode) return;
     if (state.liveIvActive && state.liveIvUserTurnText.trim() && !answerEndAt) {
       answerEndAt = performance.now();
     }
@@ -3734,6 +3820,12 @@ function vaHandleLiveEvent(evt){
   }
   if (evt.type === 'input-transcript' && evt.text) {
     state.va.liveUserText = (state.va.liveUserText + evt.text).trimStart();
+    // Semantic "wait / ruko / hold on" detection!
+    if (!state.vaHoldMode && detectWaitCommand(evt.text + ' ' + state.va.liveUserText.slice(-40))) {
+      vaTriggerInterrupt('wait_phrase', true);
+    } else if (state.vaHoldMode && detectResumeCommand(evt.text)) {
+      vaResumeFromHold();
+    }
     if (state.liveIvActive) {
       if (speechFirstAt && state.latency.firstSubtitleMs === null) {
         state.latency.firstSubtitleMs = Math.max(1, Math.round(performance.now() - speechFirstAt));
@@ -3763,6 +3855,7 @@ function vaHandleLiveEvent(evt){
     return;
   }
   if (evt.type === 'interrupted') {
+    state.vaSuppressAudio = false;
     vaCommitLiveText('model');
     vaFlushAudioQueue();
     state.va.statusMsg = 'Interrupted — go ahead, I am listening';
@@ -3770,6 +3863,8 @@ function vaHandleLiveEvent(evt){
     return;
   }
   if (evt.type === 'turn-complete') {
+    // Once the interrupted server turn finishes, clear suppress flag (unless user is still in Hold Mode!)
+    if (!state.vaHoldMode) state.vaSuppressAudio = false;
     if (state.liveIvActive) {
       const uTxt = state.liveIvUserTurnText.trim();
       const mTxt = state.liveIvModelTurnText.trim();
@@ -3861,11 +3956,15 @@ async function vaStartSession(){
     confidence: `Greet the user warmly in ${lang} and invite them to talk about any upcoming speaking moment calmly.`,
     conversation: `Greet the user warmly in natural ${lang} in one short friendly sentence and ask how you can help today.`
   };
+  state.vaHoldMode = false;
+  state.vaSuppressAudio = false;
+  state.vaHoldReason = '';
   const r = await window.vaaniLensDesktop.liveStart({
     mode,
     language: lang,
     voiceName: state.settings.liveVoiceName || 'auto',
-    patienceMs: Number(state.settings.livePatienceMs || 1400),
+    patienceMs: Number(state.settings.livePatienceMs || 2800),
+    manualVad: !!state.settings.liveManualVad,
     roleContext: `${getRoleTitle()}${state.config.company ? ' at ' + state.config.company : ''}`,
     resumeSummary: state.resume?.rawText ? state.resume.rawText.slice(0, 800) : '',
     personaName: getPersona(state.config.avatarId).name.split(' ')[0],
@@ -4106,11 +4205,15 @@ async function startLiveInterviewSession(){
   vaEnsureOutCtx();
   const p = getPersona(state.config.avatarId);
   const lang = state.config.feedbackLang || 'Hinglish';
+  state.vaHoldMode = false;
+  state.vaSuppressAudio = false;
+  state.vaHoldReason = '';
   const r = await window.vaaniLensDesktop.liveStart({
     mode: 'interview',
     language: lang,
     voiceName: p.id === 'arjun' ? 'Charon' : p.id === 'elena' ? 'Aoede' : 'Kore',
-    patienceMs: Number(state.settings.livePatienceMs || 1400),
+    patienceMs: Number(state.settings.livePatienceMs || 2800),
+    manualVad: !!state.settings.liveManualVad,
     roleContext: `${getRoleTitle()}${state.config.company ? ' at ' + state.config.company : ''} (${state.config.round} round, ${state.config.difficulty} difficulty)`,
     resumeSummary: state.resume?.rawText ? state.resume.rawText.slice(0, 900) : '',
     personaName: p.name.split(' ')[0],
@@ -4427,9 +4530,10 @@ function renderVoice(){
               ${['auto','Kore','Aoede','Charon','Puck','Fenrir','Leda','Zephyr'].map(vn=>`<option value="${vn}" ${(state.settings.liveVoiceName||'auto')===vn?'selected':''}>${vn==='auto'?'Voice: Auto':vn}</option>`).join('')}
             </select>
             <select id="va-patience-sel" style="width:auto;min-height:30px;padding:.2rem .5rem;font-size:.76rem" title="Pause tolerance before AI replies">
-              <option value="900" ${Number(state.settings.livePatienceMs)===900?'selected':''}>Balanced (0.9s pause)</option>
-              <option value="1400" ${Number(state.settings.livePatienceMs||1400)===1400?'selected':''}>Patient (1.4s pause)</option>
-              <option value="2200" ${Number(state.settings.livePatienceMs)===2200?'selected':''}>Very Patient (2.2s)</option>
+              <option value="2000" ${!state.settings.liveManualVad&&Number(state.settings.livePatienceMs)===2000?'selected':''}>Balanced (2.0s)</option>
+              <option value="2800" ${!state.settings.liveManualVad&&Number(state.settings.livePatienceMs||2800)===2800?'selected':''}>Patient (2.8s)</option>
+              <option value="4000" ${!state.settings.liveManualVad&&Number(state.settings.livePatienceMs)===4000?'selected':''}>Stammer-Safe (4.0s)</option>
+              <option value="manual" ${state.settings.liveManualVad?'selected':''}>Manual (Done Button)</option>
             </select>
           </div>
         </div>
@@ -4448,6 +4552,8 @@ function renderVoice(){
             ? `<button type="button" class="va-btn-round btn-primary" id="va-start">🎙 Start Voice</button>`
             : `<button type="button" class="va-btn-round btn-warn" id="va-stop">■ End Session</button>`}
           <button type="button" class="va-btn-round btn-secondary ${v.connected?'':'hidden'}" id="va-mute">${v.muted?'Unmute Mic':'Mute Mic'}</button>
+          <button type="button" class="va-btn-round btn-secondary ${v.connected?'':'hidden'}" id="va-hold-btn">${state.vaHoldMode?'▶ Resume AI':'⏸ Wait / Hold'}</button>
+          <button type="button" class="va-btn-round btn-done-turn ${v.connected && state.settings.liveManualVad?'':'hidden'}" id="va-done-btn">✓ Done Speaking →</button>
           <button type="button" class="va-btn-round btn-secondary ${v.connected && v.status==='speaking'?'':'hidden'}" id="va-stop-speak">✋ Stop Speaking</button>
         </div>
 
@@ -4588,14 +4694,23 @@ function renderInterview(){
         <span class="xs muted">${state.liveIvActive?'Gemini Live speaks directly with live lip-sync while recording video, face/lip cues & auto-scoring every answer!':'Combines real-time Gemini Live voice (ChatGPT Voice feel) + Camera Face Mesh + .webm Video Recording + Instant Analysis in one click.'}</span>
         ${state.liveIvErr?`<span class="xs b" style="color:var(--focus)">${esc(state.liveIvErr)}</span>`:''}
       </div>
-      <div class="row" style="gap:.45rem">
+      <div class="row" style="gap:.42rem;flex-wrap:wrap">
+        <select id="liv-patience-sel" style="width:auto;min-height:32px;padding:.2rem .5rem;font-size:.74rem" title="How long AI waits before replying">
+          <option value="2000" ${!state.settings.liveManualVad&&Number(state.settings.livePatienceMs)===2000?'selected':''}>Wait: 2.0s</option>
+          <option value="2800" ${!state.settings.liveManualVad&&Number(state.settings.livePatienceMs||2800)===2800?'selected':''}>Wait: 2.8s (Calm)</option>
+          <option value="4000" ${!state.settings.liveManualVad&&Number(state.settings.livePatienceMs)===4000?'selected':''}>Wait: 4.0s (Stammer-safe)</option>
+          <option value="manual" ${state.settings.liveManualVad?'selected':''}>Manual ("Done" Button)</option>
+        </select>
         ${!state.liveIvActive
           ? `<button type="button" class="btn btn-live-iv" id="btn-live-iv-start">🎙 Start Live Voice Interview</button>`
-          : `<button type="button" class="btn btn-secondary xs" id="btn-live-iv-mute">${state.va.muted?'Unmute Mic':'Mute Mic'}</button>
+          : `${state.settings.liveManualVad?`<button type="button" class="btn btn-done-turn xs" id="btn-live-iv-done">✓ Done Speaking →</button>`:''}
+             <button type="button" class="btn btn-secondary xs" id="btn-live-iv-hold">${state.vaHoldMode?'▶ Resume AI':'⏸ Hold / Wait'}</button>
              <button type="button" class="btn btn-secondary xs" id="btn-live-iv-intr">✋ Interrupt</button>
-             <button type="button" class="btn btn-warn" id="btn-live-iv-stop">■ End &amp; Save Report</button>`}
+             <button type="button" class="btn btn-secondary xs" id="btn-live-iv-mute">${state.va.muted?'Unmute':'Mute'}</button>
+             <button type="button" class="btn btn-warn xs" id="btn-live-iv-stop">■ End &amp; Report</button>`}
       </div>
     </div>
+    ${state.vaHoldMode && state.liveIvActive ? `<div class="hold-banner"><span>⏸ <strong>Hold Mode Active:</strong> ${esc(state.vaHoldReason || 'AI will stay quiet until you click Resume or finish your thought.')}</span><button type="button" class="btn btn-primary xs" id="btn-hold-resume">▶ I’m Ready — Resume</button></div>` : ''}
 
     <div class="grid-call">
       <!-- Animated Lip-Sync Interviewer Avatar -->
@@ -4841,13 +4956,15 @@ function bindEvents(){
   const vStart=document.getElementById('va-start'); if(vStart) vStart.onclick=vaStartSession;
   const vStop=document.getElementById('va-stop'); if(vStop) vStop.onclick=vaStopSession;
   const vMute=document.getElementById('va-mute'); if(vMute) vMute.onclick=()=>{state.va.muted=!state.va.muted;if(state.va.connected){state.va.status=state.va.muted?'muted':'listening';state.va.statusMsg=state.va.muted?'Microphone muted':'Listening… speak naturally';}render();};
-  const vStopSpk=document.getElementById('va-stop-speak'); if(vStopSpk) vStopSpk.onclick=()=>{vaFlushAudioQueue();state.va.statusMsg='Stopped speaking — go ahead';vaPatchStatusUI();};
+  const vStopSpk=document.getElementById('va-stop-speak'); if(vStopSpk) vStopSpk.onclick=()=>vaTriggerInterrupt('manual', false);
+  const vHold=document.getElementById('va-hold-btn'); if(vHold) vHold.onclick=()=>{if(state.vaHoldMode)vaResumeFromHold();else vaTriggerInterrupt('manual', true);};
+  const vDone=document.getElementById('va-done-btn'); if(vDone) vDone.onclick=()=>{state.vaSuppressAudio=false;state.vaHoldMode=false;window.vaaniLensDesktop?.liveActivity?.('end');};
   const vClear=document.getElementById('va-clear-btn'); if(vClear) vClear.onclick=()=>{state.va.messages=[];state.va.liveUserText='';state.va.liveModelText='';state.va.feedback=null;render();};
   const vFb=document.getElementById('va-feedback-btn'); if(vFb) vFb.onclick=vaRequestGentleFeedback;
   const vKey=document.getElementById('va-open-key'); if(vKey) vKey.onclick=openSettings;
   const vLang=document.getElementById('va-lang-sel'); if(vLang) vLang.onchange=e=>{state.settings.liveLanguage=e.target.value;saveJSON(LS.set,state.settings);};
   const vVoice=document.getElementById('va-voice-sel'); if(vVoice) vVoice.onchange=e=>{state.settings.liveVoiceName=e.target.value;saveJSON(LS.set,state.settings);};
-  const vPat=document.getElementById('va-patience-sel'); if(vPat) vPat.onchange=e=>{state.settings.livePatienceMs=Number(e.target.value);saveJSON(LS.set,state.settings);};
+  const vPat=document.getElementById('va-patience-sel'); if(vPat) vPat.onchange=e=>{if(e.target.value==='manual'){state.settings.liveManualVad=true;}else{state.settings.liveManualVad=false;state.settings.livePatienceMs=Number(e.target.value);}saveJSON(LS.set,state.settings);render();};
   const vMic=document.getElementById('va-mic-sel'); if(vMic) vMic.onchange=e=>{state.settings.preferredMicId=e.target.value;saveJSON(LS.set,state.settings);if(state.va.connected)vaStartMicCapture().catch(()=>{});};
   const vForm=document.getElementById('va-text-form'); if(vForm) vForm.onsubmit=e=>{e.preventDefault();vaSendTyped();};
   document.querySelectorAll('[data-vamode]').forEach(ch=>ch.onclick=()=>{state.settings.liveMode=ch.dataset.vamode;saveJSON(LS.set,state.settings);render();});
@@ -4988,7 +5105,20 @@ function bindEvents(){
     const livMute = document.getElementById('btn-live-iv-mute');
     if (livMute) livMute.onclick = () => { state.va.muted = !state.va.muted; state.avatarStatus = state.va.muted ? 'idle' : 'listening'; updateAvatarHud(); render(); };
     const livIntr = document.getElementById('btn-live-iv-intr');
-    if (livIntr) livIntr.onclick = () => { vaFlushAudioQueue(); };
+    if (livIntr) livIntr.onclick = () => vaTriggerInterrupt('manual', false);
+    const livHold = document.getElementById('btn-live-iv-hold');
+    if (livHold) livHold.onclick = () => { if (state.vaHoldMode) vaResumeFromHold(); else vaTriggerInterrupt('manual', true); };
+    const livHr = document.getElementById('btn-hold-resume');
+    if (livHr) livHr.onclick = vaResumeFromHold;
+    const livDone = document.getElementById('btn-live-iv-done');
+    if (livDone) livDone.onclick = () => { state.vaSuppressAudio = false; state.vaHoldMode = false; window.vaaniLensDesktop?.liveActivity?.('end'); };
+    const livPat = document.getElementById('liv-patience-sel');
+    if (livPat) livPat.onchange = (e) => {
+      if (e.target.value === 'manual') { state.settings.liveManualVad = true; }
+      else { state.settings.liveManualVad = false; state.settings.livePatienceMs = Number(e.target.value); }
+      saveJSON(LS.set, state.settings);
+      if (state.liveIvActive) render();
+    };
     const edBtn = document.getElementById('btn-edit-trans');
     if (edBtn) edBtn.onclick = () => {
       state.editTransOpen = !state.editTransOpen;
