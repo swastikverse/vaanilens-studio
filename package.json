@@ -10,6 +10,7 @@
     "terminal": "node scripts/vaani-cli.js",
     "shortcut": "node scripts/create-shortcuts.js",
     "update": "node scripts/update.js",
+    "tools": "node scripts/setup-local-tools.js",
     "dist:win": "electron-builder --win --x64",
     "dist:portable": "electron-builder --win portable --x64",
     "dist:zip": "electron-builder --win zip --x64"

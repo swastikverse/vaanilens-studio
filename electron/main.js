@@ -314,6 +314,14 @@ function setupDesktopIpc() {
   ipcMain.handle('vaanilens:create-shortcuts', () => runCreateShortcuts());
   ipcMain.handle('vaanilens:open-terminal', () => openSystemTerminalWindow());
   ipcMain.handle('vaanilens:update-app', () => runAppUpdate());
+  ipcMain.handle('vaanilens:check-local-tools', () => {
+    try {
+      const { detectLocalTools } = require(path.join(SCRIPTS_DIR, 'setup-local-tools.js'));
+      return { ok: true, tools: detectLocalTools() };
+    } catch (err) {
+      return { ok: false, tools: [], error: err?.message || 'Could not inspect local tools.' };
+    }
+  });
 
   ipcMain.on('vaanilens:command-result', (_event, payload) => {
     if (!payload || !payload.id) return;

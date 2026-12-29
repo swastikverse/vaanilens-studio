@@ -364,6 +364,15 @@ dialog::backdrop{background:rgba(14,23,29,.55);backdrop-filter:blur(4px)}
       <div class="api-row"><div><strong>Gemini Neural Human Voice (TTS)</strong><div class="muted">Natural ChatGPT/Gemini-style voice synced to avatar mouth waveform (auto-discovered)</div></div><span class="badge b-good">Same Key</span></div>
       <div class="api-row"><div><strong>LanguageTool Public API</strong><div class="muted">Real grammar, repetition (<code>and and</code>) &amp; article check — zero key needed</div></div><span class="badge b-accent">Free • Auto</span></div>
       <div class="api-row"><div><strong>Free Dictionary + Datamuse</strong><div class="muted">Exact IPA phonetics, audio pronunciation &amp; softer-onset word swaps</div></div><span class="badge b-accent">Free • Auto</span></div>
+      <div class="api-row"><div><strong>Hugging Face (Open Models)</strong><div class="muted">Reference catalog for downloadable offline speech/NLP models (no paid inference)</div></div><span class="badge b-neutral">Catalog</span></div>
+    </div>
+    <div class="card-sub stack-xs">
+      <div class="row-between">
+        <strong class="xs">Local Open-Source Speech Tools (Desktop)</strong>
+        <button class="btn btn-secondary xs" type="button" id="s-scan-tools">Scan Local Tools</button>
+      </div>
+      <div class="xs muted">Optional offline tools (zero cloud upload): Sherpa-ONNX, Whisper.cpp, Vosk, Silero VAD, Praat, ONNX Runtime, Ollama. Run <code>npm.cmd run tools</code> in <code>cmd</code> for install links.</div>
+      <div id="s-tools-list" class="api-grid"></div>
     </div>
     <div class="stack-xs">
       <label for="s-gemkey" class="sm b">Free Gemini API Key (Google AI Studio)</label>
@@ -3165,6 +3174,22 @@ document.getElementById('s-ollama-test').onclick=async()=>{
   const r=await callOllama('Reply strictly: OK');
   om.style.color=r.ok?'var(--good)':'var(--focus)';
   om.textContent=r.ok?`✓ Connected (${r.model})`:r.error;
+};
+const stBtn=document.getElementById('s-scan-tools');
+if (stBtn) stBtn.onclick=async()=>{
+  const box=document.getElementById('s-tools-list');
+  if (!box) return;
+  if (!window.vaaniLensDesktop?.checkLocalTools) {
+    box.innerHTML='<div class="xs muted">Run inside VaaniLens Studio Desktop App (or run <code>npm.cmd run tools</code> in cmd).</div>';
+    return;
+  }
+  box.innerHTML='<div class="xs muted">Scanning installed local speech tools…</div>';
+  const r = await window.vaaniLensDesktop.checkLocalTools();
+  if (!r?.ok || !Array.isArray(r.tools)) {
+    box.innerHTML=`<div class="xs" style="color:var(--focus)">${esc(r?.error||'Scan failed.')}</div>`;
+    return;
+  }
+  box.innerHTML = r.tools.map(t => `<div class="api-row"><div><strong>${esc(t.name)}</strong><div class="muted">${esc(t.purpose)}</div></div><span class="badge ${t.installed?'b-good':'b-neutral'}">${t.installed?'Installed':'Optional'}</span></div>`).join('');
 };
 document.getElementById('s-lt').onchange=e=>{state.settings.enableLanguageTool=e.target.checked;saveJSON(LS.set,state.settings);};
 document.getElementById('s-animav').onchange=e=>{state.settings.animatedAvatar=e.target.checked;saveJSON(LS.set,state.settings);};

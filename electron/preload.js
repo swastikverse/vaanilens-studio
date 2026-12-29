@@ -10,6 +10,7 @@ contextBridge.exposeInMainWorld('vaaniLensDesktop', {
   createShortcuts: () => ipcRenderer.invoke('vaanilens:create-shortcuts'),
   openSystemTerminal: () => ipcRenderer.invoke('vaanilens:open-terminal'),
   updateApp: () => ipcRenderer.invoke('vaanilens:update-app'),
+  checkLocalTools: () => ipcRenderer.invoke('vaanilens:check-local-tools'),
   sendCommandResult: (payload) => ipcRenderer.send('vaanilens:command-result', payload),
   onExternalCommand: (cb) => {
     if (typeof cb !== 'function') return () => {};
