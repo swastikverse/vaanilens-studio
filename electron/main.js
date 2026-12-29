@@ -187,15 +187,30 @@ function startInternalServer() {
       fs.createReadStream(filePath).pipe(res);
     });
 
-    server.on('error', reject);
-    server.listen(0, '127.0.0.1', () => {
-      const addr = server.address();
-      localPort = addr.port;
-      localUrl = `http://127.0.0.1:${localPort}/`;
-      writeRuntimeFile(localPort);
-      console.log('[VaaniLens] Local desktop server ready at', localUrl);
-      resolve(server);
-    });
+    const preferredPorts = [47821, 47822, 47823, 0];
+    let pIdx = 0;
+
+    const tryListen = () => {
+      const portToTry = preferredPorts[pIdx];
+      server.once('error', (err) => {
+        if (err && err.code === 'EADDRINUSE' && pIdx < preferredPorts.length - 1) {
+          pIdx++;
+          tryListen();
+        } else {
+          reject(err);
+        }
+      });
+      server.listen(portToTry, '127.0.0.1', () => {
+        const addr = server.address();
+        localPort = addr.port;
+        localUrl = `http://127.0.0.1:${localPort}/`;
+        writeRuntimeFile(localPort);
+        console.log('[VaaniLens] Local desktop server ready at', localUrl);
+        resolve(server);
+      });
+    };
+
+    tryListen();
   });
 }
 
