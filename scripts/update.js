@@ -46,12 +46,35 @@ function runUpdate() {
   try {
     pullOut = runGit(['pull', '--ff-only']);
   } catch (err) {
-    return {
-      ok: false,
-      updated: false,
-      needsRestart: false,
-      message: 'Could not pull update from GitHub.\n' + (err.stderr || err.message).trim(),
-    };
+    const errTxt = String(err.stderr || err.message || '');
+    const onlyPkgDirty = (() => {
+      try {
+        const dirty = runGit(['diff', '--name-only']).split(/\r?\n/).filter(Boolean);
+        return dirty.length > 0 && dirty.every((f) => f === 'package.json' || f === 'package-lock.json');
+      } catch {
+        return false;
+      }
+    })();
+    if (onlyPkgDirty && /overwritten by merge/i.test(errTxt)) {
+      try {
+        runGit(['checkout', '--', 'package.json', 'package-lock.json']);
+        pullOut = runGit(['pull', '--ff-only']);
+      } catch (retryErr) {
+        return {
+          ok: false,
+          updated: false,
+          needsRestart: false,
+          message: 'Could not pull update from GitHub.\n' + (retryErr.stderr || retryErr.message).trim(),
+        };
+      }
+    } else {
+      return {
+        ok: false,
+        updated: false,
+        needsRestart: false,
+        message: 'Could not pull update from GitHub.\n' + errTxt.trim(),
+      };
+    }
   }
 
   const afterHead = runGit(['rev-parse', 'HEAD']);

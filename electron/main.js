@@ -364,7 +364,7 @@ function setupDesktopIpc() {
         return { ok: true, message: `Opened CMD installer for ${tool.name}.` };
       }
       if (tool.installType === 'npm' && process.platform === 'win32') {
-        const child = spawn('cmd.exe', ['/k', `npm.cmd install ${tool.npmPkg}`], {
+        const child = spawn('cmd.exe', ['/k', `npm.cmd install --no-save ${tool.npmPkg}`], {
           cwd: PROJECT_DIR, detached: true, stdio: 'ignore',
         });
         child.unref();
