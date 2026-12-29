@@ -461,6 +461,16 @@ body{background:radial-gradient(ellipse 900px 480px at 8% -10%,rgba(109,40,217,.
 .hold-banner{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap;padding:.55rem .85rem;border-radius:12px;background:rgba(245,158,11,.16);border:1px solid rgba(245,158,11,.5);color:var(--ink);font-size:.8rem}
 .btn-done-turn{background:linear-gradient(90deg,#10b981,#06b6d4);color:#041b17;font-weight:700}
 
+
+/* ===== v7.4 NEW INTERVIEW & ALL-RECORDINGS VAULT ===== */
+.btn-new-iv{display:inline-flex;align-items:center;gap:.32rem;height:32px;padding:0 .72rem;border-radius:999px;background:var(--accent-grad);color:#fff;font-size:.74rem;font-weight:700;white-space:nowrap;box-shadow:0 3px 12px rgba(124,58,237,.35)}
+.btn-new-iv:hover{filter:brightness(1.08)}
+.rec-card{display:flex;flex-direction:column;gap:.65rem;padding:.95rem 1.05rem}
+.rec-player-slot{padding-top:.45rem;border-top:1px solid var(--border)}
+.rec-player-slot video{width:100%;max-height:300px;border-radius:12px;background:#000}
+.rec-player-slot audio{width:100%;height:38px}
+@media(max-width:1100px){.btn-new-iv .niv-lbl{display:none}}
+
 </style>
 </head>
 <body>
@@ -506,6 +516,7 @@ body{background:radial-gradient(ellipse 900px 480px at 8% -10%,rgba(109,40,217,.
         </div>
         <nav class="desk-nav" aria-label="Primary modes" id="desk-nav"></nav>
         <div class="hdr-actions">
+          <button type="button" class="btn-new-iv" id="hdr-new-iv" title="Save current interview & start a fresh one"><span>＋</span><span class="niv-lbl">New Interview</span></button>
           <span class="badge b-good mono hidden" id="hdr-score"></span>
           <span class="mode-chip" id="hdr-ai-pill" title="AI Engine Status"><span class="mdot" id="hdr-ai-dot"></span><span id="hdr-ai-txt">Offline</span></span>
           <button class="term-btn-hdr" id="term-btn" type="button" title="Live Quick-Change Terminal (Ctrl+K)" aria-label="Open Live Terminal"><span class="mono" style="font-weight:700">&gt;_</span><span class="tlabel">Terminal</span></button>
@@ -640,6 +651,79 @@ body{background:radial-gradient(ellipse 900px 480px at 8% -10%,rgba(109,40,217,.
     </div>
   </div>
   <div class="dlg-f"><button class="btn btn-primary" type="button" id="sdlg-done">Save &amp; Done</button></div>
+</dialog>
+
+
+<!-- New Interview Modal (auto-saves previous interview & recording first!) -->
+<dialog id="new-iv-dlg" aria-labelledby="niv-t" style="width:min(540px,calc(100dvw - 1.5rem))">
+  <div class="dlg-h">
+    <div><span class="eyebrow">Fresh Practice Session</span><h2 id="niv-t">Start New Interview</h2></div>
+    <button class="icon-btn" type="button" id="niv-close" aria-label="Close">✕</button>
+  </div>
+  <div class="dlg-b">
+    <div id="niv-save-note" class="card-sub xs hidden" style="border-color:rgba(16,185,129,.45);background:rgba(16,185,129,.1);color:var(--ink)"></div>
+    <div class="grid-2" style="gap:.65rem">
+      <div class="stack-xs">
+        <label for="niv-role" class="xs b">Target Role</label>
+        <select id="niv-role"></select>
+      </div>
+      <div class="stack-xs">
+        <label for="niv-company" class="xs b">Company (optional)</label>
+        <input id="niv-company" type="text" placeholder="e.g. TCS, Infosys, Goldman…" />
+      </div>
+      <div class="stack-xs">
+        <label for="niv-round" class="xs b">Interview Round</label>
+        <select id="niv-round">
+          <option value="screening">HR / Screening</option>
+          <option value="technical">Technical / Role</option>
+          <option value="behavioral">Behavioral</option>
+          <option value="case-study">Case Study</option>
+          <option value="viva">College Viva</option>
+        </select>
+      </div>
+      <div class="stack-xs">
+        <label for="niv-diff" class="xs b">Difficulty</label>
+        <select id="niv-diff">
+          <option value="supportive">Supportive</option>
+          <option value="balanced">Balanced</option>
+          <option value="challenging">Challenging</option>
+        </select>
+      </div>
+      <div class="stack-xs">
+        <label for="niv-avatar" class="xs b">Interviewer Avatar</label>
+        <select id="niv-avatar"></select>
+      </div>
+      <div class="stack-xs">
+        <label for="niv-lang" class="xs b">Language</label>
+        <select id="niv-lang">
+          <option value="Hinglish">Hinglish (HI + EN)</option>
+          <option value="English">English</option>
+          <option value="Hindi">Hindi</option>
+        </select>
+      </div>
+      <div class="stack-xs">
+        <label for="niv-qlimit" class="xs b">Target Questions</label>
+        <select id="niv-qlimit">
+          <option value="3">3 Questions (Quick)</option>
+          <option value="5">5 Questions (Standard)</option>
+          <option value="8">8 Questions (Deep)</option>
+          <option value="12">12 Questions (Full Mock)</option>
+        </select>
+      </div>
+      <div class="stack-xs">
+        <label for="niv-mode" class="xs b">Start Mode</label>
+        <select id="niv-mode">
+          <option value="live">⚡ Live Voice Interview (Instant)</option>
+          <option value="classic">Video Call / Streaming Mode</option>
+        </select>
+      </div>
+    </div>
+    <p class="xs muted">Every interview’s video/audio recording is saved automatically inside <b>My Recordings</b> (local IndexedDB) — starting a new interview NEVER deletes older recordings.</p>
+  </div>
+  <div class="dlg-f">
+    <button class="btn btn-secondary" type="button" id="niv-cancel">Cancel</button>
+    <button class="btn btn-primary" type="button" id="niv-go">Save &amp; Start New Interview →</button>
+  </div>
 </dialog>
 
 <!-- Word Coach Modal -->
@@ -941,6 +1025,13 @@ async function idbGetClip(id){
   if (!id) return null;
   const db = await openMediaDb(); if (!db) return null;
   return new Promise(res => { try { const tx=db.transaction('clips','readonly'); const r=tx.objectStore('clips').get(id); r.onsuccess=()=>res(r.result||null); r.onerror=()=>res(null); } catch { res(null); } });
+}
+async function idbDeleteClip(id){
+  if (!id) return false;
+  const db = await openMediaDb(); if (!db) return false;
+  return new Promise(res => {
+    try { const tx = db.transaction('clips','readwrite'); tx.objectStore('clips').delete(id); tx.oncomplete=()=>res(true); tx.onerror=()=>res(false); } catch { res(false); }
+  });
 }
 async function idbClearClips(){
   const db = await openMediaDb(); if (!db) return;
@@ -2961,12 +3052,18 @@ async function finishAnswer(mode){
     lastAudioUrl = URL.createObjectURL(audioBlob);
     curAudioUrl = lastAudioUrl;
   }
+  let curMediaKind = null;
   if (videoBlob && videoBlob.size > 1000) {
     lastVideoId = turnId;
     if (lastVideoUrl) try { URL.revokeObjectURL(lastVideoUrl); } catch {}
     lastVideoUrl = URL.createObjectURL(videoBlob);
     curVideoUrl = lastVideoUrl;
-    idbSaveClip(turnId, videoBlob).catch(()=>{});
+    curMediaKind = 'video';
+    await idbSaveClip(turnId, videoBlob).catch(()=>{});
+  } else if (audioBlob && audioBlob.size > 300) {
+    // ALWAYS save audio-only recordings to IndexedDB too so zero interviews lose their recording!
+    curMediaKind = 'audio';
+    await idbSaveClip(turnId, audioBlob).catch(()=>{});
   }
 
   // Wait briefly (max 2.5s) for in-flight final live subtitle chunk so text is fresh
@@ -3035,6 +3132,10 @@ async function finishAnswer(mode){
     hasVideo: !!curVideoUrl,
     audioUrl: mode==='voice' ? curAudioUrl : null,
     videoUrl: mode==='voice' ? curVideoUrl : null,
+    videoId: (mode==='voice' && curMediaKind) ? turnId : null,
+    hasVideo: (mode==='voice' && curMediaKind==='video'),
+    hasAudio: (mode==='voice' && !!curMediaKind),
+    mediaKind: mode==='voice' ? curMediaKind : null,
     voiceObs: '', psychObs: '', contentScore: null, betterAnswer: ''
   };
 
@@ -3250,15 +3351,116 @@ function completeSession(){
   const wMap = new Map();
   state.turns.forEach(t=>t.flags.forEach(w=>{if(wMap.has(w.normalized))wMap.get(w.normalized).count+=w.count;else wMap.set(w.normalized,{...w})}));
   const lastP = state.turns[state.turns.length-1].psych;
+  const savedTurns = state.turns.map(t => ({
+    ...t,
+    audioUrl: null,
+    videoUrl: null,
+    videoId: t.videoId || (t.hasVideo || t.hasAudio ? t.id : null),
+    hasVideo: !!(t.hasVideo || (t.videoUrl && t.mediaKind !== 'audio')),
+    hasAudio: !!(t.hasAudio || t.hasVideo || t.audioUrl || t.videoUrl),
+    mediaKind: t.mediaKind || (t.hasVideo ? 'video' : (t.hasAudio ? 'audio' : null))
+  }));
+  const videoIds = [...new Set(savedTurns.map(t => t.videoId).filter(Boolean))];
+  const fullVideoId = (savedTurns.some(t => t.videoId && String(t.videoId).startsWith('live-vid-')))
+    ? savedTurns.find(t => t.videoId && String(t.videoId).startsWith('live-vid-')).videoId
+    : (videoIds.length === 1 ? videoIds[0] : null);
+  const sesMode = savedTurns.some(t => String(t.id || '').startsWith('live-')) ? 'Live Voice' : 'Classic / Stream';
   const ses = {
-    id:'s-'+Date.now(), at:Date.now(), role:getRoleTitle(), round:state.config.round, avatarId:state.config.avatarId,
-    overall, flu, psy, pres, cont, turns: state.turns.map(t=>({...t, audioUrl:null, videoUrl:null})),
+    id:'s-'+Date.now(), at:Date.now(), role:getRoleTitle(), company:state.config.company||'', round:state.config.round, avatarId:state.config.avatarId,
+    mode: sesMode,
+    fullVideoId,
+    videoIds,
+    mediaKind: savedTurns.some(t => t.hasVideo) ? 'video' : (videoIds.length ? 'audio' : null),
+    overall, flu, psy, pres, cont, turns: savedTurns,
     words:Array.from(wMap.values()).sort((a,b)=>b.count-a.count).slice(0,14),
     psych: { ...lastP, overall:psy, vader:Number((state.turns.reduce((a,t)=>a+t.psych.vader,0)/state.turns.length).toFixed(2)), load:avg(t=>t.psych.load) }
   };
-  state.sessions.unshift(ses); state.sessions=state.sessions.slice(0,30);
+  state.sessions.unshift(ses);
+  state.sessions = state.sessions.slice(0, 200);
   saveJSON(LS.ses, state.sessions);
-  state.activeReport=ses; state.tab='report'; render();
+  state.activeReport = ses;
+  if (!completeSession._silent) { state.tab = 'report'; render(); }
+  return ses;
+}
+
+// ===== v7.4 NEW INTERVIEW FLOW (ALWAYS AUTO-SAVES CURRENT INTERVIEW & RECORDING!) =====
+function openNewInterviewModal(){
+  const dlg = document.getElementById('new-iv-dlg');
+  if (!dlg) return;
+  const note = document.getElementById('niv-save-note');
+  if (note) {
+    const hasUnsaved = state.turns.length > 0 || state.liveIvActive || (state.liveIvUserTurnText || '').trim().length > 0;
+    note.classList.toggle('hidden', !hasUnsaved);
+    note.textContent = hasUnsaved
+      ? `✓ Your current interview (${state.turns.length} answer${state.turns.length===1?'':'s'}) & recording will be saved to My Recordings automatically before starting!`
+      : '';
+  }
+  const rSel = document.getElementById('niv-role');
+  if (rSel) rSel.innerHTML = ROLES.map(r=>`<option value="${r.id}" ${state.config.roleId===r.id?'selected':''}>${esc(r.label)}</option>`).join('');
+  const aSel = document.getElementById('niv-avatar');
+  if (aSel) aSel.innerHTML = AVATARS.map(a=>`<option value="${a.id}" ${state.config.avatarId===a.id?'selected':''}>${esc(a.name)} — ${esc(a.title)}</option>`).join('');
+  document.getElementById('niv-company').value = state.config.company || '';
+  document.getElementById('niv-round').value = state.config.round || 'technical';
+  document.getElementById('niv-diff').value = state.config.difficulty || 'balanced';
+  document.getElementById('niv-lang').value = state.config.feedbackLang || 'Hinglish';
+  document.getElementById('niv-qlimit').value = String(state.config.questionLimit || 5);
+  document.getElementById('niv-mode').value = (IS_DESKTOP_VAULT && hasGeminiConfigured() && !state.settings.localOnly) ? 'live' : 'classic';
+  if (!dlg.open) dlg.showModal();
+}
+
+async function startFreshNewInterview(opts = {}){
+  // STEP 1: Stop & auto-save active Live Voice Interview (INCLUDING recording!)
+  if (state.liveIvActive) {
+    await stopLiveInterviewSession(false);
+  }
+  stopSpeak();
+  stopAudioEngine();
+  if (state.turns.length > 0) {
+    completeSession._silent = true;
+    try { completeSession(); } finally { completeSession._silent = false; }
+  }
+  // STEP 2: Apply new interview settings
+  if (opts.roleId) state.config.roleId = opts.roleId;
+  if (opts.company !== undefined) state.config.company = opts.company;
+  if (opts.round) state.config.round = opts.round;
+  if (opts.difficulty) state.config.difficulty = opts.difficulty;
+  if (opts.avatarId) state.config.avatarId = opts.avatarId;
+  if (opts.feedbackLang) state.config.feedbackLang = opts.feedbackLang;
+  if (opts.questionLimit) state.config.questionLimit = Number(opts.questionLimit);
+  saveJSON(LS.cfg, state.config);
+
+  // STEP 3: Reset turn buffers cleanly (older sessions & IndexedDB clips stay untouched!)
+  state.turns = [];
+  state.lastTurn = null;
+  state.question = null;
+  state.convLog = [];
+  state.tFinal = '';
+  state.tInterim = '';
+  state.typedVal = '';
+  state.liveIvUserTurnText = '';
+  state.liveIvModelTurnText = '';
+  state.latency = { firstSubtitleMs: null, aiFirstTokenMs: null, ttsStartMs: null, endToEndMs: null };
+  state.vaHoldMode = false;
+  state.vaSuppressAudio = false;
+  state.vaHoldReason = '';
+  liveIvSavedVideoUrl = null;
+  liveIvSavedVideoId = null;
+  state.tab = 'interview';
+
+  if (opts.mode === 'live' && IS_DESKTOP_VAULT && hasGeminiConfigured() && !state.settings.localOnly) {
+    render();
+    await startLiveInterviewSession();
+    return;
+  }
+  state.loadingQ = true;
+  render();
+  const q = await generateOfflineTurn([]);
+  state.question = q;
+  state.loadingQ = false;
+  updateAvatarHud();
+  syncCallButtons();
+  renderConvThread();
+  speakAvatar(q);
 }
 
 // ===== WORD COACH MODAL =====
@@ -4247,16 +4449,32 @@ async function stopLiveInterviewSession(openReportAfter=true){
 
   const blob = await stopLiveIvVideoRecording();
   let vUrl = null;
+  let savedKind = null;
+  let savedVidId = null;
   if (blob && blob.size > 1000) {
-    const vidId = liveIvSavedVideoId || ('live-vid-' + Date.now());
+    savedVidId = liveIvSavedVideoId || ('live-vid-' + Date.now());
+    savedKind = String(blob.type || '').startsWith('video') ? 'video' : 'audio';
     vUrl = URL.createObjectURL(blob);
     liveIvSavedVideoUrl = vUrl;
-    await idbSaveClip(vidId, blob).catch(()=>{});
-    // Attach full session video replay to every recorded turn!
-    state.turns.forEach(t => { if (!t.videoUrl) t.videoUrl = vUrl; });
+    liveIvSavedVideoId = savedVidId;
+    await idbSaveClip(savedVidId, blob).catch(()=>{});
+    // Attach persistent IndexedDB clip ID to every recorded turn!
+    state.turns.forEach(t => {
+      if (!t.videoUrl) t.videoUrl = vUrl;
+      if (!t.videoId) t.videoId = savedVidId;
+      t.hasVideo = savedKind === 'video';
+      t.hasAudio = true;
+      t.mediaKind = savedKind;
+    });
   }
   if (trailingUser) {
-    scoreLiveInterviewTurn(trailingUser, trailingModel, vUrl, liveIvSavedVideoId);
+    const tr = scoreLiveInterviewTurn(trailingUser, trailingModel, vUrl, savedVidId);
+    if (tr && savedVidId) {
+      tr.videoId = savedVidId;
+      tr.hasVideo = savedKind === 'video';
+      tr.hasAudio = true;
+      tr.mediaKind = savedKind;
+    }
   }
   state.liveIvUserTurnText = '';
   state.liveIvModelTurnText = '';
@@ -4682,7 +4900,10 @@ function renderInterview(){
 
     <div class="row-between">
       <div><span class="eyebrow" id="q-progress">Video Call with ${esc(p.name)} • Q${Math.min(state.turns.length+1,state.config.questionLimit)} of ${state.config.questionLimit}</span><h1>${esc(getRoleTitle())}</h1></div>
-      <button class="btn btn-secondary ${state.turns.length?'':'hidden'}" type="button" id="end-rep">End &amp; Full Report (${state.turns.length})</button>
+      <div class="row" style="gap:.45rem">
+        <button class="btn btn-soft xs" type="button" id="iv-new-btn">＋ New Interview</button>
+        <button class="btn btn-secondary ${state.turns.length?'':'hidden'}" type="button" id="end-rep">End &amp; Full Report (${state.turns.length})</button>
+      </div>
     </div>
 
     <div class="live-iv-bar ${state.liveIvActive?'active':''}">
@@ -4915,17 +5136,55 @@ function renderReport(){
       <div class="psych-grid">${s.psych.factors.map(f=>`<div class="psych-card"><div class="row-between"><span class="sm b">${esc(f.label)}</span><span class="badge mono ${f.status==='strong'?'b-good':f.status==='balanced'?'b-accent':'b-warn'}">${f.score}</span></div><div class="bar"><div class="fill ${f.status==='strong'?'good':f.status==='balanced'?'':'warn'}" style="width:${f.score}%"></div></div><span class="xs muted">${esc(f.ev)}</span><p class="xs sec">${esc(f.tip)}</p></div>`).join('')}</div>
     </section>
     <section class="card stack-sm"><div class="row-between"><h2>Trigger Words (Tap for IPA + Swaps)</h2>${s.words.length?'<button class="btn btn-soft xs" type="button" id="rep-prac">Practice in Lab</button>':''}</div><div class="row">${s.words.map(w=>`<button type="button" class="badge b-${w.category}" style="padding:.32rem .62rem;cursor:pointer" data-word="${esc(w.word)}">${esc(w.word)} ${esc(w.sounds[0])} ×${w.count}</button>`).join('')}</div></section>
+    ${s.fullVideoId ? `<section class="card stack-sm"><div class="row-between"><div><h3>${s.mediaKind==='video'?'🎥 Full Interview Video Recording':'🎙 Full Interview Audio Recording'}</h3><span class="xs muted">Permanently stored locally in IndexedDB</span></div><span class="badge b-good">${esc(s.mode||'Saved')}</span></div><div class="stack-xs" data-vid-slot="${esc(s.fullVideoId)}" data-media-kind="${esc(s.mediaKind||'video')}"><div class="xs muted">Loading saved interview recording…</div></div></section>` : ''}
     <section class="stack-sm"><h2>Answer-by-answer clinical review</h2>
-      ${s.turns.map((t,i)=>`<details class="tcard" ${i===0?'open':''}><summary><span><span class="badge b-accent">Q${i+1}</span> ${esc(t.q.text.slice(0,72))}${t.q.text.length>72?'…':''}</span><span class="row" style="gap:.3rem">${t.hasVideo?'<span class="badge b-good">🎥 Video</span>':''}${(t.fusedMoments||[]).length?`<span class="badge b-measured mono">${t.fusedMoments.length} fused</span>`:''}<span class="badge b-neutral mono">Fluency ${t.speech.fluency}</span></span></summary><div class="tbody">${t.hasVideo?`<div class="stack-xs" data-vid-slot="${esc(t.id)}"><div class="xs muted">Loading saved video clip…</div></div>`:''}<div class="tbox" style="margin-top:.7rem;max-height:none">${renderPhoneticHTML(t.text,'',t.pressureMoments||[],t.ltIssues||[])}</div>${(t.fusedMoments||[]).length?renderMultimodalTable(t.fusedMoments, t.id, !!t.hasVideo):((t.pressureMoments||[]).length?`<div class="card-sub stack-xs"><strong class="xs" style="color:var(--focus)">🔴 Heard Pressure Moments (${t.pressureMoments.length}):</strong><div class="row" style="gap:.35rem">${t.pressureMoments.slice(0,12).map(m=>`<span class="badge b-measured" title="${esc(m.note||'')}">${esc(m.word)} • ${esc(String(m.type||'').replace(/_/g,' '))}</span>`).join('')}</div></div>`:'')}${t.vis?.timeline?.length>=2?renderTimelineSVG(t.vis.timeline, t.fusedMoments||[]):''}${(t.ltIssues||[]).length?`<div class="card-sub stack-xs"><strong class="xs" style="color:#6d28d9">Grammar &amp; Repetition Notes:</strong>${t.ltIssues.slice(0,5).map(g=>`<div class="xs sec">• <code>${esc(g.word)}</code> — ${esc(g.msg)}${g.fix?` → <strong>${esc(g.fix)}</strong>`:''}</div>`).join('')}</div>`:''}${t.betterAnswer?`<div class="model-box"><strong>Sharper model answer:</strong> ${esc(t.betterAnswer)}</div>`:''}<div class="grid-2">${t.pts.map(pt=>`<div class="c-item"><span class="cdot ${pt.sev}"></span><div class="xs"><div class="b">${esc(pt.t)}</div><div class="sec">${esc(pt.a)}</div></div></div>`).join('')}</div></div></details>`).join('')}
+      ${s.turns.map((t,i)=>{
+        const clipId = t.videoId || ((t.hasVideo||t.hasAudio)?t.id:'');
+        const showPerTurn = clipId && clipId !== s.fullVideoId;
+        const kind = t.mediaKind || (t.hasVideo?'video':'audio');
+        return `<details class="tcard" ${i===0?'open':''}><summary><span><span class="badge b-accent">Q${i+1}</span> ${esc(t.q.text.slice(0,72))}${t.q.text.length>72?'…':''}</span><span class="row" style="gap:.3rem">${clipId?(kind==='video'?'<span class="badge b-good">🎥 Video</span>':'<span class="badge b-accent">🎙 Audio</span>'):''}${(t.fusedMoments||[]).length?`<span class="badge b-measured mono">${t.fusedMoments.length} fused</span>`:''}<span class="badge b-neutral mono">Fluency ${t.speech.fluency}</span></span></summary><div class="tbody">${showPerTurn?`<div class="stack-xs" data-vid-slot="${esc(clipId)}" data-media-kind="${esc(kind)}"><div class="xs muted">Loading saved recording…</div></div>`:''}<div class="tbox" style="margin-top:.7rem;max-height:none">${renderPhoneticHTML(t.text,'',t.pressureMoments||[],t.ltIssues||[])}</div>${(t.fusedMoments||[]).length?renderMultimodalTable(t.fusedMoments, clipId||t.id, kind==='video'):((t.pressureMoments||[]).length?`<div class="card-sub stack-xs"><strong class="xs" style="color:var(--focus)">🔴 Heard Pressure Moments (${t.pressureMoments.length}):</strong><div class="row" style="gap:.35rem">${t.pressureMoments.slice(0,12).map(m=>`<span class="badge b-measured" title="${esc(m.note||'')}">${esc(m.word)} • ${esc(String(m.type||'').replace(/_/g,' '))}</span>`).join('')}</div></div>`:'')}${t.vis?.timeline?.length>=2?renderTimelineSVG(t.vis.timeline, t.fusedMoments||[]):''}${(t.ltIssues||[]).length?`<div class="card-sub stack-xs"><strong class="xs" style="color:#6d28d9">Grammar &amp; Repetition Notes:</strong>${t.ltIssues.slice(0,5).map(g=>`<div class="xs sec">• <code>${esc(g.word)}</code> — ${esc(g.msg)}${g.fix?` → <strong>${esc(g.fix)}</strong>`:''}</div>`).join('')}</div>`:''}${t.betterAnswer?`<div class="model-box"><strong>Sharper model answer:</strong> ${esc(t.betterAnswer)}</div>`:''}<div class="grid-2">${t.pts.map(pt=>`<div class="c-item"><span class="cdot ${pt.sev}"></span><div class="xs"><div class="b">${esc(pt.t)}</div><div class="sec">${esc(pt.a)}</div></div></div>`).join('')}</div></div></details>`;
+      }).join('')}
     </section>
   </div>`;
 }
 
 function renderHistory(){
-  if (!state.sessions.length) return `<div class="empty"><h2>No saved sessions yet</h2><p class="sm sec">Finish an interview to track progress over time.</p><button class="btn btn-primary btn-lg" type="button" id="h-start">Start First Interview</button></div>`;
+  if (!state.sessions.length) return `<div class="empty"><h2>No saved interviews yet</h2><p class="sm sec">Every interview recording (video or audio) is automatically saved right here in IndexedDB.</p><button class="btn btn-primary btn-lg" type="button" id="h-start">＋ Start First Interview</button></div>`;
   const ord=[...state.sessions].reverse(), w=360, h=84, pad=12;
   const line = fn => ord.map((s,i)=>`${ord.length===1?w/2:pad+(i/(ord.length-1))*(w-pad*2)},${Math.max(pad,Math.min(h-pad,h-pad-((fn(s)-30)/70)*(h-pad*2)))}`).join(' ');
-  return `<div class="stack-lg"><section class="hero"><div><span class="eyebrow">Saved locally</span><h1>Progress History</h1><p>${state.sessions.length} session${state.sessions.length>1?'s':''} recorded.</p></div></section><section class="card stack-sm"><h3>Fluency vs Psychology Trend</h3><svg viewBox="0 0 ${w} ${h}" style="width:100%;max-width:540px;height:94px"><line x1="${pad}" y1="${h-pad}" x2="${w-pad}" y2="${h-pad}" stroke="var(--border)" stroke-width="1.5"/>${ord.length>1?`<polyline fill="none" stroke="var(--accent)" stroke-width="3" points="${line(s=>s.flu)}"/><polyline fill="none" stroke="var(--good)" stroke-width="2.5" stroke-dasharray="5 4" points="${line(s=>s.psy)}"/>`:''}</svg></section><ul class="stack-sm">${state.sessions.map(s=>`<li class="card row-between"><div><div class="row"><strong>${esc(s.role)}</strong><span class="badge b-neutral">${esc(s.round)}</span><span class="badge b-accent mono">Overall ${s.overall}</span><span class="badge b-psych mono">Psych ${s.psy}</span></div><span class="xs muted">${new Date(s.at).toLocaleString()} • ${esc(s.psych.state)}</span></div><div class="row"><button class="btn btn-secondary xs" type="button" data-open="${s.id}">Report →</button><button class="icon-btn" type="button" data-del="${s.id}">✕</button></div></li>`).join('')}</ul></div>`;
+  const recCount = state.sessions.filter(s => (s.videoIds && s.videoIds.length) || s.fullVideoId || (s.turns||[]).some(t=>t.videoId||t.hasVideo||t.hasAudio)).length;
+  return `<div class="stack-lg">
+    <section class="hero">
+      <div><span class="eyebrow">All Interviews Saved Locally (IndexedDB)</span><h1>My Recordings &amp; History</h1><p>${state.sessions.length} interview${state.sessions.length>1?'s':''} archived • ${recCount} with playable recording${recCount===1?'':'s'}.</p></div>
+      <button class="btn btn-primary" type="button" id="h-new-btn">＋ New Interview</button>
+    </section>
+    <section class="card stack-sm"><h3>Fluency vs Psychology Trend</h3><svg viewBox="0 0 ${w} ${h}" style="width:100%;max-width:540px;height:94px"><line x1="${pad}" y1="${h-pad}" x2="${w-pad}" y2="${h-pad}" stroke="var(--border)" stroke-width="1.5"/>${ord.length>1?`<polyline fill="none" stroke="var(--accent)" stroke-width="3" points="${line(s=>s.flu)}"/><polyline fill="none" stroke="var(--good)" stroke-width="2.5" stroke-dasharray="5 4" points="${line(s=>s.psy)}"/>`:''}</svg></section>
+    <ul class="stack-sm" style="list-style:none;padding:0">${state.sessions.map(s=>{
+      const ids = (s.videoIds && s.videoIds.length) ? s.videoIds : (s.fullVideoId ? [s.fullVideoId] : (s.turns||[]).map(t=>t.videoId||((t.hasVideo||t.hasAudio)?t.id:null)).filter(Boolean));
+      const uniqIds = [...new Set(ids)];
+      const kind = s.mediaKind || ((s.turns||[]).some(t=>t.hasVideo)?'video':'audio');
+      return `<li class="card rec-card">
+        <div class="row-between">
+          <div>
+            <div class="row" style="gap:.38rem">
+              <strong>${esc(s.role)}${s.company?' • '+esc(s.company):''}</strong>
+              <span class="badge b-neutral">${esc(s.round)}</span>
+              ${s.mode?`<span class="badge ${s.mode==='Live Voice'?'b-good':'b-neutral'}">${esc(s.mode)}</span>`:''}
+              <span class="badge b-accent mono">Overall ${s.overall}</span>
+              ${uniqIds.length?`<span class="badge b-good">${kind==='video'?'🎥 Video Saved':'🎙 Audio Saved'}${uniqIds.length>1?' ('+uniqIds.length+')':''}</span>`:'<span class="badge b-neutral">Transcript only</span>'}
+            </div>
+            <span class="xs muted">${new Date(s.at).toLocaleString()} • ${(s.turns||[]).length} answer${(s.turns||[]).length===1?'':'s'} • ${esc(s.psych?.state||'Reviewed')}</span>
+          </div>
+          <div class="row" style="gap:.35rem">
+            ${uniqIds.length?`<button class="btn btn-soft xs" type="button" data-play-ses="${esc(s.id)}">▶ Play Recording</button>`:''}
+            <button class="btn btn-secondary xs" type="button" data-open="${esc(s.id)}">Report →</button>
+            <button class="icon-btn" type="button" data-del="${esc(s.id)}" title="Delete interview & its recording">✕</button>
+          </div>
+        </div>
+        <div class="rec-player-slot hidden" id="rec-slot-${esc(s.id)}"></div>
+      </li>`;
+    }).join('')}</ul>
+  </div>`;
 }
 
 let pacerTimer = null;
@@ -5119,7 +5378,8 @@ function bindEvents(){
       saveJSON(LS.set, state.settings);
       if (state.liveIvActive) render();
     };
-    const edBtn = document.getElementById('btn-edit-trans');
+    const ivNew = document.getElementById('iv-new-btn'); if (ivNew) ivNew.onclick = openNewInterviewModal;
+  const edBtn = document.getElementById('btn-edit-trans');
     if (edBtn) edBtn.onclick = () => {
       state.editTransOpen = !state.editTransOpen;
       state.editTransVal = state.tFinal;
@@ -5155,7 +5415,7 @@ function bindEvents(){
 
   if (state.tab==='report') {
     const rs=document.getElementById('rep-start'); if(rs) rs.onclick=()=>{state.tab='setup';render();};
-    const rn=document.getElementById('rep-new'); if(rn) rn.onclick=()=>{state.tab='setup';render();};
+    const rn=document.getElementById('rep-new'); if(rn) rn.onclick=openNewInterviewModal;
     const rp=document.getElementById('rep-prac'); if(rp) rp.onclick=()=>{state.labWords=state.activeReport.words.map(w=>w.word);state.labDeck='custom';state.labIdx=0;state.tab='lab';render();};
     const rcsv=document.getElementById('rep-csv'); if(rcsv) rcsv.onclick=()=>{
       const s=state.activeReport;
@@ -5174,19 +5434,56 @@ function bindEvents(){
       const id = slot.dataset.vidSlot;
       const blob = await idbGetClip(id);
       if (blob) {
+        const isVid = String(blob.type||'').startsWith('video') || slot.dataset.mediaKind === 'video';
         const url = URL.createObjectURL(blob);
-        slot.innerHTML = `<video class="vid-replay" data-vid-id="${esc(id)}" controls playsinline src="${url}"></video><div class="row-between xs muted"><span>Saved video clip (IndexedDB) — click any Jump button below!</span><a class="btn btn-secondary xs" href="${url}" download="vaanilens-${esc(id)}.webm">⬇ Download Video (.webm)</a></div>`;
+        slot.innerHTML = isVid
+          ? `<video class="vid-replay" data-vid-id="${esc(id)}" controls playsinline src="${url}"></video><div class="row-between xs muted"><span>Saved video recording (IndexedDB) — click any Jump button below!</span><a class="btn btn-secondary xs" href="${url}" download="vaanilens-${esc(id)}.webm">⬇ Download Video (.webm)</a></div>`
+          : `<audio controls src="${url}"></audio><div class="row-between xs muted"><span>Saved audio recording (IndexedDB)</span><a class="btn btn-secondary xs" href="${url}" download="vaanilens-${esc(id)}.webm">⬇ Download Audio (.webm)</a></div>`;
       } else {
-        slot.innerHTML = `<span class="xs muted">Video clip was cleared or recorded in another session.</span>`;
+        slot.innerHTML = `<span class="xs muted">Recording not found in local IndexedDB (may have been cleared).</span>`;
       }
     });
     bindJumpButtons(document.getElementById('app'));
   }
 
   if (state.tab==='history') {
-    const hs=document.getElementById('h-start'); if(hs) hs.onclick=()=>{state.tab='setup';render();};
+    const hs=document.getElementById('h-start'); if(hs) hs.onclick=openNewInterviewModal;
+    const hnb=document.getElementById('h-new-btn'); if(hnb) hnb.onclick=openNewInterviewModal;
     document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{state.activeReport=state.sessions.find(x=>x.id===b.dataset.open)||null;state.tab='report';render();});
-    document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{state.sessions=state.sessions.filter(x=>x.id!==b.dataset.del);saveJSON(LS.ses,state.sessions);if(state.activeReport?.id===b.dataset.del)state.activeReport=null;render();});
+    document.querySelectorAll('[data-play-ses]').forEach(b=>b.onclick=async()=>{
+      const sid = b.dataset.playSes;
+      const slot = document.getElementById('rec-slot-'+sid);
+      if (!slot) return;
+      if (!slot.classList.contains('hidden')) { slot.classList.add('hidden'); slot.innerHTML=''; b.textContent='▶ Play Recording'; return; }
+      const ses = state.sessions.find(x=>x.id===sid);
+      if (!ses) return;
+      const ids = [...new Set((ses.videoIds && ses.videoIds.length) ? ses.videoIds : (ses.fullVideoId ? [ses.fullVideoId] : (ses.turns||[]).map(t=>t.videoId||((t.hasVideo||t.hasAudio)?t.id:null)).filter(Boolean)))];
+      slot.classList.remove('hidden');
+      slot.innerHTML = '<span class="xs muted">Loading saved recording(s) from IndexedDB…</span>';
+      b.textContent = 'Hide Player';
+      const chunks = [];
+      for (let i=0; i<ids.length; i++) {
+        const blob = await idbGetClip(ids[i]);
+        if (!blob) continue;
+        const url = URL.createObjectURL(blob);
+        const isVid = String(blob.type||'').startsWith('video') || ses.mediaKind==='video';
+        const lbl = ids.length>1 ? `Answer ${i+1}` : 'Full Interview';
+        chunks.push(`<div class="stack-xs" style="margin-bottom:.45rem"><div class="row-between xs muted"><strong>${lbl} (${isVid?'Video':'Audio'})</strong><a class="btn btn-secondary xs" href="${url}" download="vaanilens-${esc(ses.id)}-${i+1}.webm">⬇ Download .webm</a></div>${isVid?`<video controls playsinline src="${url}"></video>`:`<audio controls src="${url}"></audio>`}</div>`);
+      }
+      slot.innerHTML = chunks.length ? chunks.join('') : '<span class="xs muted">No clip found in local IndexedDB for this session.</span>';
+    });
+    document.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{
+      const sid = b.dataset.del;
+      const ses = state.sessions.find(x=>x.id===sid);
+      if (ses) {
+        const ids = [...new Set([...(ses.videoIds||[]), ses.fullVideoId, ...(ses.turns||[]).map(t=>t.videoId||t.id)].filter(Boolean))];
+        for (const cid of ids) { try { await idbDeleteClip(cid); } catch {} }
+      }
+      state.sessions = state.sessions.filter(x=>x.id!==sid);
+      saveJSON(LS.ses, state.sessions);
+      if (state.activeReport?.id===sid) state.activeReport=null;
+      render();
+    });
   }
 }
 
@@ -5229,6 +5526,22 @@ async function openSettings(){
 }
 
 document.getElementById('settings-btn').onclick=openSettings;
+const hdrNewIv=document.getElementById('hdr-new-iv'); if(hdrNewIv) hdrNewIv.onclick=openNewInterviewModal;
+['niv-close','niv-cancel'].forEach(id=>{const el=document.getElementById(id); if(el) el.onclick=()=>document.getElementById('new-iv-dlg').close();});
+const nivGo=document.getElementById('niv-go'); if(nivGo) nivGo.onclick=()=>{
+  const opts={
+    roleId:document.getElementById('niv-role').value,
+    company:document.getElementById('niv-company').value.trim(),
+    round:document.getElementById('niv-round').value,
+    difficulty:document.getElementById('niv-diff').value,
+    avatarId:document.getElementById('niv-avatar').value,
+    feedbackLang:document.getElementById('niv-lang').value,
+    questionLimit:Number(document.getElementById('niv-qlimit').value),
+    mode:document.getElementById('niv-mode').value
+  };
+  document.getElementById('new-iv-dlg').close();
+  startFreshNewInterview(opts);
+};
 const sbSet=document.getElementById('sb-settings-btn'); if(sbSet) sbSet.onclick=openSettings;
 document.getElementById('theme-btn').onclick=()=>{state.settings.darkTheme=!state.settings.darkTheme;saveJSON(LS.set,state.settings);render();};
 ['sdlg-close','sdlg-done'].forEach(id=>document.getElementById(id).onclick=()=>{document.getElementById('settings-dlg').close();render();});
