@@ -391,7 +391,17 @@ dialog::backdrop{background:rgba(14,23,29,.55);backdrop-filter:blur(4px)}
       <label class="tog-row"><div><div class="sm b">Strict Clinical Feedback Mode (Recommended)</div><div class="xs muted">Zero fake praise or sugar-coating — honest diagnosis to actually improve you.</div></div><input id="s-strict" type="checkbox" /></label>
       <label class="tog-row"><div><div class="sm b">Live Real-Time Subtitles (While Speaking)</div><div class="xs muted">Streams 2.5s voice chunks for instant live captions &amp; exact word timestamps (faster finish!).</div></div><input id="s-livestt" type="checkbox" /></label>
       <label class="tog-row"><div><div class="sm b">Record Video of Each Answer</div><div class="xs muted">Watch yourself back with downloadable <code>.webm</code> replay saved locally in IndexedDB.</div></div><input id="s-recvid" type="checkbox" /></label>
+      <label class="tog-row"><div><div class="sm b">Local-Only Mode (No Cloud Uploads)</div><div class="xs muted">Keeps all audio, video &amp; transcripts strictly on your laptop — pauses Gemini &amp; LanguageTool calls.</div></div><input id="s-localonly" type="checkbox" /></label>
       <label class="tog-row"><div><div class="sm b">LanguageTool Free Grammar Check</div><div class="xs muted">Flags repeated words, missing articles &amp; phrasing issues automatically.</div></div><input id="s-lt" type="checkbox" /></label>
+      <div class="card-sub stack-xs" style="margin:.45rem 0">
+        <label class="sm b" for="s-ollama-url">Optional Local Coaching LLM (Ollama — 100% Free &amp; Offline)</label>
+        <span class="xs muted">If you run Ollama locally (<code>ollama serve</code>), VaaniLens can summarize your verified metrics with zero cloud upload.</span>
+        <div class="grid-2" style="gap:.4rem">
+          <input id="s-ollama-url" type="text" placeholder="http://127.0.0.1:11434" />
+          <input id="s-ollama-model" type="text" placeholder="llama3.2:3b" />
+        </div>
+        <div class="row-between"><button class="btn btn-secondary xs" type="button" id="s-ollama-test">Test Ollama</button><span id="s-ollamamsg" class="xs muted"></span></div>
+      </div>
       <label class="tog-row"><div><div class="sm b">Animated Lip-Sync Avatar (default)</div><div class="xs muted">Mouth moves in real sync with live audio waveform!</div></div><input id="s-animav" type="checkbox" /></label>
       <label class="tog-row"><div><div class="sm b">Track posture &amp; hand skeleton</div><div class="xs muted">Disable on slower laptops to save CPU.</div></div><input id="s-pose" type="checkbox" /></label>
       <label class="tog-row"><div><div class="sm b">Calm live breathing cues</div><div class="xs muted">Brief prompts when pauses or jaw tension appear.</div></div><input id="s-cues" type="checkbox" /></label>
@@ -615,8 +625,8 @@ const SHORT_STOP = new Set(['a','an','the','to','of','in','on','at','by','is','i
 const VELAR_SOFT = new Set(['city','cycle','central','certain','cell','cinema','circle','cyber','gym','general','gentle','giant','generate','genuine','gem','germ','genre']);
 const SILENT_START = new Set(['know','knew','known','knowledge','knife','knee','knock','knot','knit','psychology','pneumonia','pseudo','ghost']);
 const LS = { set:'vl_v3_set', res:'vl_v3_res', ses:'vl_v3_ses', cfg:'vl_v4_cfg', pre:'vl_v4_pre' };
-const DEFAULT_SETTINGS = { geminiApiKey:'', targetWpm:125, neuralVoice:true, strictMode:true, liveSubtitles:true, recordVideo:true, enableLanguageTool:true, faceHudMode:'full', animatedAvatar:true, enablePoseAndHands:true, gentleCues:true, darkTheme:false, cameraFacing:'user', preferredCameraId:'', voiceReadAloud:true, preferredVoiceName:'' };
-const DEFAULT_CONFIG = { roleId:'swe', customRole:'', company:'', round:'technical', difficulty:'challenging', questionLimit:5, avatarId:'meera', feedbackLang:'English', customRule:'', focusSounds:'p,b,t,d,k,g', customWords:[], openingQuestion:'' };
+const DEFAULT_SETTINGS = { geminiApiKey:'', localOnly:false, ollamaUrl:'http://127.0.0.1:11434', ollamaModel:'llama3.2:3b', targetWpm:125, neuralVoice:true, strictMode:true, liveSubtitles:true, recordVideo:true, enableLanguageTool:true, faceHudMode:'full', animatedAvatar:true, enablePoseAndHands:true, gentleCues:true, darkTheme:false, cameraFacing:'user', preferredCameraId:'', voiceReadAloud:true, preferredVoiceName:'' };
+const DEFAULT_CONFIG = { roleId:'swe', customRole:'', company:'', round:'technical', situation:'mock-interview', difficulty:'challenging', questionLimit:5, avatarId:'meera', feedbackLang:'English', customRule:'', focusSounds:'p,b,t,d,k,g', customWords:[], openingQuestion:'' };
 
 const state = {
   tab: 'setup',
@@ -942,7 +952,30 @@ async function discoverGeminiModels(key){
   }
 }
 
+async function callOllama(promptText){
+  const base = String(state.settings.ollamaUrl || 'http://127.0.0.1:11434').replace(/\/+$/,'');
+  const model = String(state.settings.ollamaModel || 'llama3.2:3b').trim();
+  if (!base.startsWith('http://127.0.0.1') && !base.startsWith('http://localhost')) {
+    return { ok:false, error:'Ollama URL must be localhost / 127.0.0.1 for privacy.' };
+  }
+  try {
+    const res = await fetch(`${base}/api/generate`, {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ model, prompt: promptText, stream: false })
+    });
+    if (!res.ok) return { ok:false, error:`HTTP ${res.status}` };
+    const j = await res.json();
+    return j?.response ? { ok:true, text:String(j.response).trim(), model } : { ok:false, error:'Empty Ollama response.' };
+  } catch (e) {
+    return { ok:false, error: e?.message || 'Ollama not running locally.' };
+  }
+}
+
 async function callGemini(parts, key, jsonMode=true){
+  if (state.settings.localOnly) {
+    return { ok:false, error:'Local-Only Mode is ON — cloud Gemini calls are paused in Settings.' };
+  }
   if (!cachedGeminiModels.length) {
     const disc = await discoverGeminiModels(key);
     if (!disc.ok && !disc.models.length) {
@@ -1028,7 +1061,7 @@ async function analyzeWithGeminiAudioOrText({ audioBlob, typedText, questionText
 
 // ===== FREE LANGUAGETOOL API (ZERO KEY REQUIRED — GRAMMAR & REPETITION CHECK) =====
 async function checkLanguageTool(text){
-  if (!state.settings.enableLanguageTool || !text || text.trim().length < 12) return [];
+  if (state.settings.localOnly || !state.settings.enableLanguageTool || !text || text.trim().length < 12) return [];
   try {
     const ctrl = new AbortController();
     const tm = setTimeout(() => ctrl.abort(), 5000);
@@ -2178,26 +2211,34 @@ function renderTimelineSVG(tl, fused=[]){
   </div>`;
 }
 
+const EVENT_LABELS = ['possible_block','repetition','prolongation','filler','long_pause','ordinary_hesitation','closed_mouth_push'];
+
 function renderMultimodalTable(fused, vidAttr, hasVideo){
   if (!Array.isArray(fused) || !fused.length) return '';
   return `
   <div class="table-wrap">
     <table class="mm-table">
-      <caption>Multimodal Voice × Mouth / Lip / Jaw Fusion Evidence (${fused.length} events)</caption>
-      <thead><tr><th>Time</th><th>Word</th><th>Sound</th><th>Audio Proof</th><th>Lip / Jaw / Eye Proof</th><th>Mechanical Fix</th>${hasVideo?'<th>Jump</th>':''}</tr></thead>
+      <caption>Possible Speech Events — Voice × Lip / Jaw Estimates (${fused.length})</caption>
+      <thead><tr><th>Time</th><th>Word</th><th>Event Label (editable)</th><th>Audio Proof</th><th>Face / Body Cue</th><th>Fix</th>${hasVideo?'<th>Jump</th>':''}<th></th></tr></thead>
       <tbody>
-        ${fused.map(m => `<tr>
+        ${fused.map((m, idx) => `<tr>
           <td class="mono b">${esc(m.timeLabel || fmtMs(m.startMs||0))}</td>
-          <td><strong>${esc(m.word)}</strong>${m.spoken?`<div class="xs muted">${esc(m.spoken)}</div>`:''}</td>
-          <td><span class="badge b-measured">${esc(m.sound||'onset')}</span></td>
+          <td><strong>${esc(m.word)}</strong>${m.spoken?`<div class="xs muted">${esc(m.spoken)}</div>`:''}${m.userEdited?`<span class="badge b-good" style="font-size:.62rem">Edited</span>`:''}</td>
+          <td>
+            <select data-evt-relabel="${idx}" data-evt-turn="${esc(vidAttr)}" style="font-size:.7rem;padding:.18rem .32rem;min-height:26px">
+              ${EVENT_LABELS.map(lb => `<option value="${lb}" ${(m.type===lb||(m.type||'').includes(lb.replace('possible_','')))?'selected':''}>${lb.replace(/_/g,' ')}</option>`).join('')}
+            </select>
+          </td>
           <td>${esc(m.audioProof||'—')}</td>
           <td>${esc(m.visionProof||'—')}</td>
           <td>${esc(m.fix||'—')}</td>
           ${hasVideo?`<td><button type="button" class="ts-jump" data-jump-ms="${Number(m.startMs||0)}" data-jump-target="${esc(vidAttr)}">▶ ${esc(m.timeLabel||fmtMs(m.startMs||0))}</button></td>`:''}
+          <td><button type="button" class="icon-btn" style="width:26px;height:26px;font-size:.7rem" title="Remove false positive" data-evt-del="${idx}" data-evt-turn="${esc(vidAttr)}">✕</button></td>
         </tr>`).join('')}
       </tbody>
     </table>
-  </div>`;
+  </div>
+  <p class="xs muted"><strong>Note:</strong> Automated detections are <em>possible events</em>, not a medical diagnosis or severity score. A silent pause alone does not prove a block; consult a qualified speech-language pathologist (SLP) for clinical advice.</p>`;
 }
 
 function bindJumpButtons(root){
@@ -2211,6 +2252,30 @@ function bindJumpButtons(root){
         vid.scrollIntoView({ behavior:'smooth', block:'center' });
         vid.currentTime = Math.max(0, (ms - 500) / 1000);
         vid.play().catch(()=>{});
+      }
+    };
+  });
+  const findTurn = (tid) => state.turns.find(t=>t.id===tid) || state.activeReport?.turns?.find(t=>t.id===tid) || (state.lastTurn?.id===tid?state.lastTurn:null);
+  root.querySelectorAll('[data-evt-relabel]').forEach(sel => {
+    sel.onchange = () => {
+      const t = findTurn(sel.dataset.evtTurn);
+      const i = Number(sel.dataset.evtRelabel);
+      if (t?.fusedMoments?.[i]) {
+        t.fusedMoments[i].type = sel.value;
+        t.fusedMoments[i].userEdited = true;
+        saveJSON(LS.ses, state.sessions);
+        if (state.tab==='report') render(); else updateLastTurnPanel();
+      }
+    };
+  });
+  root.querySelectorAll('[data-evt-del]').forEach(btn => {
+    btn.onclick = () => {
+      const t = findTurn(btn.dataset.evtTurn);
+      const i = Number(btn.dataset.evtDel);
+      if (t?.fusedMoments) {
+        t.fusedMoments.splice(i, 1);
+        saveJSON(LS.ses, state.sessions);
+        if (state.tab==='report') render(); else updateLastTurnPanel();
       }
     };
   });
@@ -2833,7 +2898,7 @@ function renderReport(){
   <div class="stack-lg">
     <section class="hero">
       <div class="row" style="gap:.8rem"><img src="${p.img}" alt="${esc(p.name)}" style="width:52px;height:52px;border-radius:50%;object-fit:cover;object-position:50% 20%;border:2px solid var(--border2)" /><div><span class="eyebrow">Report • ${esc(p.name)}</span><h1>${esc(s.role)} • ${esc(s.round)}</h1><p class="xs muted">${new Date(s.at).toLocaleString()} • ${s.turns.length} answer${s.turns.length>1?'s':''}</p></div></div>
-      <div class="row"><button class="btn btn-secondary" type="button" id="rep-exp">Export .txt</button><button class="btn btn-primary" type="button" id="rep-new">New Call</button></div>
+      <div class="row"><button class="btn btn-secondary" type="button" id="rep-csv">Export .csv</button><button class="btn btn-secondary" type="button" id="rep-exp">Export .txt</button><button class="btn btn-primary" type="button" id="rep-new">New Call</button></div>
     </section>
     <section class="card row" style="gap:1.3rem">
       <div class="score-ring"><svg width="116" height="116" viewBox="0 0 120 120"><circle cx="60" cy="60" r="${r}" fill="none" stroke="var(--inset)" stroke-width="10"/><circle cx="60" cy="60" r="${r}" fill="none" stroke="${col}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${(s.overall/100)*circ} ${circ}" transform="rotate(-90 60 60)"/></svg><div class="score-num"><span class="score-big">${s.overall}</span><span class="xs muted b">OVERALL</span></div></div>
@@ -3021,7 +3086,18 @@ function bindEvents(){
     const rs=document.getElementById('rep-start'); if(rs) rs.onclick=()=>{state.tab='setup';render();};
     const rn=document.getElementById('rep-new'); if(rn) rn.onclick=()=>{state.tab='setup';render();};
     const rp=document.getElementById('rep-prac'); if(rp) rp.onclick=()=>{state.labWords=state.activeReport.words.map(w=>w.word);state.labDeck='custom';state.labIdx=0;state.tab='lab';render();};
-    const re=document.getElementById('rep-exp'); if(re) re.onclick=()=>{const s=state.activeReport;const txt=[`VaaniLens Studio v6 Clinical Multimodal Report`,`Role: ${s.role} (${s.round})`,`Overall: ${s.overall} | Fluency: ${s.flu} | Psych: ${s.psy} | Presence: ${s.pres} | Content: ${s.cont}`,'',...s.turns.map((t,i)=>`Q${i+1}: ${t.q.text}\nAnswer: ${t.text}\nFused Voice+Face Events: ${(t.fusedMoments||[]).map(m=>`${m.timeLabel} "${m.word}" (${m.audioProof} | ${m.visionProof})`).join(' ; ')||'none'}\nGrammar: ${(t.ltIssues||[]).map(g=>`${g.word}: ${g.msg}`).join(' | ')||'none'}\n${t.betterAnswer?'Model answer: '+t.betterAnswer+'\n':''}`)].join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));a.download='vaanilens-report.txt';a.click();};
+    const rcsv=document.getElementById('rep-csv'); if(rcsv) rcsv.onclick=()=>{
+      const s=state.activeReport;
+      const csvEsc = v => '"' + String(v??'').replace(/"/g,'""') + '"';
+      const rows = [['Question#','Time','Word','EventLabel','Source','AudioProof','FaceBodyCue','Fix'].join(',')];
+      (s.turns||[]).forEach((t,i)=>{
+        (t.fusedMoments||[]).forEach(m=>{
+          rows.push([i+1, m.timeLabel||'', m.word||'', m.type||'', m.userEdited?'user_edited':'auto_estimate', m.audioProof||'', m.visionProof||'', m.fix||''].map(csvEsc).join(','));
+        });
+      });
+      const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.join('\n')],{type:'text/csv;charset=utf-8'}));a.download='vaanilens-events.csv';a.click();
+    };
+    const re=document.getElementById('rep-exp'); if(re) re.onclick=()=>{const s=state.activeReport;const txt=[`VaaniLens Studio v6.1 Report (Not a medical diagnosis)`,`Role: ${s.role} (${s.round})`,`Overall: ${s.overall} | Fluency: ${s.flu} | Psych: ${s.psy} | Presence: ${s.pres} | Content: ${s.cont}`,'',...s.turns.map((t,i)=>`Q${i+1}: ${t.q.text}\nAnswer: ${t.text}\nPossible Events: ${(t.fusedMoments||[]).map(m=>`${m.timeLabel} "${m.word}" [${m.type}${m.userEdited?', edited':''}] (${m.audioProof} | ${m.visionProof})`).join(' ; ')||'none'}\nGrammar: ${(t.ltIssues||[]).map(g=>`${g.word}: ${g.msg}`).join(' | ')||'none'}\n${t.betterAnswer?'Model answer: '+t.betterAnswer+'\n':''}`)].join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));a.download='vaanilens-report.txt';a.click();};
     // Hydrate locally saved video recordings from IndexedDB & wire clickable timestamp jumps!
     document.querySelectorAll('[data-vid-slot]').forEach(async slot => {
       const id = slot.dataset.vidSlot;
@@ -3054,6 +3130,10 @@ function openSettings(){
   document.getElementById('s-strict').checked=state.settings.strictMode!==false;
   document.getElementById('s-livestt').checked=state.settings.liveSubtitles!==false;
   document.getElementById('s-recvid').checked=state.settings.recordVideo!==false;
+  document.getElementById('s-localonly').checked=!!state.settings.localOnly;
+  document.getElementById('s-ollama-url').value=state.settings.ollamaUrl||'http://127.0.0.1:11434';
+  document.getElementById('s-ollama-model').value=state.settings.ollamaModel||'llama3.2:3b';
+  document.getElementById('s-ollamamsg').textContent='';
   document.getElementById('s-lt').checked=state.settings.enableLanguageTool!==false;
   document.getElementById('s-animav').checked=state.settings.animatedAvatar;
   document.getElementById('s-pose').checked=state.settings.enablePoseAndHands;
@@ -3076,6 +3156,16 @@ document.getElementById('s-neural').onchange=e=>{state.settings.neuralVoice=e.ta
 document.getElementById('s-strict').onchange=e=>{state.settings.strictMode=e.target.checked;saveJSON(LS.set,state.settings);};
 document.getElementById('s-livestt').onchange=e=>{state.settings.liveSubtitles=e.target.checked;saveJSON(LS.set,state.settings);};
 document.getElementById('s-recvid').onchange=e=>{state.settings.recordVideo=e.target.checked;saveJSON(LS.set,state.settings);};
+document.getElementById('s-localonly').onchange=e=>{state.settings.localOnly=e.target.checked;saveJSON(LS.set,state.settings);};
+document.getElementById('s-ollama-url').oninput=e=>{state.settings.ollamaUrl=e.target.value.trim();saveJSON(LS.set,state.settings);};
+document.getElementById('s-ollama-model').oninput=e=>{state.settings.ollamaModel=e.target.value.trim();saveJSON(LS.set,state.settings);};
+document.getElementById('s-ollama-test').onclick=async()=>{
+  const om=document.getElementById('s-ollamamsg');
+  om.textContent='Testing local Ollama…';
+  const r=await callOllama('Reply strictly: OK');
+  om.style.color=r.ok?'var(--good)':'var(--focus)';
+  om.textContent=r.ok?`✓ Connected (${r.model})`:r.error;
+};
 document.getElementById('s-lt').onchange=e=>{state.settings.enableLanguageTool=e.target.checked;saveJSON(LS.set,state.settings);};
 document.getElementById('s-animav').onchange=e=>{state.settings.animatedAvatar=e.target.checked;saveJSON(LS.set,state.settings);};
 document.getElementById('s-pose').onchange=e=>{state.settings.enablePoseAndHands=e.target.checked;saveJSON(LS.set,state.settings);};
