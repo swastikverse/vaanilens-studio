@@ -337,6 +337,44 @@ function setupDesktopIpc() {
       return { ok: false, tools: [], error: err?.message || 'Could not inspect local tools.' };
     }
   });
+  ipcMain.handle('vaanilens:open-models-folder', () => {
+    try {
+      const { MODELS_DIR } = require(path.join(SCRIPTS_DIR, 'setup-local-tools.js'));
+      fs.mkdirSync(MODELS_DIR, { recursive: true });
+      shell.openPath(MODELS_DIR);
+      return { ok: true, path: MODELS_DIR };
+    } catch (err) {
+      return { ok: false, error: err?.message || 'Could not open local_models folder.' };
+    }
+  });
+  ipcMain.handle('vaanilens:install-local-tool', (_event, toolId) => {
+    try {
+      const { detectLocalTools } = require(path.join(SCRIPTS_DIR, 'setup-local-tools.js'));
+      const tool = detectLocalTools().find((t) => t.id === toolId);
+      if (!tool) return { ok: false, message: 'Unknown tool.' };
+      if (tool.installType === 'winget' && process.platform === 'win32') {
+        const child = spawn('cmd.exe', ['/k', `winget install --id ${tool.wingetId} -e`], {
+          cwd: PROJECT_DIR, detached: true, stdio: 'ignore',
+        });
+        child.unref();
+        return { ok: true, message: `Opened CMD installer for ${tool.name}.` };
+      }
+      if (tool.installType === 'npm' && process.platform === 'win32') {
+        const child = spawn('cmd.exe', ['/k', `npm.cmd install ${tool.npmPkg}`], {
+          cwd: PROJECT_DIR, detached: true, stdio: 'ignore',
+        });
+        child.unref();
+        return { ok: true, message: `Opened CMD installer for ${tool.name} (${tool.npmPkg}).` };
+      }
+      if (tool.url) {
+        shell.openExternal(tool.url);
+        return { ok: true, message: `Opened official download page for ${tool.name}. Place model files in local_models/.` };
+      }
+      return { ok: false, message: tool.installHint || 'See npm.cmd run tools' };
+    } catch (err) {
+      return { ok: false, message: err?.message || 'Install failed.' };
+    }
+  });
 
   ipcMain.on('vaanilens:command-result', (_event, payload) => {
     if (!payload || !payload.id) return;
