@@ -665,6 +665,9 @@ class GeminiLiveManager {
         for (const evt of events) {
           if (evt.type === 'setup-complete') {
             this.ready = true;
+            this.suppressModelAudio = false;
+            this.holdMode = false;
+            this.modelTurnEpoch = (this.modelTurnEpoch || 0) + 1;
             this._armIdleTimer(seq);
             this.emit({ type: 'ready', model, minimal });
             this.emit({ type: 'status', state: 'connected', model, message: `Live connected (${model})` });
@@ -673,8 +676,21 @@ class GeminiLiveManager {
               this.sendText(String(greeting).trim());
             }
             done({ ok: true, model });
+          } else if (evt.type === 'interrupted') {
+            // Server confirmed interruption — safe to clear stale suppression unless user explicitly entered Hold Mode
+            if (!this.holdMode) this.suppressModelAudio = false;
+            this.modelTurnEpoch = (this.modelTurnEpoch || 0) + 1;
+            this.emit({ ...evt, epoch: this.modelTurnEpoch });
+          } else if (evt.type === 'turn-complete') {
+            const wasSuppressed = !!this.suppressModelAudio;
+            if (!this.holdMode) this.suppressModelAudio = false;
+            this.modelTurnEpoch = (this.modelTurnEpoch || 0) + 1;
+            this.emit({ ...evt, epoch: this.modelTurnEpoch, suppressed: wasSuppressed });
+          } else if ((evt.type === 'audio' || evt.type === 'output-transcript') && (this.suppressModelAudio || this.holdMode)) {
+            // Drop trailing buffered chunks from the interrupted / held model turn at the source!
+            continue;
           } else {
-            this.emit(evt);
+            this.emit({ ...evt, epoch: this.modelTurnEpoch || 0 });
           }
         }
       });
@@ -757,6 +773,33 @@ class GeminiLiveManager {
     } catch {
       return false;
     }
+  }
+
+  /**
+   * Cancels playback of the currently active model turn right at the main-process
+   * WebSocket bridge so trailing buffered audio packets are never relayed to the renderer.
+   */
+  interruptTurn(enterHold = false) {
+    this.suppressModelAudio = true;
+    this.holdMode = !!enterHold;
+    this.modelTurnEpoch = (this.modelTurnEpoch || 0) + 1;
+    if (enterHold) {
+      this.sendText(
+        '[SYSTEM NOTE: The user just interrupted and asked you to WAIT / STOP. Stop speaking immediately and stay completely silent until the user finishes speaking or asks you to continue. Do NOT ask the next question.]'
+      );
+    }
+    return { ok: true, epoch: this.modelTurnEpoch, holdMode: this.holdMode };
+  }
+
+  resumeFromHold() {
+    this.holdMode = false;
+    this.suppressModelAudio = false;
+    return { ok: true, epoch: this.modelTurnEpoch || 0, holdMode: false };
+  }
+
+  clearSuppress() {
+    if (!this.holdMode) this.suppressModelAudio = false;
+    return { ok: true, suppress: !!this.suppressModelAudio };
   }
 
   sendText(text) {

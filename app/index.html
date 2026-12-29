@@ -471,6 +471,14 @@ body{background:radial-gradient(ellipse 900px 480px at 8% -10%,rgba(109,40,217,.
 .rec-player-slot audio{width:100%;height:38px}
 @media(max-width:1100px){.btn-new-iv .niv-lbl{display:none}}
 
+
+/* ===== v7.5 REAL-TIME BARGE-IN FSM BADGE ===== */
+.fsm-badge{display:inline-flex;align-items:center;gap:.3rem;padding:.18rem .56rem;border-radius:999px;font-family:var(--font-mono);font-size:.68rem;font-weight:700;letter-spacing:.04em;border:1px solid var(--border);background:var(--elevated);color:var(--ink2)}
+.fsm-badge.LISTENING{border-color:rgba(16,185,129,.55);background:rgba(16,185,129,.15);color:#34d399}
+.fsm-badge.SPEAKING{border-color:rgba(168,85,247,.55);background:rgba(168,85,247,.18);color:#d8b4fe}
+.fsm-badge.PROCESSING{border-color:rgba(6,182,212,.55);background:rgba(6,182,212,.15);color:#67e8f9}
+.fsm-badge.INTERRUPTED{border-color:rgba(245,158,11,.6);background:rgba(245,158,11,.18);color:#fcd34d}
+
 </style>
 </head>
 <body>
@@ -935,7 +943,7 @@ const SHORT_STOP = new Set(['a','an','the','to','of','in','on','at','by','is','i
 const VELAR_SOFT = new Set(['city','cycle','central','certain','cell','cinema','circle','cyber','gym','general','gentle','giant','generate','genuine','gem','germ','genre']);
 const SILENT_START = new Set(['know','knew','known','knowledge','knife','knee','knock','knot','knit','psychology','pneumonia','pseudo','ghost']);
 const LS = { set:'vl_v3_set', res:'vl_v3_res', ses:'vl_v3_ses', cfg:'vl_v4_cfg', pre:'vl_v4_pre' };
-const DEFAULT_SETTINGS = { geminiApiKey:'', localOnly:false, ollamaUrl:'http://127.0.0.1:11434', ollamaModel:'llama3.2:3b', targetWpm:125, neuralVoice:true, strictMode:true, liveSubtitles:true, recordVideo:true, enableLanguageTool:true, faceHudMode:'full', animatedAvatar:true, enablePoseAndHands:true, gentleCues:true, darkTheme:true, themeV7Init:true, cameraFacing:'user', preferredCameraId:'', voiceReadAloud:true, preferredVoiceName:'', liveVoiceName:'auto', livePatienceMs:2800, liveManualVad:false, liveMode:'conversation', liveLanguage:'Hinglish', preferredMicId:'', convHandsFree:false, vadSilenceMs:2600, sttLangMode:'auto' };
+const DEFAULT_SETTINGS = { geminiApiKey:'', localOnly:false, ollamaUrl:'http://127.0.0.1:11434', ollamaModel:'llama3.2:3b', targetWpm:125, neuralVoice:true, strictMode:true, liveSubtitles:true, recordVideo:true, enableLanguageTool:true, faceHudMode:'full', animatedAvatar:true, enablePoseAndHands:true, gentleCues:true, darkTheme:true, themeV7Init:true, cameraFacing:'user', preferredCameraId:'', voiceReadAloud:true, preferredVoiceName:'', liveVoiceName:'auto', livePatienceMs:2800, liveManualVad:false, bargeSensitivity:'balanced', liveMode:'conversation', liveLanguage:'Hinglish', preferredMicId:'', convHandsFree:false, vadSilenceMs:2600, sttLangMode:'auto' };
 const DEFAULT_CONFIG = { roleId:'swe', customRole:'', company:'', round:'technical', situation:'mock-interview', difficulty:'challenging', questionLimit:5, avatarId:'meera', feedbackLang:'English', customRule:'', focusSounds:'p,b,t,d,k,g', customWords:[], openingQuestion:'' };
 
 const state = {
@@ -994,7 +1002,9 @@ const state = {
   vaHoldMode: false,
   vaSuppressAudio: false,
   vaHoldReason: '',
-  vaManualTurnActive: false
+  vaManualTurnActive: false,
+  convState: 'IDLE',
+  lastInterruptMs: null
 };
 state.activeReport = state.sessions[0] || null;
 if (!state.settings.themeV7Init) { state.settings.darkTheme = true; state.settings.themeV7Init = true; saveJSON(LS.set, state.settings); }
@@ -1700,8 +1710,110 @@ async function fetchGeminiTtsWav(fullText, persona){
   }
 }
 
-function speakBrowserFallback(fullText, p){
+
+// ===== v7.5 CONVERSATION STATE MACHINE & GENERATION-SCOPED PLAYBACK CANCELLATION =====
+let playbackGenId = 0;
+let lastSpeechOnsetForInterruptMs = 0;
+let vaOutGain = null;
+let classicBargeStream = null, classicBargeCtx = null, classicBargeProc = null, classicBargeMute = null, classicBargeOnsetMs = 0;
+let suppressSafetyTimer = 0;
+
+const BARGE_PRESETS = {
+  high: { rms: 0.026, onsetMs: 130, label: 'High (Headphones)' },
+  balanced: { rms: 0.042, onsetMs: 170, label: 'Balanced (Speakers)' },
+  low: { rms: 0.068, onsetMs: 250, label: 'Low (Noisy Room)' }
+};
+
+function getBargeConfig(){
+  return BARGE_PRESETS[state.settings.bargeSensitivity] || BARGE_PRESETS.balanced;
+}
+
+const VALID_FSM_TRANSITIONS = {
+  IDLE: new Set(['IDLE', 'LISTENING', 'PROCESSING', 'SPEAKING', 'INTERRUPTED']),
+  LISTENING: new Set(['IDLE', 'LISTENING', 'PROCESSING', 'SPEAKING', 'INTERRUPTED']),
+  PROCESSING: new Set(['IDLE', 'LISTENING', 'PROCESSING', 'SPEAKING', 'INTERRUPTED']),
+  SPEAKING: new Set(['IDLE', 'LISTENING', 'SPEAKING', 'INTERRUPTED']),
+  INTERRUPTED: new Set(['IDLE', 'LISTENING', 'PROCESSING', 'INTERRUPTED'])
+};
+
+function setConvState(next){
+  const cur = state.convState || 'IDLE';
+  if (!VALID_FSM_TRANSITIONS[cur]?.has(next)) return state.convState;
+  state.convState = next;
+  const el = document.getElementById('fsm-pill');
+  if (el) { el.className = `fsm-badge ${next}`; el.textContent = next; }
+  return next;
+}
+
+function stopClassicBargeWatcher(){
+  classicBargeOnsetMs = 0;
+  if (classicBargeProc) { try { classicBargeProc.disconnect(); } catch {} classicBargeProc = null; }
+  if (classicBargeMute) { try { classicBargeMute.disconnect(); } catch {} classicBargeMute = null; }
+  if (classicBargeCtx) { try { classicBargeCtx.close(); } catch {} classicBargeCtx = null; }
+  if (classicBargeStream) { try { classicBargeStream.getTracks().forEach(t=>t.stop()); } catch {} classicBargeStream = null; }
+}
+
+/**
+ * Lightweight always-on AEC-enabled microphone monitor for Classic / Opening TTS playback
+ * so users can interrupt speakAvatar() or speakQuickSentence() naturally with zero button press!
+ */
+async function ensureClassicBargeWatcher(){
+  if (state.liveIvActive || state.va.connected || state.recOn) return;
+  if (state.tab !== 'interview' || classicBargeStream) return;
+  if (!navigator.mediaDevices?.getUserMedia) return;
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 },
+      video: false
+    });
+    if (state.avatarStatus !== 'speaking' || state.liveIvActive || state.tab !== 'interview') {
+      stream.getTracks().forEach(t=>t.stop());
+      return;
+    }
+    classicBargeStream = stream;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    classicBargeCtx = new AC();
+    if (classicBargeCtx.state === 'suspended') await classicBargeCtx.resume().catch(()=>{});
+    const src = classicBargeCtx.createMediaStreamSource(stream);
+    classicBargeProc = classicBargeCtx.createScriptProcessor(2048, 1, 1);
+    classicBargeMute = classicBargeCtx.createGain();
+    classicBargeMute.gain.value = 0;
+    classicBargeProc.onaudioprocess = (ev) => {
+      if (state.avatarStatus !== 'speaking' && !ttsAudio && !window.speechSynthesis?.speaking) {
+        stopClassicBargeWatcher();
+        return;
+      }
+      const ch = ev.inputBuffer.getChannelData(0);
+      let sq = 0;
+      for (let i = 0; i < ch.length; i++) sq += ch[i] * ch[i];
+      const rms = Math.sqrt(sq / ch.length);
+      const cfg = getBargeConfig();
+      const now = performance.now();
+      if (rms >= cfg.rms) {
+        if (!classicBargeOnsetMs) classicBargeOnsetMs = now;
+        if (now - classicBargeOnsetMs >= cfg.onsetMs) {
+          lastSpeechOnsetForInterruptMs = classicBargeOnsetMs;
+          classicBargeOnsetMs = 0;
+          vaTriggerInterrupt('classic_barge_in', false);
+          if (state.tab === 'interview' && !state.recOn && !state.analyzing) {
+            startAudioEngine(false);
+          }
+        }
+      } else {
+        classicBargeOnsetMs = 0;
+      }
+    };
+    src.connect(classicBargeProc);
+    classicBargeProc.connect(classicBargeMute);
+    classicBargeMute.connect(classicBargeCtx.destination);
+  } catch {
+    /* ignore if mic permission denied — manual Interrupt button still works */
+  }
+}
+
+function speakBrowserFallback(fullText, p, expectedGen = playbackGenId){
   if (!('speechSynthesis' in window)) return;
+  if (expectedGen !== playbackGenId) return;
   try {
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(fullText);
@@ -1714,8 +1826,18 @@ function speakBrowserFallback(fullText, p){
     u.rate = p.id==='meera'?0.94:0.97;
     u.pitch = p.voice==='male'?0.97:1.02;
     state.voiceEngine = pick ? `Browser (${pick.name.slice(0,22)})` : 'Browser TTS';
-    u.onstart = () => { state.avatarStatus='speaking'; updateAvatarHud(); setAvatarLipSync(true); };
-    u.onend = u.onerror = () => { state.avatarStatus=state.recOn?'listening':'idle'; updateAvatarHud(); setAvatarLipSync(false); };
+    u.onstart = () => {
+      if (expectedGen !== playbackGenId) { try { speechSynthesis.cancel(); } catch {} return; }
+      state.avatarStatus='speaking'; setConvState('SPEAKING'); updateAvatarHud(); setAvatarLipSync(true);
+      ensureClassicBargeWatcher();
+    };
+    u.onend = u.onerror = () => {
+      if (expectedGen !== playbackGenId) return;
+      stopClassicBargeWatcher();
+      state.avatarStatus=state.recOn?'listening':'idle';
+      setConvState(state.recOn?'LISTENING':'IDLE');
+      updateAvatarHud(); setAvatarLipSync(false);
+    };
     speechSynthesis.speak(u);
   } catch { setAvatarLipSync(false); }
 }
@@ -1723,32 +1845,54 @@ function speakBrowserFallback(fullText, p){
 async function speakAvatar(q){
   if (!state.settings.voiceReadAloud || !q) return;
   stopSpeak();
+  const myGen = ++playbackGenId;
   const p = getPersona(state.config.avatarId);
   const fullText = ((q.reaction ? q.reaction + ' ' : '') + q.text).trim();
   if (!fullText) return;
   const hasGem = hasGeminiConfigured();
   if (state.settings.neuralVoice !== false && hasGem) {
-    state.avatarStatus = 'thinking'; updateAvatarHud();
+    state.avatarStatus = 'thinking'; setConvState('PROCESSING'); updateAvatarHud();
     const wav = await fetchGeminiTtsWav(fullText, p);
+    // CRITICAL RACE GUARD: if user interrupted while TTS was generating, discard audio completely!
+    if (myGen !== playbackGenId) return;
     if (wav) {
       try {
         if (ttsUrl) try { URL.revokeObjectURL(ttsUrl); } catch {}
         ttsUrl = URL.createObjectURL(wav);
-        ttsAudio = new Audio(ttsUrl);
-        ttsAudio.onplay = () => { state.avatarStatus='speaking'; updateAvatarHud(); startWaveformLipSync(ttsAudio); };
-        ttsAudio.onended = ttsAudio.onerror = () => { cancelAnimationFrame(ttsRaf); setAvatarLipSync(false); state.avatarStatus=state.recOn?'listening':'idle'; updateAvatarHud(); };
-        await ttsAudio.play();
+        const audio = new Audio(ttsUrl);
+        ttsAudio = audio;
+        audio.onplay = () => {
+          if (myGen !== playbackGenId) { try { audio.pause(); audio.src=''; } catch {} return; }
+          state.avatarStatus='speaking'; setConvState('SPEAKING'); updateAvatarHud(); startWaveformLipSync(audio);
+          ensureClassicBargeWatcher();
+        };
+        audio.onended = audio.onerror = () => {
+          if (myGen !== playbackGenId) return;
+          stopClassicBargeWatcher();
+          cancelAnimationFrame(ttsRaf); setAvatarLipSync(false);
+          state.avatarStatus=state.recOn?'listening':'idle';
+          setConvState(state.recOn?'LISTENING':'IDLE');
+          updateAvatarHud();
+        };
+        await audio.play();
+        if (myGen !== playbackGenId) { try { audio.pause(); audio.src=''; } catch {} }
         return;
       } catch { /* fallback below */ }
     }
   }
-  speakBrowserFallback(fullText, p);
+  if (myGen !== playbackGenId) return;
+  speakBrowserFallback(fullText, p, myGen);
 }
 
 function stopSpeak(){
+  playbackGenId++;
+  stopClassicBargeWatcher();
   cancelAnimationFrame(ttsRaf);
   setAvatarLipSync(false);
-  if (ttsAudio) { try { ttsAudio.pause(); ttsAudio.currentTime = 0; } catch {} ttsAudio = null; }
+  if (ttsAudio) {
+    try { ttsAudio.onplay = null; ttsAudio.onended = null; ttsAudio.onerror = null; ttsAudio.pause(); ttsAudio.currentTime = 0; ttsAudio.src = ''; ttsAudio.load?.(); } catch {}
+    ttsAudio = null;
+  }
   if (ttsCtx) { try { ttsCtx.close(); } catch {} ttsCtx = null; }
   if ('speechSynthesis' in window) try { speechSynthesis.cancel(); } catch {}
 }
@@ -2944,11 +3088,12 @@ function updateLatencyStrip(){
     : state.recOn ? 'Listening' : 'Idle';
   const vadCls = state.vadState === 'speaking' ? 'live' : state.vadState === 'thinking_pause' ? 'think' : '';
   bar.innerHTML = `
+    <span id="fsm-pill" class="fsm-badge ${esc(state.convState||'IDLE')}">${esc(state.convState||'IDLE')}</span>
     <span class="lat-pill ${state.recOn?'live':''}">STT: ${esc(sttModeLabel||'Ready')}</span>
     <span class="lat-pill ${vadCls}">VAD: ${esc(vadLbl)}</span>
     <span class="lat-pill">1st Word: ${l.firstSubtitleMs!==null?l.firstSubtitleMs+'ms':'—'}</span>
     <span class="lat-pill">AI 1st Token: ${l.aiFirstTokenMs!==null?l.aiFirstTokenMs+'ms':'—'}</span>
-    <span class="lat-pill">Voice Start: ${l.ttsStartMs!==null?l.ttsStartMs+'ms':'—'}</span>
+    <span class="lat-pill">Interrupt: ${state.lastInterruptMs!==null?state.lastInterruptMs+'ms':'—'}</span>
   `;
 }
 
@@ -2979,9 +3124,10 @@ function speakQuickSentence(sentence, onDone){
     updateLatencyStrip();
   }
   // Use instant low-latency browser TTS for first streamed sentence so zero 2s TTS upload wait!
+  stopSpeak();
+  const myGen = ++playbackGenId;
   if ('speechSynthesis' in window) {
     try {
-      speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(sentence);
       const vs = getVoices();
       const pick = (state.settings.preferredVoiceName && vs.find(v=>v.name===state.settings.preferredVoiceName))
@@ -2992,13 +3138,19 @@ function speakQuickSentence(sentence, onDone){
       u.rate = p.id === 'meera' ? 0.96 : 0.99;
       state.voiceEngine = 'Instant Stream Voice';
       u.onstart = () => {
+        if (myGen !== playbackGenId) { try { speechSynthesis.cancel(); } catch {} return; }
         state.avatarStatus = 'speaking';
+        setConvState('SPEAKING');
         setAvatarLipSync(true);
         updateAvatarHud();
+        ensureClassicBargeWatcher();
       };
       u.onend = u.onerror = () => {
+        if (myGen !== playbackGenId) return;
+        stopClassicBargeWatcher();
         setAvatarLipSync(false);
         state.avatarStatus = state.recOn ? 'listening' : 'idle';
+        setConvState(state.recOn ? 'LISTENING' : 'IDLE');
         updateAvatarHud();
         if (onDone) onDone();
       };
@@ -3560,9 +3712,38 @@ function detectResumeCommand(text) {
   return RESUME_PHRASE_RE.test(String(text || '').trim());
 }
 
+function patchHoldBannerUI(){
+  const b = document.getElementById('hold-banner-live');
+  if (b) {
+    b.classList.toggle('hidden', !state.vaHoldMode);
+    const tx = b.querySelector('.hb-txt');
+    if (tx) tx.textContent = state.vaHoldReason || 'AI paused — take as much time as you need.';
+  }
+  const hb = document.getElementById('btn-live-iv-hold');
+  if (hb) hb.textContent = state.vaHoldMode ? '▶ Resume AI' : '⏸ Hold / Wait';
+  const vh = document.getElementById('va-hold-btn');
+  if (vh) vh.textContent = state.vaHoldMode ? '▶ Resume AI' : '⏸ Wait / Hold';
+}
+
 function vaTriggerInterrupt(reason = 'manual', enterHold = false) {
+  const tStart = lastSpeechOnsetForInterruptMs || performance.now();
+  lastSpeechOnsetForInterruptMs = 0;
+
+  // 1) IMMEDIATELY cut ALL active playback paths (<5ms GainNode mute + stopSpeak + cancelActiveStream!)
+  setConvState('INTERRUPTED');
   state.vaSuppressAudio = true;
+  cancelActiveStream();
+  stopSpeak();
   vaFlushAudioQueue();
+
+  // 2) Record REAL measured interruption latency (detection -> playback silenced!)
+  state.lastInterruptMs = Math.max(1, Math.round(performance.now() - tStart));
+
+  // 3) Notify Electron main process to drop trailing buffered Gemini Live chunks at the source!
+  try { window.vaaniLensDesktop?.liveInterrupt?.(!!enterHold); } catch {}
+
+  // 4) Clear safety timer so suppression lasts cleanly until server turn-complete OR genuine post-interrupt silence
+  if (suppressSafetyTimer) { clearTimeout(suppressSafetyTimer); suppressSafetyTimer = 0; }
   if (enterHold) {
     state.vaHoldMode = true;
     state.vaHoldReason = reason === 'wait_phrase'
@@ -3571,30 +3752,37 @@ function vaTriggerInterrupt(reason = 'manual', enterHold = false) {
     state.va.status = 'muted';
     state.va.statusMsg = state.vaHoldReason;
     state.avatarStatus = 'listening';
-    // Tell Gemini Live explicitly to stop & stay quiet (no next question!)
-    try {
-      window.vaaniLensDesktop?.liveSendText?.('[SYSTEM NOTE: The user just interrupted and asked you to WAIT. Stop speaking immediately and stay completely silent until the user finishes speaking or says they are ready. Do NOT ask the next question.]');
-    } catch {}
   } else {
     state.va.status = state.va.muted ? 'muted' : 'listening';
-    state.va.statusMsg = 'Interrupted — go ahead, I am listening!';
+    state.va.statusMsg = `Interrupted (${state.lastInterruptMs}ms) — go ahead, listening!`;
     state.avatarStatus = 'listening';
+    // Safety release ONLY after 3.5s if upstream never sent turn-complete/interrupted
+    suppressSafetyTimer = setTimeout(() => {
+      if (!state.vaHoldMode && vaOutNodes.length === 0) state.vaSuppressAudio = false;
+    }, 3500);
   }
+  // 5) Transition cleanly into LISTENING with IN-PLACE DOM updates (NEVER destroy <video>/transcript via render()!)
+  setTimeout(() => { if (!state.vaHoldMode && state.convState === 'INTERRUPTED') setConvState('LISTENING'); }, 90);
   vaPatchStatusUI();
   updateAvatarHud();
-  if (state.tab === 'interview' || state.tab === 'voice') render();
+  patchHoldBannerUI();
+  updateLatencyStrip();
 }
 
 function vaResumeFromHold() {
+  if (suppressSafetyTimer) { clearTimeout(suppressSafetyTimer); suppressSafetyTimer = 0; }
   state.vaHoldMode = false;
   state.vaSuppressAudio = false;
   state.vaHoldReason = '';
+  try { window.vaaniLensDesktop?.liveResume?.(); } catch {}
   state.va.status = state.va.muted ? 'muted' : 'listening';
   state.va.statusMsg = 'Listening — go ahead whenever you are ready!';
   state.avatarStatus = 'listening';
+  setConvState('LISTENING');
   vaPatchStatusUI();
   updateAvatarHud();
-  if (state.tab === 'interview' || state.tab === 'voice') render();
+  patchHoldBannerUI();
+  updateLatencyStrip();
 }
 
 
@@ -3636,7 +3824,15 @@ function vaEnsureOutCtx(){
   if (!vaOutCtx || vaOutCtx.state === 'closed') {
     const AC = window.AudioContext || window.webkitAudioContext;
     vaOutCtx = new AC({ sampleRate: 24000 });
+    vaOutGain = vaOutCtx.createGain();
+    vaOutGain.gain.value = 1;
+    vaOutGain.connect(vaOutCtx.destination);
     vaOutNextTime = 0;
+  }
+  if (!vaOutGain) {
+    vaOutGain = vaOutCtx.createGain();
+    vaOutGain.gain.value = 1;
+    vaOutGain.connect(vaOutCtx.destination);
   }
   if (vaOutCtx.state === 'suspended') {
     vaOutCtx.resume().catch(()=>{});
@@ -3645,15 +3841,19 @@ function vaEnsureOutCtx(){
 }
 
 function vaEnqueuePcm24(b64, sampleRate=24000){
+  if (state.vaSuppressAudio || state.vaHoldMode) return;
   try {
     const ctx = vaEnsureOutCtx();
+    // Re-open master gate cleanly for a fresh unsuppressed model turn
+    vaOutGain.gain.setValueAtTime(1, ctx.currentTime);
     const samples = vaBase64Pcm16ToFloat32(b64);
     if (!samples.length) return;
+    const myGen = playbackGenId;
     const buf = ctx.createBuffer(1, samples.length, sampleRate || 24000);
     buf.getChannelData(0).set(samples);
     const src = ctx.createBufferSource();
     src.buffer = buf;
-    src.connect(ctx.destination);
+    src.connect(vaOutGain);
     const now = ctx.currentTime;
     const startAt = vaOutNextTime > now + 0.02 ? vaOutNextTime : now + 0.04;
     src.start(startAt);
@@ -3671,9 +3871,12 @@ function vaEnqueuePcm24(b64, sampleRate=24000){
       setAvatarLipSync(true);
       updateAvatarHud();
     }
+    setConvState('SPEAKING');
     src.onended = () => {
       vaOutNodes = vaOutNodes.filter(n => n !== src);
+      if (myGen !== playbackGenId) return;
       if (!vaOutNodes.length && state.va.connected && state.va.status === 'speaking') {
+        setConvState(state.va.muted ? 'IDLE' : 'LISTENING');
         state.va.status = state.va.muted ? 'muted' : 'listening';
         state.va.statusMsg = state.va.muted ? 'Microphone muted' : 'Listening… take your time';
         vaPatchStatusUI();
@@ -3690,8 +3893,16 @@ function vaEnqueuePcm24(b64, sampleRate=24000){
 }
 
 function vaFlushAudioQueue(){
+  // Step 1: Hard-mute master GainNode in <5ms so Windows audio hardware buffer cannot bleed trailing words!
+  if (vaOutGain && vaOutCtx) {
+    try {
+      vaOutGain.gain.cancelScheduledValues(vaOutCtx.currentTime);
+      vaOutGain.gain.setValueAtTime(0, vaOutCtx.currentTime);
+    } catch {}
+  }
+  // Step 2: Stop & disconnect every scheduled BufferSourceNode
   for (const node of vaOutNodes) {
-    try { node.stop(); node.disconnect(); } catch {}
+    try { node.onended = null; node.stop(0); node.disconnect(); } catch {}
   }
   vaOutNodes = [];
   if (vaOutCtx) vaOutNextTime = vaOutCtx.currentTime;
@@ -3794,14 +4005,15 @@ async function vaStartMicCapture(){
 
     if (!state.va.connected || state.va.muted) return;
 
-    // v7.3 INSTANT LOCAL ACOUSTIC BARGE-IN (<100ms):
-    // If the user speaks loudly for >= 220ms while the AI is talking, flush the 24kHz queue immediately!
-    const bargeRms = 0.046;
+    // v7.5 REAL-TIME ACOUSTIC BARGE-IN (configurable sensitivity for headphones / laptop speakers / noisy rooms!)
+    const bCfg = getBargeConfig();
     const nowPerf = performance.now();
-    if (vaOutNodes.length > 0) {
-      if (rms >= bargeRms) {
+    const aiCurrentlySpeaking = (vaOutNodes.length > 0) || (state.va.status === 'speaking') || (state.avatarStatus === 'speaking');
+    if (aiCurrentlySpeaking) {
+      if (rms >= bCfg.rms) {
         if (!vaBargeStartMs) vaBargeStartMs = nowPerf;
-        if (nowPerf - vaBargeStartMs >= 220) {
+        if (nowPerf - vaBargeStartMs >= bCfg.onsetMs) {
+          lastSpeechOnsetForInterruptMs = vaBargeStartMs;
           vaBargeStartMs = 0;
           vaTriggerInterrupt('barge_in', false);
         }
@@ -3812,15 +4024,10 @@ async function vaStartMicCapture(){
       vaBargeStartMs = 0;
     }
 
-    // Gentle local energy cue
-    const speakingThreshold = 0.032;
-    if (rms > speakingThreshold) {
+    // Track user speech cleanly — NEVER reset vaSuppressAudio prematurely while trailing server chunks may still arrive!
+    if (rms > Math.min(0.028, bCfg.rms * 0.8)) {
       vaInSpeechActive = true;
       vaSilenceStart = 0;
-      // When user actually starts a fresh utterance after a manual interrupt (not hold mode), re-enable AI voice for their reply
-      if (state.vaSuppressAudio && !state.vaHoldMode && vaOutNodes.length === 0) {
-        state.vaSuppressAudio = false;
-      }
     } else if (vaInSpeechActive) {
       if (!vaSilenceStart) vaSilenceStart = nowPerf;
     }
@@ -4916,6 +5123,11 @@ function renderInterview(){
         ${state.liveIvErr?`<span class="xs b" style="color:var(--focus)">${esc(state.liveIvErr)}</span>`:''}
       </div>
       <div class="row" style="gap:.42rem;flex-wrap:wrap">
+        <select id="liv-barge-sel" style="width:auto;min-height:32px;padding:.2rem .5rem;font-size:.74rem" title="Microphone interruption sensitivity">
+          <option value="high" ${state.settings.bargeSensitivity==='high'?'selected':''}>Interrupt: High (Headphones)</option>
+          <option value="balanced" ${(state.settings.bargeSensitivity||'balanced')==='balanced'?'selected':''}>Interrupt: Balanced</option>
+          <option value="low" ${state.settings.bargeSensitivity==='low'?'selected':''}>Interrupt: Low (Noisy)</option>
+        </select>
         <select id="liv-patience-sel" style="width:auto;min-height:32px;padding:.2rem .5rem;font-size:.74rem" title="How long AI waits before replying">
           <option value="2000" ${!state.settings.liveManualVad&&Number(state.settings.livePatienceMs)===2000?'selected':''}>Wait: 2.0s</option>
           <option value="2800" ${!state.settings.liveManualVad&&Number(state.settings.livePatienceMs||2800)===2800?'selected':''}>Wait: 2.8s (Calm)</option>
@@ -4931,7 +5143,7 @@ function renderInterview(){
              <button type="button" class="btn btn-warn xs" id="btn-live-iv-stop">■ End &amp; Report</button>`}
       </div>
     </div>
-    ${state.vaHoldMode && state.liveIvActive ? `<div class="hold-banner"><span>⏸ <strong>Hold Mode Active:</strong> ${esc(state.vaHoldReason || 'AI will stay quiet until you click Resume or finish your thought.')}</span><button type="button" class="btn btn-primary xs" id="btn-hold-resume">▶ I’m Ready — Resume</button></div>` : ''}
+    <div id="hold-banner-live" class="hold-banner ${state.vaHoldMode && state.liveIvActive ? '' : 'hidden'}"><span>⏸ <strong>Hold Mode Active:</strong> <span class="hb-txt">${esc(state.vaHoldReason || 'AI will stay quiet until you click Resume or finish your thought.')}</span></span><button type="button" class="btn btn-primary xs" id="btn-hold-resume">▶ I’m Ready — Resume</button></div>
 
     <div class="grid-call">
       <!-- Animated Lip-Sync Interviewer Avatar -->
@@ -5371,6 +5583,7 @@ function bindEvents(){
     if (livHr) livHr.onclick = vaResumeFromHold;
     const livDone = document.getElementById('btn-live-iv-done');
     if (livDone) livDone.onclick = () => { state.vaSuppressAudio = false; state.vaHoldMode = false; window.vaaniLensDesktop?.liveActivity?.('end'); };
+    const livBarge = document.getElementById('liv-barge-sel'); if (livBarge) livBarge.onchange = (e) => { state.settings.bargeSensitivity = e.target.value; saveJSON(LS.set, state.settings); };
     const livPat = document.getElementById('liv-patience-sel');
     if (livPat) livPat.onchange = (e) => {
       if (e.target.value === 'manual') { state.settings.liveManualVad = true; }

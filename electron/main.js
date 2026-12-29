@@ -451,6 +451,8 @@ function setupDesktopIpc() {
   ipcMain.handle('vaanilens:live-activity', (_event, phase) => ({
     ok: phase === 'start' ? geminiLive.sendActivityStart() : geminiLive.sendActivityEnd(),
   }));
+  ipcMain.handle('vaanilens:live-interrupt', (_event, enterHold) => geminiLive.interruptTurn(!!enterHold));
+  ipcMain.handle('vaanilens:live-resume', () => geminiLive.resumeFromHold());
   ipcMain.handle('vaanilens:live-text', (_event, text) => ({ ok: geminiLive.sendText(text) }));
   ipcMain.handle('vaanilens:live-stop', () => {
     geminiLive.stop('user');
