@@ -424,6 +424,23 @@ function setupDesktopIpc() {
     });
   });
 
+  ipcMain.handle('vaanilens:gemini-stream', (_event, payload) => {
+    if (!payload || !Array.isArray(payload.parts)) {
+      return { ok: false, error: 'Invalid streaming request payload.' };
+    }
+    return geminiLive.generateContentStream({
+      reqId: String(payload.reqId || crypto.randomUUID()),
+      parts: payload.parts,
+      model: String(payload.model || ''),
+      temperature: Number.isFinite(payload.temperature) ? payload.temperature : 0.7,
+      timeoutMs: Number(payload.timeoutMs || 28000),
+    });
+  });
+
+  ipcMain.handle('vaanilens:gemini-stream-cancel', (_event, reqId) => ({
+    ok: geminiLive.cancelStream(reqId ? String(reqId) : ''),
+  }));
+
   ipcMain.handle('vaanilens:live-start', (_event, opts) => geminiLive.start(opts || {}));
   ipcMain.on('vaanilens:live-audio', (_event, base64Pcm16) => {
     geminiLive?.sendAudio(base64Pcm16);

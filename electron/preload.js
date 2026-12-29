@@ -19,9 +19,11 @@ contextBridge.exposeInMainWorld('vaaniLensDesktop', {
   saveGeminiKey: (key) => ipcRenderer.invoke('vaanilens:key-save', key),
   clearGeminiKey: () => ipcRenderer.invoke('vaanilens:key-clear'),
 
-  // Secure main-process Gemini REST proxy (discover, chat/JSON analysis, neural TTS)
+  // Secure main-process Gemini REST proxy (discover, chat/JSON analysis, SSE streaming, neural TTS)
   geminiDiscover: () => ipcRenderer.invoke('vaanilens:gemini-discover'),
   geminiGenerate: (payload) => ipcRenderer.invoke('vaanilens:gemini-generate', payload),
+  geminiStream: (payload) => ipcRenderer.invoke('vaanilens:gemini-stream', payload),
+  geminiStreamCancel: (reqId) => ipcRenderer.invoke('vaanilens:gemini-stream-cancel', reqId),
 
   // Secure main-process Gemini Live API (BidiGenerateContent WebSocket)
   liveStart: (opts) => ipcRenderer.invoke('vaanilens:live-start', opts),

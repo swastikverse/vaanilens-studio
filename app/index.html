@@ -428,6 +428,26 @@ body{background:radial-gradient(ellipse 900px 480px at 8% -10%,rgba(109,40,217,.
 .va-status-pill.speak .sdot{background:#c084fc;box-shadow:0 0 10px #c084fc}
 .vault-badge{display:inline-flex;align-items:center;gap:.3rem;font-size:.71rem;font-weight:600;padding:.22rem .55rem;border-radius:999px;background:var(--good-s);color:var(--good)}
 
+
+/* ===== v7.1 CONVERSATIONAL INTERVIEW STREAMING UI ===== */
+.conv-bar{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap;padding:.58rem .85rem;border-radius:14px;background:var(--surface);border:1px solid var(--border)}
+.conv-tog{display:inline-flex;align-items:center;gap:.45rem;font-size:.8rem;font-weight:600;color:var(--ink);cursor:pointer}
+.conv-tog input{width:17px;height:17px;accent-color:var(--accent)}
+.lat-strip{display:flex;align-items:center;flex-wrap:wrap;gap:.45rem;font-size:.71rem;color:var(--ink2)}
+.lat-pill{display:inline-flex;align-items:center;gap:.28rem;padding:.18rem .52rem;border-radius:999px;background:rgba(148,163,255,.1);border:1px solid var(--border);font-family:var(--font-mono);font-size:.69rem}
+.lat-pill.live{border-color:rgba(16,185,129,.45);color:var(--good);background:rgba(16,185,129,.12)}
+.lat-pill.think{border-color:rgba(245,158,11,.5);color:var(--warn);background:rgba(245,158,11,.12)}
+.live-partial-box{display:flex;align-items:center;gap:.5rem;padding:.56rem .8rem;border-radius:12px;border:1.5px dashed rgba(34,211,238,.55);background:rgba(6,182,212,.09);color:var(--ink);font-size:.86rem;font-style:italic;min-height:2.4rem}
+.live-partial-box.idle{border-color:var(--border);background:var(--elevated);color:var(--muted);font-style:normal;font-size:.8rem}
+.live-dot{width:8px;height:8px;border-radius:50%;background:var(--teal);flex-shrink:0;animation:va-pulse 1s ease-in-out infinite}
+.conv-thread{display:flex;flex-direction:column;gap:.55rem;max-height:260px;overflow-y:auto;padding:.2rem .1rem}
+.conv-msg{padding:.62rem .85rem;border-radius:14px;font-size:.86rem;line-height:1.42;max-width:92%}
+.conv-msg.ai{align-self:flex-start;background:var(--subtle);border:1px solid var(--border);border-bottom-left-radius:4px;color:var(--ink)}
+.conv-msg.user{align-self:flex-end;background:linear-gradient(120deg,rgba(109,40,217,.9),rgba(79,70,229,.9));color:#fff;border-bottom-right-radius:4px}
+.conv-msg .cm-who{display:flex;align-items:center;gap:.35rem;font-size:.66rem;font-weight:700;opacity:.75;margin-bottom:.15rem;text-transform:uppercase;letter-spacing:.04em}
+.stream-cursor{display:inline-block;width:7px;height:13px;background:var(--accent-h);margin-left:3px;vertical-align:-2px;animation:va-pulse .7s ease-in-out infinite}
+.trans-edit-ta{width:100%;min-height:76px;border-radius:10px;border:1px solid var(--accent);background:var(--elevated);color:var(--ink);padding:.55rem .72rem;font-size:.88rem}
+
 </style>
 </head>
 <body>
@@ -818,7 +838,7 @@ const SHORT_STOP = new Set(['a','an','the','to','of','in','on','at','by','is','i
 const VELAR_SOFT = new Set(['city','cycle','central','certain','cell','cinema','circle','cyber','gym','general','gentle','giant','generate','genuine','gem','germ','genre']);
 const SILENT_START = new Set(['know','knew','known','knowledge','knife','knee','knock','knot','knit','psychology','pneumonia','pseudo','ghost']);
 const LS = { set:'vl_v3_set', res:'vl_v3_res', ses:'vl_v3_ses', cfg:'vl_v4_cfg', pre:'vl_v4_pre' };
-const DEFAULT_SETTINGS = { geminiApiKey:'', localOnly:false, ollamaUrl:'http://127.0.0.1:11434', ollamaModel:'llama3.2:3b', targetWpm:125, neuralVoice:true, strictMode:true, liveSubtitles:true, recordVideo:true, enableLanguageTool:true, faceHudMode:'full', animatedAvatar:true, enablePoseAndHands:true, gentleCues:true, darkTheme:true, themeV7Init:true, cameraFacing:'user', preferredCameraId:'', voiceReadAloud:true, preferredVoiceName:'', liveVoiceName:'auto', livePatienceMs:1400, liveMode:'conversation', liveLanguage:'Hinglish', preferredMicId:'' };
+const DEFAULT_SETTINGS = { geminiApiKey:'', localOnly:false, ollamaUrl:'http://127.0.0.1:11434', ollamaModel:'llama3.2:3b', targetWpm:125, neuralVoice:true, strictMode:true, liveSubtitles:true, recordVideo:true, enableLanguageTool:true, faceHudMode:'full', animatedAvatar:true, enablePoseAndHands:true, gentleCues:true, darkTheme:true, themeV7Init:true, cameraFacing:'user', preferredCameraId:'', voiceReadAloud:true, preferredVoiceName:'', liveVoiceName:'auto', livePatienceMs:1400, liveMode:'conversation', liveLanguage:'Hinglish', preferredMicId:'', convHandsFree:false, vadSilenceMs:2600, sttLangMode:'auto' };
 const DEFAULT_CONFIG = { roleId:'swe', customRole:'', company:'', round:'technical', situation:'mock-interview', difficulty:'challenging', questionLimit:5, avatarId:'meera', feedbackLang:'English', customRule:'', focusSounds:'p,b,t,d,k,g', customWords:[], openingQuestion:'' };
 
 const state = {
@@ -859,7 +879,15 @@ const state = {
   recOn: false, elapsed: 0, tFinal: '', tInterim: '', typedOpen: false, typedVal: '', audioErr: null,
   liveEnergy: 0, blocks: 0, spikes: 0, isSilentBlock: false, calmCue: null,
   vision: { faceVisible:false, eyeContact:0, jaw:0, lip:0, brow:0, mouth:0, posture:0, gesture:0, tiltDeg:0, touches:0, blink:0, expr:'Camera off', sim:false },
-  lastTurn: null
+  lastTurn: null,
+  vadState: 'idle', // idle | speaking | thinking_pause | end_of_turn
+  editTransOpen: false,
+  editTransVal: '',
+  streamingReply: '',
+  streamingActive: false,
+  streamReqId: '',
+  latency: { firstSubtitleMs: null, aiFirstTokenMs: null, ttsStartMs: null, endToEndMs: null },
+  convLog: [] // { role:'ai'|'user', text, tag?, streaming? }
 };
 state.activeReport = state.sessions[0] || null;
 if (!state.settings.themeV7Init) { state.settings.darkTheme = true; state.settings.themeV7Init = true; saveJSON(LS.set, state.settings); }
@@ -1993,6 +2021,10 @@ async function flushLiveSttChunk(isFinal=false){
           const newSegs = allocateWordSegments(cleaned, cStart, cEnd, aAudioFrames, 'gemini-live');
           aWordSegments.push(...newSegs);
           aWordSegments.sort((a,b) => a.startMs - b.startMs);
+          if (speechFirstAt && state.latency.firstSubtitleMs === null) {
+            state.latency.firstSubtitleMs = Math.max(1, Math.round(performance.now() - speechFirstAt));
+            updateLatencyStrip();
+          }
           state.tFinal = sttPending.map(x => x.text).filter(Boolean).join(' ').trim();
           state.tInterim = '';
           sttLastErr = '';
@@ -2135,7 +2167,8 @@ function fuseSpeechAndVision(wordSegments, audioFrames, visionFrames, fallbackTe
 }
 
 function stopAudioEngine(){
-  state.recOn=false;
+  if (convResumeTimer) { clearTimeout(convResumeTimer); convResumeTimer = 0; }
+  state.recOn=false; state.vadState='idle'; if (interviewVad) interviewVad.reset();
   if (sttChunkTimer){clearInterval(sttChunkTimer);sttChunkTimer=null;}
   if (audioRaf){cancelAnimationFrame(audioRaf);audioRaf=null;}
   if (sttProc){try{sttProc.disconnect()}catch{}sttProc=null;}
@@ -2221,14 +2254,34 @@ async function startAudioEngine(labOnly=false){
   micSrc.connect(analyser);
   const td = new Float32Array(analyser.fftSize), fd = new Uint8Array(analyser.frequencyBinCount);
 
-  // v6 Tier 1 Live Subtitles: stream 2.8s 16kHz WAV chunks to Gemini Flash while speaking!
+  // v7.1 Hybrid Streaming STT: Web Speech API FIRST for instant ~200ms subtitles (en-IN / hi-IN),
+  // with automatic 1.4s fast rolling Gemini WAV-chunk fallback if Web Speech fails or emits no words!
   const hasGem = hasGeminiConfigured();
-  if (!labOnly && hasGem && state.settings.liveSubtitles !== false && typeof audioCtx.createScriptProcessor === 'function') {
+  speechFirstAt = 0;
+  answerEndAt = 0;
+  sttFallbackStarted = false;
+  sttLastSpeechEnergyAt = 0;
+  state.latency = { firstSubtitleMs: null, aiFirstTokenMs: null, ttsStartMs: null, endToEndMs: null };
+  state.editTransOpen = false;
+  if (!labOnly) {
+    interviewVad = createSmartVad({
+      silenceThresholdMs: Number(state.settings.vadSilenceMs || 2600),
+      minSpeechMs: 600,
+      startThreshold: 9,
+      bargeThreshold: 22,
+      bargeHoldMs: 280
+    });
+  }
+
+  const startFastGeminiChunks = () => {
+    if (sttFallbackStarted || labOnly || !hasGem || state.settings.liveSubtitles === false) return;
+    if (typeof audioCtx?.createScriptProcessor !== 'function' || !micSrc) return;
+    sttFallbackStarted = true;
     try {
-      sttModeLabel = 'Live Gemini Chunks';
+      sttModeLabel = 'Gemini Fast Stream (1.4s)';
       sttProc = audioCtx.createScriptProcessor(4096, 1, 1);
       sttMute = audioCtx.createGain();
-      sttMute.gain.value = 0; // silent tap — zero mic feedback!
+      sttMute.gain.value = 0;
       sttProc.onaudioprocess = (ev) => {
         if (!state.recOn) return;
         const ch = ev.inputBuffer.getChannelData(0);
@@ -2242,35 +2295,69 @@ async function startAudioEngine(labOnly=false){
       sttProc.connect(sttMute);
       sttMute.connect(audioCtx.destination);
       sttChunkTimer = setInterval(() => {
-        if (state.recOn && sttInFlight < 2 && sttPcmChunks.length >= 6) flushLiveSttChunk(false);
-      }, 2800);
+        if (state.recOn && sttInFlight < 2 && sttPcmChunks.length >= 4) flushLiveSttChunk(false);
+      }, 1400);
+      updateLatencyStrip();
     } catch { sttModeLabel = 'Post-answer'; }
-  } else if (!labOnly && !window.vaaniLensDesktop) {
-    // v6 Tier 2 Live Subtitles: Web Speech API in Chrome/Edge browser
-    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (SR) {
-      try {
-        sttModeLabel = 'Web Speech Live';
-        let lastFinMs = 0;
-        recObj = new SR(); recObj.continuous=true; recObj.interimResults=true; recObj.lang='en-IN';
-        recObj.onresult = ev => {
-          let inter='';
-          const nowMs = Math.max(0, Math.round(performance.now() - aStart));
-          for(let i=ev.resultIndex;i<ev.results.length;i++){
-            const ch=ev.results[i][0].transcript;
-            if(ev.results[i].isFinal) {
-              state.tFinal=(state.tFinal+' '+ch).trim();
-              aWordSegments.push(...allocateWordSegments(ch, lastFinMs, nowMs, aAudioFrames, 'web-speech'));
-              lastFinMs = nowMs;
-            } else inter+=ch;
+  };
+
+  const sttPref = state.settings.sttLangMode || 'auto';
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!labOnly && sttPref !== 'gemini-only' && SR) {
+    try {
+      const targetLang = sttPref === 'hi-IN' ? 'hi-IN' : (state.config.feedbackLang === 'Hindi' ? 'hi-IN' : 'en-IN');
+      sttModeLabel = `Live Stream (${targetLang})`;
+      let lastFinMs = 0;
+      recObj = new SR();
+      recObj.continuous = true;
+      recObj.interimResults = true;
+      recObj.maxAlternatives = 1;
+      recObj.lang = targetLang;
+      recObj.onresult = (ev) => {
+        let inter = '';
+        const nowMs = Math.max(0, Math.round(performance.now() - aStart));
+        if (speechFirstAt && state.latency.firstSubtitleMs === null) {
+          state.latency.firstSubtitleMs = Math.max(1, Math.round(performance.now() - speechFirstAt));
+          updateLatencyStrip();
+        }
+        for (let i = ev.resultIndex; i < ev.results.length; i++) {
+          const ch = ev.results[i][0].transcript;
+          if (ev.results[i].isFinal) {
+            state.tFinal = (state.tFinal + ' ' + ch).trim();
+            aWordSegments.push(...allocateWordSegments(ch, lastFinMs, nowMs, aAudioFrames, 'web-speech'));
+            lastFinMs = nowMs;
+          } else {
+            inter += ch;
           }
-          state.tInterim=inter.trim(); updateTranscriptBox();
-        };
-        recObj.onerror = () => {};
-        recObj.onend = () => { if(state.recOn) setTimeout(()=>{try{recObj?.start()}catch{}},200); };
-        recObj.start();
-      } catch { sttModeLabel = 'Post-answer'; }
-    } else sttModeLabel = 'Post-answer';
+        }
+        state.tInterim = inter.trim();
+        updateTranscriptBox();
+      };
+      recObj.onerror = (err) => {
+        const eCode = String(err?.error || '');
+        if (/network|service-not-allowed|language-not-supported|not-allowed/i.test(eCode)) {
+          startFastGeminiChunks();
+        }
+      };
+      recObj.onend = () => {
+        if (state.recOn && !sttFallbackStarted) {
+          setTimeout(() => { try { recObj?.start(); } catch {} }, 180);
+        }
+      };
+      recObj.start();
+      // Safety net: if user speaks for >2.8s in Electron with zero Web Speech output, activate Gemini fast chunks!
+      if (hasGem) {
+        setTimeout(() => {
+          if (state.recOn && !sttFallbackStarted && !state.tFinal && !state.tInterim && aSpoke) {
+            startFastGeminiChunks();
+          }
+        }, 2800);
+      }
+    } catch {
+      startFastGeminiChunks();
+    }
+  } else if (!labOnly && hasGem) {
+    startFastGeminiChunks();
   } else {
     sttModeLabel = 'Post-answer';
   }
@@ -2287,6 +2374,8 @@ async function startAudioEngine(labOnly=false){
     const now = performance.now();
     const deltaE = en - aPrevE;
     if (en>=9) {
+      if (!speechFirstAt && !labOnly) speechFirstAt = now;
+      sttLastSpeechEnergyAt = now;
       aSpoke=true; aLastSp=now; aBlkLog=false; aEnergies.push(en); if(en>aPeak)aPeak=en;
       if (deltaE>=30 && en>=46 && hf>.26 && now-aLastSpike>1400) {
         aLastSpike=now; aLastBurst=now; aSpikes++;
@@ -2297,6 +2386,25 @@ async function startAudioEngine(labOnly=false){
     const sil = aSpoke ? (now-aLastSp)/1000 : 0;
     state.isSilentBlock = !labOnly && aSpoke && en<9 && sil>=1.75 && sil<9;
     if (state.isSilentBlock && !aBlkLog){aBlkLog=true;aBlocks++;state.blocks=aBlocks;}
+    if (!labOnly && interviewVad && !state.analyzing) {
+      const assistantSpeaking = state.avatarStatus === 'speaking';
+      const trailing = [state.tFinal, state.tInterim].filter(Boolean).join(' ').trim();
+      const vadRes = interviewVad.step({ energy: en, nowMs: now, assistantSpeaking, trailingText: trailing });
+      if (vadRes.state !== state.vadState) {
+        state.vadState = vadRes.state;
+        updateLatencyStrip();
+      }
+      if (vadRes.event === 'barge_in') {
+        cancelActiveStream();
+        stopSpeak();
+        state.avatarStatus = 'listening';
+        updateAvatarHud();
+      } else if (vadRes.event === 'end_of_turn' && state.settings.convHandsFree && (state.tFinal || state.tInterim || aSpoke)) {
+        answerEndAt = now;
+        finishAnswer('voice');
+        return;
+      }
+    }
     if (!labOnly) {
       const tMs = Math.max(0, Math.round(now - aStart));
       if (tMs - aLastAudMs >= 90) {
@@ -2533,16 +2641,42 @@ function bindJumpButtons(root){
 
 function updateTranscriptBox(){
   const el = document.getElementById('live-trans');
+  const partEl = document.getElementById('live-partial-box');
+  if (partEl) {
+    if (state.tInterim) {
+      partEl.className = 'live-partial-box';
+      partEl.innerHTML = `<span class="live-dot"></span><span>${esc(state.tInterim)}</span>`;
+    } else if (state.recOn) {
+      partEl.className = 'live-partial-box';
+      partEl.innerHTML = `<span class="live-dot"></span><span>${state.vadState==='thinking_pause'?'Thinking pause… keep going whenever ready':'Listening live… speak naturally in English or Hinglish'}</span>`;
+    } else {
+      partEl.className = 'live-partial-box idle';
+      partEl.textContent = state.settings.convHandsFree ? 'Hands-Free ready — live words appear here as soon as you speak.' : 'Click Start Answering (or enable Hands-Free Mode above).';
+    }
+  }
   if (!el) return;
   const lt = state.lastTurn;
-  const txt = [state.tFinal, state.tInterim].filter(Boolean).join(' ');
-  const subTag = state.recOn ? `<div class="stt-live" style="margin-bottom:.28rem">● ${esc(sttModeLabel)}${sttInFlight>0?' (syncing chunk…)':''}</div>` : '';
-  el.innerHTML = txt
-    ? subTag + renderPhoneticHTML(state.tFinal, state.tInterim, (!state.recOn && lt?.text === state.tFinal) ? (lt.pressureMoments||[]) : [], (!state.recOn && lt?.text === state.tFinal) ? (lt.ltIssues||[]) : [])
-    : state.recOn
-      ? `${subTag}<span class="sec sm">🎙 Listening live${videoRec?' + recording video':''}… Subtitles appear every ~2.5s as you speak (keep going smoothly — even numbers like <code>2021</code> &amp; repetitions show up live!).</span>`
-      : `<span class="muted sm">Click <b>Start Answering</b> to speak (or <b>Type Answer</b>). Red boxes = <b>fused/heard pressure</b>; orange = repetitions; teal/amber = sound risks.</span>`;
+  if (state.editTransOpen) {
+    el.innerHTML = `<textarea id="edit-trans-ta" class="trans-edit-ta">${esc(state.editTransVal || state.tFinal)}</textarea><div class="row" style="margin-top:.4rem"><button type="button" class="btn btn-primary xs" id="btn-edit-save">Save Transcript</button><button type="button" class="btn btn-secondary xs" id="btn-edit-cancel">Cancel</button></div>`;
+    const sv = document.getElementById('btn-edit-save');
+    if (sv) sv.onclick = () => {
+      const nv = (document.getElementById('edit-trans-ta')?.value || '').trim();
+      state.tFinal = nv;
+      if (state.lastTurn) state.lastTurn.text = nv;
+      state.editTransOpen = false;
+      updateTranscriptBox();
+    };
+    const cn = document.getElementById('btn-edit-cancel');
+    if (cn) cn.onclick = () => { state.editTransOpen = false; updateTranscriptBox(); };
+    return;
+  }
+  const finHtml = state.tFinal
+    ? renderPhoneticHTML(state.tFinal, '', (!state.recOn && lt?.text === state.tFinal) ? (lt.pressureMoments||[]) : [], (!state.recOn && lt?.text === state.tFinal) ? (lt.ltIssues||[]) : [])
+    : `<span class="muted sm">${state.recOn ? 'Finalized sentences lock here without jumping around…' : 'Finalized transcript appears here. Click <b>✎ Edit</b> anytime to correct a misheard word.'}</span>`;
+  el.innerHTML = finHtml;
   el.querySelectorAll('[data-word]').forEach(btn => btn.onclick = () => openWordCoach(btn.dataset.word));
+  updateLatencyStrip();
+  renderConvThread();
 }
 
 function updateLastTurnPanel(){
@@ -2601,10 +2735,191 @@ function updateLastTurnPanel(){
   bindJumpButtons(el);
 }
 
+
+// ===== v7.1 SMART VAD (DISTINGUISHES THINKING PAUSES FROM END-OF-ANSWER + BARGE-IN) =====
+const TRAILING_CONNECTORS = /\b(and|but|because|so|then|or|like|to|of|in|for|with|that|which|when|if|the|a|an|aur|lekin|kyunki|matlab|toh|phir|ki|ka|ke|hai|mein|par|ya)[,.\s]*$/i;
+
+function createSmartVad({ silenceThresholdMs = 2600, minSpeechMs = 600, startThreshold = 9, bargeThreshold = 22, bargeHoldMs = 280 } = {}) {
+  let stateName = 'idle';
+  let speechStartAt = 0;
+  let lastSpeechAt = 0;
+  let bargeStartAt = 0;
+  let spokenMs = 0;
+  let lastTickAt = 0;
+
+  return {
+    reset() {
+      stateName = 'idle';
+      speechStartAt = 0;
+      lastSpeechAt = 0;
+      bargeStartAt = 0;
+      spokenMs = 0;
+      lastTickAt = 0;
+    },
+    getState() { return stateName; },
+    step({ energy, nowMs, assistantSpeaking = false, trailingText = '' }) {
+      const dt = lastTickAt ? Math.max(0, Math.min(250, nowMs - lastTickAt)) : 0;
+      lastTickAt = nowMs;
+
+      if (assistantSpeaking) {
+        if (energy >= bargeThreshold) {
+          if (!bargeStartAt) bargeStartAt = nowMs;
+          if (nowMs - bargeStartAt >= bargeHoldMs) {
+            bargeStartAt = 0;
+            speechStartAt = nowMs;
+            lastSpeechAt = nowMs;
+            stateName = 'speaking';
+            return { event: 'barge_in', state: stateName, silenceMs: 0 };
+          }
+        } else {
+          bargeStartAt = 0;
+        }
+        return { event: 'none', state: 'assistant_speaking', silenceMs: 0 };
+      }
+
+      if (energy >= startThreshold) {
+        if (!speechStartAt) speechStartAt = nowMs;
+        lastSpeechAt = nowMs;
+        spokenMs += dt;
+        const wasIdle = stateName === 'idle';
+        stateName = 'speaking';
+        return { event: wasIdle ? 'speech_start' : 'none', state: stateName, silenceMs: 0 };
+      }
+
+      if (!speechStartAt) {
+        stateName = 'idle';
+        return { event: 'none', state: stateName, silenceMs: 0 };
+      }
+
+      const silenceMs = nowMs - lastSpeechAt;
+      // Contextual grace: if sentence trails off with a connector ("and", "because", "aur", "matlab"), add +900ms!
+      const effectiveThreshold = TRAILING_CONNECTORS.test(String(trailingText || '').trim())
+        ? silenceThresholdMs + 900
+        : silenceThresholdMs;
+
+      if (silenceMs >= effectiveThreshold && spokenMs >= minSpeechMs) {
+        stateName = 'end_of_turn';
+        return { event: 'end_of_turn', state: stateName, silenceMs, effectiveThreshold };
+      }
+      if (silenceMs >= 420) {
+        stateName = 'thinking_pause';
+        return { event: 'thinking_pause', state: stateName, silenceMs, effectiveThreshold };
+      }
+      return { event: 'none', state: stateName, silenceMs, effectiveThreshold };
+    }
+  };
+}
+
+let interviewVad = null;
+let speechFirstAt = 0;
+let answerEndAt = 0;
+let earlyTtsPlayedForReq = '';
+let streamUnsub = null;
+let activeStreamText = '';
+let sttFallbackStarted = false;
+let sttLastSpeechEnergyAt = 0;
+let convResumeTimer = 0;
+
+function updateLatencyStrip(){
+  const bar = document.getElementById('lat-strip');
+  if (!bar) return;
+  const l = state.latency || {};
+  const vadLbl = state.vadState === 'speaking' ? 'Speaking'
+    : state.vadState === 'thinking_pause' ? 'Thinking pause… (listening)'
+    : state.vadState === 'end_of_turn' ? 'End of answer detected'
+    : state.recOn ? 'Listening' : 'Idle';
+  const vadCls = state.vadState === 'speaking' ? 'live' : state.vadState === 'thinking_pause' ? 'think' : '';
+  bar.innerHTML = `
+    <span class="lat-pill ${state.recOn?'live':''}">STT: ${esc(sttModeLabel||'Ready')}</span>
+    <span class="lat-pill ${vadCls}">VAD: ${esc(vadLbl)}</span>
+    <span class="lat-pill">1st Word: ${l.firstSubtitleMs!==null?l.firstSubtitleMs+'ms':'—'}</span>
+    <span class="lat-pill">AI 1st Token: ${l.aiFirstTokenMs!==null?l.aiFirstTokenMs+'ms':'—'}</span>
+    <span class="lat-pill">Voice Start: ${l.ttsStartMs!==null?l.ttsStartMs+'ms':'—'}</span>
+  `;
+}
+
+function renderConvThread(){
+  const el = document.getElementById('conv-thread');
+  if (!el) return;
+  const items = [...(state.convLog || [])];
+  if (state.streamingActive && state.streamingReply) {
+    items.push({ role:'ai', text: state.streamingReply, tag:'Streaming live', streaming:true });
+  }
+  if (!items.length && state.question) {
+    items.push({ role:'ai', text: (state.question.reaction ? state.question.reaction + ' ' : '') + state.question.text, tag: state.question.tag || 'Interviewer' });
+  }
+  el.innerHTML = items.map(m => `
+    <div class="conv-msg ${m.role}">
+      <div class="cm-who">${m.role==='ai'?'Interviewer':'You'}${m.tag?' • '+esc(m.tag):''}</div>
+      <div>${esc(m.text)}${m.streaming?'<span class="stream-cursor"></span>':''}</div>
+    </div>
+  `).join('');
+  el.scrollTop = el.scrollHeight;
+}
+
+function speakQuickSentence(sentence, onDone){
+  if (!state.settings.voiceReadAloud || !sentence) { if (onDone) onDone(); return; }
+  const p = getPersona(state.config.avatarId);
+  if (answerEndAt && state.latency.ttsStartMs === null) {
+    state.latency.ttsStartMs = Math.max(1, Math.round(performance.now() - answerEndAt));
+    updateLatencyStrip();
+  }
+  // Use instant low-latency browser TTS for first streamed sentence so zero 2s TTS upload wait!
+  if ('speechSynthesis' in window) {
+    try {
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(sentence);
+      const vs = getVoices();
+      const pick = (state.settings.preferredVoiceName && vs.find(v=>v.name===state.settings.preferredVoiceName))
+        || vs.find(v=>(p.voice==='male'?/prabhat|rishi|guy|andrew|daniel|alex|male/i:/neerja|aria|sonia|jenny|ava|emma|samantha|karen|female/i).test(v.name))
+        || vs[0];
+      if (pick) u.voice = pick;
+      u.lang = state.config.feedbackLang === 'Hindi' ? 'hi-IN' : (pick?.lang || 'en-IN');
+      u.rate = p.id === 'meera' ? 0.96 : 0.99;
+      state.voiceEngine = 'Instant Stream Voice';
+      u.onstart = () => {
+        state.avatarStatus = 'speaking';
+        setAvatarLipSync(true);
+        updateAvatarHud();
+      };
+      u.onend = u.onerror = () => {
+        setAvatarLipSync(false);
+        state.avatarStatus = state.recOn ? 'listening' : 'idle';
+        updateAvatarHud();
+        if (onDone) onDone();
+      };
+      speechSynthesis.speak(u);
+      return;
+    } catch {}
+  }
+  if (onDone) onDone();
+}
+
+function cancelActiveStream(){
+  if (state.streamReqId && window.vaaniLensDesktop?.geminiStreamCancel) {
+    try { window.vaaniLensDesktop.geminiStreamCancel(state.streamReqId); } catch {}
+  }
+  state.streamingActive = false;
+  state.streamingReply = '';
+  state.streamReqId = '';
+}
+
+function maybeAutoListenAfterSpeak(){
+  if (convResumeTimer) { clearTimeout(convResumeTimer); convResumeTimer = 0; }
+  if (!state.settings.convHandsFree || state.tab !== 'interview' || state.recOn || state.analyzing) return;
+  if (state.turns.length >= state.config.questionLimit) return;
+  convResumeTimer = setTimeout(() => {
+    if (state.settings.convHandsFree && state.tab === 'interview' && !state.recOn && !state.analyzing && state.turns.length < state.config.questionLimit) {
+      startAudioEngine(false);
+    }
+  }, 380);
+}
+
 // ===== v6 INSTANT LOCAL FUSION (<1s) + PARALLEL GEMINI & LANGUAGETOOL PIPELINE =====
 async function finishAnswer(mode){
   if (!state.question || state.analyzing) return;
   clearInterval(timerInt);
+  if (!answerEndAt) answerEndAt = performance.now();
   const dur = mode==='voice' ? Math.max(1,(performance.now()-aStart)/1000) : Math.max(8, state.typedVal.trim().split(/\s+/).length*0.48);
 
   // Flush last trailing spoken chunk before stopping audio context
@@ -2700,6 +3015,8 @@ async function finishAnswer(mode){
     voiceObs: '', psychObs: '', contentScore: null, betterAnswer: ''
   };
 
+  // Log finalized user bubble in Conversational Thread!
+  state.convLog.push({ role:'user', text: finalText, tag: `${Math.round(dur)}s` });
   // Paint instant verdict IMMEDIATELY (user never stares at a blank screen!)
   state.turns.push(turn); state.lastTurn = turn;
   state.tFinal = finalText; state.tInterim = ''; state.typedVal = '';
@@ -2718,6 +3035,31 @@ async function finishAnswer(mode){
   const fusedEvidenceNote = fuseRes.fusedMoments.length
     ? `\nLOCAL MULTIMODAL FUSION EVIDENCE:\n${fuseRes.fusedMoments.slice(0,10).map(m => `- ${m.timeLabel} "${m.word}" (${m.sound}): ${m.audioProof} | ${m.visionProof}`).join('\n')}`
     : '';
+  // Kick off instant SSE interviewer bubble in parallel when Hands-Free Conversation Mode is active!
+  let fastStreamPromise = null;
+  if (hasGemini && !state.settings.localOnly && state.settings.convHandsFree && window.vaaniLensDesktop?.geminiStream && finalText && state.turns.length < state.config.questionLimit) {
+    const reqId = 'str-fast-' + Date.now();
+    state.streamReqId = reqId;
+    state.streamingActive = true;
+    state.streamingReply = '';
+    activeStreamText = '';
+    earlyTtsPlayedForReq = '';
+    renderConvThread();
+    const fastPrompt = [
+      `You are ${getPersona(state.config.avatarId).name}, interviewing for ${getRoleTitle()}.`,
+      `Respond naturally in ${state.config.feedbackLang || 'English'} (understand Hinglish/Hindi-English seamlessly).`,
+      'Write 2 SHORT spoken sentences: acknowledge one real detail briefly, then ask ONE crisp follow-up question. Plain text only — no JSON or markdown.',
+      `Q: "${turn.q.text}"`,
+      `A: "${finalText}"`
+    ].join('\n');
+    fastStreamPromise = window.vaaniLensDesktop.geminiStream({ reqId, parts: [{ text: fastPrompt }], temperature: 0.65, timeoutMs: 15000 }).then((r) => {
+      state.streamingActive = false;
+      state.streamReqId = '';
+      if (r?.firstTokenMs) { state.latency.aiFirstTokenMs = r.firstTokenMs; updateLatencyStrip(); }
+      return r;
+    }).catch(() => { state.streamingActive = false; return null; });
+  }
+
   const [gemSettled, ltSettled] = await Promise.allSettled([
     hasGemini ? analyzeWithGeminiAudioOrText({
       audioBlob: (mode === 'voice' && !useFastText) ? audioBlob : null,
@@ -2810,17 +3152,64 @@ async function finishAnswer(mode){
   updateLastTurnPanel();
   syncCallButtons();
 
-  // STEP 3 — Cross-question + Neural Voice
+  // STEP 3 — Low-Latency Streaming Interviewer Reply + Early Sentence-1 Voice + Auto-Resume Listening!
   if (state.turns.length < state.config.questionLimit) {
-    if (gem?.nextQuestion) {
+    if (fastStreamPromise) { const fr = await fastStreamPromise; if (fr?.ok && fr.text) { state.question = { reaction:'', text:fr.text, tag:'Cross-Question', source:'Gemini Stream SSE', hint:'Pause 1 beat before answering.', ai:true, hard:extractFlags(fr.text,4) }; state.convLog.push({ role:'ai', text:fr.text, tag:'Stream' }); updateAvatarHud(); syncCallButtons(); renderConvThread(); if (!earlyTtsPlayedForReq) speakQuickSentence(fr.text, maybeAutoListenAfterSpeak); else maybeAutoListenAfterSpeak(); return; } }
+    const canStream = hasGemini && !state.settings.localOnly && window.vaaniLensDesktop?.geminiStream && !gem?.nextQuestion;
+    if (canStream) {
+      const reqId = 'str-' + Date.now();
+      state.streamReqId = reqId;
+      state.streamingActive = true;
+      state.streamingReply = '';
+      earlyTtsPlayedForReq = '';
+      activeStreamText = '';
+      renderConvThread();
+      const sPrompt = [
+        `You are ${getPersona(state.config.avatarId).name}, a warm, realistic interviewer for ${getRoleTitle()}.`,
+        `Reply in natural ${state.config.feedbackLang || 'English'} (understand Hinglish/Hindi-English seamlessly).`,
+        'Respond in 2 SHORT spoken sentences ONLY: first acknowledge one specific point from the candidate answer naturally (no fake praise), then ask ONE sharp follow-up cross-question.',
+        'Plain conversational text ONLY — no JSON, no markdown, no bullets.',
+        `Previous question: "${turn.q.text}"`,
+        `Candidate answer: "${finalText}"`
+      ].join('\n');
+      const sRes = await window.vaaniLensDesktop.geminiStream({ reqId, parts: [{ text: sPrompt }], temperature: 0.65, timeoutMs: 18000 });
+      state.streamingActive = false;
+      state.streamReqId = '';
+      const streamedFull = String(sRes?.text || activeStreamText || '').trim();
+      if (streamedFull) {
+        state.question = { reaction: '', text: streamedFull, tag: 'Cross-Question', source: 'Gemini Stream SSE', hint: 'Pause 1 beat before answering.', ai: true, hard: extractFlags(streamedFull, 4) };
+        state.convLog.push({ role:'ai', text: streamedFull, tag: 'Stream' });
+        updateAvatarHud(); syncCallButtons(); renderConvThread();
+        if (earlyTtsPlayedForReq !== reqId) {
+          speakQuickSentence(streamedFull, maybeAutoListenAfterSpeak);
+        }
+      } else {
+        state.loadingQ = true; updateAvatarHud();
+        state.question = await generateOfflineTurn(state.turns.map(t=>({q:t.q.text, a:t.text})));
+        state.loadingQ = false;
+        state.convLog.push({ role:'ai', text: state.question.text, tag: state.question.tag || 'Follow-up' });
+        updateAvatarHud(); syncCallButtons(); renderConvThread();
+        speakQuickSentence(state.question.text, maybeAutoListenAfterSpeak);
+      }
+    } else if (gem?.nextQuestion) {
+      const fullQ = ((gem.interviewerReaction ? gem.interviewerReaction + ' ' : '') + gem.nextQuestion).trim();
       state.question = { reaction: gem.interviewerReaction || '', text: gem.nextQuestion, tag: gem.tag || 'Cross-Question', source: useFastText ? 'Gemini Fast + Fusion' : 'Gemini Live AI', hint: 'Pause 1 beat before answering.', ai: true, hard: extractFlags(gem.nextQuestion, 4) };
+      state.convLog.push({ role:'ai', text: fullQ, tag: state.question.tag });
+      state.avatarStatus = 'idle'; updateAvatarHud(); syncCallButtons(); renderConvThread();
+      if (state.settings.convHandsFree) {
+        speakQuickSentence(fullQ, maybeAutoListenAfterSpeak);
+      } else {
+        if (answerEndAt && state.latency.ttsStartMs === null) { state.latency.ttsStartMs = Math.max(1, Math.round(performance.now() - answerEndAt)); updateLatencyStrip(); }
+        speakAvatar(state.question);
+      }
     } else {
       state.loadingQ = true; updateAvatarHud();
       state.question = await generateOfflineTurn(state.turns.map(t=>({q:t.q.text, a:t.text})));
       state.loadingQ = false;
+      state.convLog.push({ role:'ai', text: state.question.text, tag: state.question.tag || 'Follow-up' });
+      state.avatarStatus = 'idle'; updateAvatarHud(); syncCallButtons(); renderConvThread();
+      speakQuickSentence(state.question.text, maybeAutoListenAfterSpeak);
     }
-    state.avatarStatus = 'idle'; updateAvatarHud(); syncCallButtons();
-    speakAvatar(state.question);
   } else {
     state.avatarStatus = 'idle'; updateAvatarHud(); syncCallButtons();
   }
@@ -3212,6 +3601,38 @@ function vaCommitLiveText(who){
 
 function vaHandleLiveEvent(evt){
   if (!evt) return;
+  if (evt.type === 'stream-start' && evt.reqId === state.streamReqId) {
+    state.streamingActive = true;
+    state.streamingReply = '';
+    activeStreamText = '';
+    renderConvThread();
+    return;
+  }
+  if (evt.type === 'stream-delta' && evt.reqId === state.streamReqId) {
+    activeStreamText = evt.fullText || (activeStreamText + (evt.text || ''));
+    state.streamingReply = activeStreamText;
+    if (evt.firstTokenMs && state.latency.aiFirstTokenMs === null) {
+      state.latency.aiFirstTokenMs = evt.firstTokenMs;
+      updateLatencyStrip();
+    }
+    renderConvThread();
+    return;
+  }
+  if (evt.type === 'stream-sentence' && evt.reqId === state.streamReqId && !earlyTtsPlayedForReq) {
+    earlyTtsPlayedForReq = evt.reqId;
+    speakQuickSentence(evt.sentence);
+    return;
+  }
+  if (evt.type === 'stream-done' && evt.reqId === state.streamReqId) {
+    activeStreamText = evt.fullText || activeStreamText;
+    state.streamingActive = false;
+    if (evt.firstTokenMs) { state.latency.aiFirstTokenMs = evt.firstTokenMs; updateLatencyStrip(); }
+    return;
+  }
+  if (evt.type === 'stream-error' && evt.reqId === state.streamReqId) {
+    state.streamingActive = false;
+    return;
+  }
   if (evt.type === 'status') {
     if (evt.state === 'connected') {
       state.va.connected = true;
@@ -3863,9 +4284,30 @@ function renderInterview(){
           </div>
           <div class="wave"><canvas id="wave-cv"></canvas></div>
           <p id="audio-err" class="xs b ${state.audioErr?'':'hidden'}" style="color:var(--focus)">${esc(state.audioErr||'')}</p>
+          <div class="conv-bar">
+            <label class="conv-tog" title="Automatically listen after each question & auto-submit when you finish speaking">
+              <input type="checkbox" id="conv-mode-tog" ${state.settings.convHandsFree?'checked':''} />
+              <span>Hands-Free Conversation</span>
+            </label>
+            <div class="row" style="gap:.4rem">
+              <select id="vad-sil-sel" style="width:auto;min-height:28px;padding:.18rem .45rem;font-size:.73rem" title="Silence wait before submitting answer">
+                <option value="1800" ${Number(state.settings.vadSilenceMs)===1800?'selected':''}>Pause: Balanced (1.8s)</option>
+                <option value="2600" ${Number(state.settings.vadSilenceMs||2600)===2600?'selected':''}>Pause: Patient (2.6s)</option>
+                <option value="3500" ${Number(state.settings.vadSilenceMs)===3500?'selected':''}>Pause: Very Patient (3.5s)</option>
+              </select>
+              <select id="stt-lang-sel" style="width:auto;min-height:28px;padding:.18rem .45rem;font-size:.73rem" title="Live speech recognition engine">
+                <option value="auto" ${(state.settings.sttLangMode||'auto')==='auto'?'selected':''}>STT: Auto Stream</option>
+                <option value="en-IN" ${state.settings.sttLangMode==='en-IN'?'selected':''}>STT: Indian EN</option>
+                <option value="hi-IN" ${state.settings.sttLangMode==='hi-IN'?'selected':''}>STT: Hinglish (hi-IN)</option>
+                <option value="gemini-only" ${state.settings.sttLangMode==='gemini-only'?'selected':''}>STT: Gemini Fast</option>
+              </select>
+            </div>
+          </div>
+          <div id="lat-strip" class="lat-strip"></div>
           <div class="row">
             <button class="btn btn-primary btn-lg ${state.recOn?'hidden':''}" type="button" id="btn-rec" ${(!q||state.loadingQ||done)?'disabled':''}>${done?'All Questions Done':'Start Answering'}</button>
             <button class="btn btn-warn btn-lg ${state.recOn?'':'hidden'}" type="button" id="btn-stop">Finish Answer &amp; Analyze</button>
+            <button class="btn btn-secondary" type="button" id="btn-interrupt" title="Stop interviewer speaking & start answering immediately">✋ Interrupt &amp; Answer</button>
             <button class="btn ${state.camOn?'btn-secondary':'btn-soft'}" type="button" id="btn-cam-toggle">${state.camOn?'Camera Off':'Camera On'}</button>
             <button class="btn btn-secondary" type="button" id="btn-type">Type Answer</button>
             <button class="btn btn-secondary" type="button" id="btn-skip">New Question</button>
@@ -3878,9 +4320,18 @@ function renderInterview(){
         </div>
 
         <div class="card stack-sm">
-          <h3>Live Transcript (Click highlighted words for IPA + swaps)</h3>
-          <div class="tbox" id="live-trans" aria-live="polite"><span class="muted sm">Click <b>Start Answering</b> to record voice${state.settings.recordVideo!==false?' + video':''}. Gemini listens verbatim for exact pressure spots (including numbers like <code>2021</code>), repetitions &amp; pauses!</span></div>
+          <div class="row-between">
+            <h3>Live Subtitles &amp; Finalized Transcript</h3>
+            <button type="button" class="btn btn-secondary xs" id="btn-edit-trans">✎ Edit Transcript</button>
+          </div>
+          <div id="live-partial-box" class="live-partial-box idle">Live words appear here as soon as you speak.</div>
+          <div class="tbox" id="live-trans" aria-live="polite"><span class="muted sm">Finalized transcript locks here without shifting. Click highlighted words for IPA + swaps.</span></div>
           <div class="row xs muted"><span class="badge b-measured">🔴 Heard Pressure</span><span class="badge b-warn">Repetition / Fillers</span><span class="badge b-velar">Back-of-mouth /k/ /g/</span><span class="badge b-plosive">Pressure /p/ /b/ /t/ /d/</span><span class="badge b-cluster">Clusters</span></div>
+        </div>
+
+        <div class="card stack-sm">
+          <h3>Conversational Thread (Live Streaming)</h3>
+          <div id="conv-thread" class="conv-thread"></div>
         </div>
       </div>
 
@@ -4011,7 +4462,7 @@ function render(){
   else if (state.tab==='report') app.innerHTML = renderReport();
   else app.innerHTML = renderHistory();
   bindEvents();
-  if (state.tab==='interview') { startAvatarIdleLife(); updateLastTurnPanel(); }
+  if (state.tab==='interview') { startAvatarIdleLife(); updateLastTurnPanel(); updateTranscriptBox(); updateLatencyStrip(); renderConvThread(); }
   if (state.tab==='voice') { vaRenderTranscriptUI(); vaStartVisualizer(); }
 }
 
@@ -4145,6 +4596,32 @@ function bindEvents(){
       timerInt=setInterval(()=>{state.elapsed+=.5;updateCamHud();},500);
     };
     document.getElementById('btn-stop').onclick=()=>finishAnswer('voice');
+    const cTog = document.getElementById('conv-mode-tog');
+    if (cTog) cTog.onchange = (e) => {
+      state.settings.convHandsFree = e.target.checked;
+      saveJSON(LS.set, state.settings);
+      if (state.settings.convHandsFree && !state.recOn && !state.analyzing && state.avatarStatus !== 'speaking') {
+        startAudioEngine(false);
+      }
+    };
+    const vSel = document.getElementById('vad-sil-sel');
+    if (vSel) vSel.onchange = (e) => { state.settings.vadSilenceMs = Number(e.target.value); saveJSON(LS.set, state.settings); if (interviewVad) interviewVad = createSmartVad({ silenceThresholdMs: state.settings.vadSilenceMs }); };
+    const sSel = document.getElementById('stt-lang-sel');
+    if (sSel) sSel.onchange = (e) => { state.settings.sttLangMode = e.target.value; saveJSON(LS.set, state.settings); };
+    const intrBtn = document.getElementById('btn-interrupt');
+    if (intrBtn) intrBtn.onclick = async () => {
+      cancelActiveStream();
+      stopSpeak();
+      state.avatarStatus = 'listening';
+      updateAvatarHud();
+      if (!state.recOn) await startAudioEngine(false);
+    };
+    const edBtn = document.getElementById('btn-edit-trans');
+    if (edBtn) edBtn.onclick = () => {
+      state.editTransOpen = !state.editTransOpen;
+      state.editTransVal = state.tFinal;
+      updateTranscriptBox();
+    };
     document.getElementById('btn-type').onclick=()=>{
       state.typedOpen=!state.typedOpen;
       document.getElementById('typed-wrap').classList.toggle('hidden',!state.typedOpen);

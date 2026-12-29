@@ -255,6 +255,54 @@ function classifyLiveError(message, code) {
   return message || 'Connection closed unexpectedly.';
 }
 
+/**
+ * Incrementally parses Server-Sent Events (SSE) chunks returned by
+ * Gemini's `:streamGenerateContent?alt=sse` endpoint across arbitrary boundaries.
+ */
+function parseSseChunkLines(carry, chunkText) {
+  const combined = String(carry || '') + String(chunkText || '');
+  const lines = combined.split(/\r?\n/);
+  const remainder = lines.pop() || '';
+  const deltas = [];
+  let modelVersion = '';
+
+  for (const rawLine of lines) {
+    const line = rawLine.trim();
+    if (!line.startsWith('data:')) continue;
+    const payload = line.slice(5).trim();
+    if (!payload || payload === '[DONE]') continue;
+    try {
+      const obj = JSON.parse(payload);
+      if (obj?.modelVersion) modelVersion = obj.modelVersion;
+      const parts = obj?.candidates?.[0]?.content?.parts;
+      if (Array.isArray(parts)) {
+        for (const pt of parts) {
+          if (pt && typeof pt.text === 'string' && pt.text) {
+            deltas.push(pt.text);
+          }
+        }
+      }
+    } catch {
+      /* ignore partial or non-JSON keepalive frame */
+    }
+  }
+  return { deltas, remainder, modelVersion };
+}
+
+/**
+ * Extracts the first complete speakable sentence so TTS can begin talking
+ * before the rest of the streamed AI reply finishes generating.
+ */
+function extractFirstSpeakableSentence(text, minChars = 18) {
+  const clean = String(text || '').trim();
+  if (clean.length < minChars) return null;
+  const m = clean.match(/^([\s\S]*?[.!?।])(?:\s|$)/);
+  if (m && m[1].trim().length >= minChars) {
+    return m[1].trim();
+  }
+  return null;
+}
+
 async function discoverModels(apiKey, fetchImpl = fetch) {
   try {
     const url = `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`;
@@ -674,7 +722,131 @@ class GeminiLiveManager {
     }
   }
 
+  async generateContentStream({ reqId, parts, model = '', temperature = 0.7, timeoutMs = 28000 } = {}) {
+    const apiKey = this.vault.getKey();
+    if (!apiKey) {
+      return { ok: false, error: 'No Gemini API key saved in desktop vault yet.' };
+    }
+    if (!this.cachedGenModels.length) {
+      await this.discover();
+    }
+    if (!this.activeStreams) this.activeStreams = new Map();
+    const candidates = model
+      ? [model]
+      : this.cachedGenModels.length
+        ? this.cachedGenModels.slice(0, 4)
+        : ['gemini-flash-latest', 'gemini-2.5-flash', 'gemini-2.0-flash'];
+
+    const t0 = Date.now();
+    let lastErr = 'No working streaming Gemini model found.';
+    for (const candidate of candidates) {
+      const ctrl = new AbortController();
+      if (reqId) this.activeStreams.set(reqId, ctrl);
+      const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+      try {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(candidate)}:streamGenerateContent?alt=sse&key=${encodeURIComponent(apiKey)}`;
+        const res = await this.fetchImpl(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal: ctrl.signal,
+          body: JSON.stringify({
+            contents: [{ parts }],
+            generationConfig: { temperature },
+          }),
+        });
+        if (!res.ok) {
+          clearTimeout(timer);
+          const et = await res.text().catch(() => '');
+          lastErr = redactSecret(`HTTP ${res.status} (${candidate}): ${et.slice(0, 120)}`, apiKey);
+          if (reqId) this.activeStreams.delete(reqId);
+          if (res.status === 401 || res.status === 403) break;
+          if (res.status === 400 && /API_KEY_INVALID|key not valid/i.test(et)) break;
+          continue;
+        }
+        if (!res.body || typeof res.body.getReader !== 'function') {
+          clearTimeout(timer);
+          if (reqId) this.activeStreams.delete(reqId);
+          lastErr = 'Readable stream unavailable in this runtime.';
+          break;
+        }
+
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder('utf-8');
+        let carry = '';
+        let fullText = '';
+        let firstTokenMs = null;
+        let firstSentenceEmitted = false;
+
+        this.emit({ type: 'stream-start', reqId, model: candidate });
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          const chunk = decoder.decode(value, { stream: true });
+          const parsed = parseSseChunkLines(carry, chunk);
+          carry = parsed.remainder;
+          for (const delta of parsed.deltas) {
+            if (firstTokenMs === null) firstTokenMs = Math.max(1, Date.now() - t0);
+            fullText += delta;
+            this.emit({ type: 'stream-delta', reqId, text: delta, fullText, firstTokenMs, model: candidate });
+            if (!firstSentenceEmitted) {
+              const s1 = extractFirstSpeakableSentence(fullText);
+              if (s1) {
+                firstSentenceEmitted = true;
+                this.emit({ type: 'stream-sentence', reqId, sentence: s1, firstTokenMs, sentenceMs: Math.max(1, Date.now() - t0) });
+              }
+            }
+          }
+        }
+        if (carry.trim()) {
+          const tail = parseSseChunkLines(carry, '\n');
+          for (const delta of tail.deltas) {
+            if (firstTokenMs === null) firstTokenMs = Math.max(1, Date.now() - t0);
+            fullText += delta;
+            this.emit({ type: 'stream-delta', reqId, text: delta, fullText, firstTokenMs, model: candidate });
+          }
+        }
+        clearTimeout(timer);
+        if (reqId) this.activeStreams.delete(reqId);
+        if (fullText.trim()) {
+          this.cachedGenModels = [candidate, ...this.cachedGenModels.filter((m) => m !== candidate)];
+          const totalMs = Math.max(1, Date.now() - t0);
+          this.emit({ type: 'stream-done', reqId, fullText: fullText.trim(), firstTokenMs: firstTokenMs || totalMs, totalMs, model: candidate });
+          return { ok: true, text: fullText.trim(), firstTokenMs: firstTokenMs || totalMs, totalMs, model: candidate };
+        }
+        lastErr = `Empty stream from ${candidate}.`;
+      } catch (err) {
+        clearTimeout(timer);
+        if (reqId) this.activeStreams.delete(reqId);
+        if (err?.name === 'AbortError') {
+          this.emit({ type: 'stream-cancelled', reqId });
+          return { ok: false, cancelled: true, error: 'Stream cancelled.' };
+        }
+        lastErr = redactSecret(err?.message || 'Network error during streaming.', apiKey);
+      }
+    }
+    this.emit({ type: 'stream-error', reqId, error: lastErr });
+    return { ok: false, error: lastErr };
+  }
+
+  cancelStream(reqId) {
+    if (!this.activeStreams) return false;
+    if (reqId && this.activeStreams.has(reqId)) {
+      try { this.activeStreams.get(reqId).abort(); } catch { /* ignore */ }
+      this.activeStreams.delete(reqId);
+      return true;
+    }
+    if (!reqId) {
+      for (const ctrl of this.activeStreams.values()) {
+        try { ctrl.abort(); } catch { /* ignore */ }
+      }
+      this.activeStreams.clear();
+      return true;
+    }
+    return false;
+  }
+
   stop(reason = 'user') {
+    this.cancelStream();
     this.closedByUser = true;
     this.ready = false;
     this._clearIdleTimer();
@@ -707,6 +879,8 @@ module.exports = {
   buildTextMessage,
   parseServerMessage,
   classifyLiveError,
+  parseSseChunkLines,
+  extractFirstSpeakableSentence,
   discoverModels,
   GeminiLiveManager,
 };
