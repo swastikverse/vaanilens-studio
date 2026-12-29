@@ -90,7 +90,19 @@ function detectLocalTools() {
       id: 'praat',
       name: 'Praat',
       purpose: 'Deep acoustic pitch (F0), intensity & spectrogram analysis',
-      installed: !!hasBinary(['praat', 'Praat.exe']),
+      installed: (() => {
+        if (hasBinary(['praat', 'Praat.exe'])) return true;
+        if (process.platform === 'win32') {
+          const paths = [
+            path.join(process.env.ProgramFiles || 'C:\\Program Files', 'Praat', 'Praat.exe'),
+            path.join(process.env['ProgramFiles(x86)'] || 'C:\\Program Files (x86)', 'Praat', 'Praat.exe'),
+            path.join(process.env.LOCALAPPDATA || '', 'Programs', 'Praat', 'Praat.exe'),
+            path.join(process.env.LOCALAPPDATA || '', 'Praat', 'Praat.exe'),
+          ];
+          return paths.some((p) => p && fs.existsSync(p));
+        }
+        return false;
+      })(),
       location: hasBinary(['praat', 'Praat.exe']) || '',
       installType: 'winget',
       wingetId: 'Praat.Praat',

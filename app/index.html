@@ -3180,8 +3180,7 @@ document.getElementById('s-ollama-test').onclick=async()=>{
 };
 const omBtn=document.getElementById('s-open-models');
 if (omBtn) omBtn.onclick=async()=>{ await window.vaaniLensDesktop?.openModelsFolder?.(); };
-const stBtn=document.getElementById('s-scan-tools');
-if (stBtn) stBtn.onclick=async()=>{
+async function refreshLocalToolsPanel(){
   const box=document.getElementById('s-tools-list');
   if (!box) return;
   if (!window.vaaniLensDesktop?.checkLocalTools) {
@@ -3194,15 +3193,18 @@ if (stBtn) stBtn.onclick=async()=>{
     box.innerHTML=`<div class="xs" style="color:var(--focus)">${esc(r?.error||'Scan failed.')}</div>`;
     return;
   }
-  box.innerHTML = r.tools.map(t => `<div class="api-row"><div><strong>${esc(t.name)}</strong><div class="muted">${esc(t.purpose)}</div></div><div class="row" style="gap:.3rem;flex-shrink:0"><span class="badge ${t.installed?'b-good':'b-neutral'}">${t.installed?'Installed':'Optional'}</span>${!t.installed?`<button type="button" class="btn btn-secondary xs" data-install-tool="${esc(t.id)}">${t.installType==='url'?'Download':'Install'}</button>`:''}</div></div>`).join('');
+  box.innerHTML = r.tools.map(t => `<div class="api-row"><div><strong>${esc(t.name)}</strong><div class="muted">${esc(t.purpose)}</div></div><div class="row" style="gap:.3rem;flex-shrink:0"><span class="badge ${t.installed?'b-good':'b-neutral'}">${t.installed?'Installed':'Not needed'}</span>${!t.installed?`<button type="button" class="btn btn-secondary xs" data-install-tool="${esc(t.id)}">${t.installType==='url'?'Get Files ↗':'Install'}</button>`:''}</div></div>`).join('') + '<div id="s-tools-msg" class="xs muted" style="margin-top:.25rem"></div>';
   box.querySelectorAll('[data-install-tool]').forEach(btn => {
     btn.onclick = async () => {
       const tid = btn.dataset.installTool;
       const res = await window.vaaniLensDesktop?.installLocalTool?.(tid);
-      if (res?.message) btn.textContent = 'Opened';
+      const msg = document.getElementById('s-tools-msg');
+      if (msg && res?.message) msg.textContent = res.message + ' — After installing/copying into local_models, click Scan Local Tools.';
     };
   });
-};
+}
+const stBtn=document.getElementById('s-scan-tools');
+if (stBtn) stBtn.onclick=refreshLocalToolsPanel;
 document.getElementById('s-lt').onchange=e=>{state.settings.enableLanguageTool=e.target.checked;saveJSON(LS.set,state.settings);};
 document.getElementById('s-animav').onchange=e=>{state.settings.animatedAvatar=e.target.checked;saveJSON(LS.set,state.settings);};
 document.getElementById('s-pose').onchange=e=>{state.settings.enablePoseAndHands=e.target.checked;saveJSON(LS.set,state.settings);};
