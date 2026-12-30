@@ -7,7 +7,9 @@ const path = require('node:path');
 const { execFile, spawn } = require('node:child_process');
 const { createCredentialVault } = require('./gemini-vault');
 const { GeminiLiveManager } = require('./gemini-live');
-const { searchJobs, fetchJobDescription, isSafePublicUrl } = require('./job-search');
+const { searchJobs, fetchJobDescription, verifyJobVacancy, testAtsBoard, isSafePublicUrl, SOURCE_POLICY_CATALOG } = require('./job-search');
+const { buildResumeDocxBuffer } = require('./docx-builder');
+const { createCareerStore } = require('./resume-store');
 
 const PROJECT_DIR = path.join(__dirname, '..');
 const APP_DIR = path.join(PROJECT_DIR, 'app');
@@ -19,6 +21,32 @@ const RUNTIME_FILE = path.join(RUNTIME_DIR, 'runtime.json');
 const BRIDGE_TOKEN = crypto.randomBytes(24).toString('hex');
 const pendingCommands = new Map();
 const geminiVault = createCredentialVault({ safeStorage, vaultDir: RUNTIME_DIR });
+const careerStore = createCareerStore(RUNTIME_DIR);
+const ADZUNA_FILE = path.join(RUNTIME_DIR, 'adzuna.enc');
+function saveAdzunaKeys(appId, appKey) {
+  try {
+    fs.mkdirSync(RUNTIME_DIR, { recursive: true });
+    if (!appId || !appKey) {
+      if (fs.existsSync(ADZUNA_FILE)) fs.unlinkSync(ADZUNA_FILE);
+      return { ok: true, configured: false };
+    }
+    const payload = JSON.stringify({ appId: String(appId).trim(), appKey: String(appKey).trim() });
+    const enc = safeStorage?.isEncryptionAvailable?.() ? safeStorage.encryptString(payload) : Buffer.from(payload, 'utf8');
+    fs.writeFileSync(ADZUNA_FILE, enc, { mode: 0o600 });
+    return { ok: true, configured: true };
+  } catch (err) {
+    return { ok: false, error: err?.message || 'Could not save Adzuna credentials.' };
+  }
+}
+function loadAdzunaKeys() {
+  try {
+    if (!fs.existsSync(ADZUNA_FILE)) return null;
+    const raw = fs.readFileSync(ADZUNA_FILE);
+    const str = safeStorage?.isEncryptionAvailable?.() ? safeStorage.decryptString(raw) : raw.toString('utf8');
+    const obj = JSON.parse(str);
+    return (obj?.appId && obj?.appKey) ? obj : null;
+  } catch { return null; }
+}
 let geminiLive = null;
 
 const MIME_TYPES = {
@@ -479,12 +507,23 @@ function setupDesktopIpc() {
 
   ipcMain.handle('vaanilens:jobs-search', async (_event, opts) => {
     try {
+      const db = careerStore.load();
       return await searchJobs({
         query: String(opts?.query || ''),
-        location: String(opts?.location || ''),
+        location: String(opts?.location || 'India'),
+        skills: String(opts?.skills || ''),
+        workMode: String(opts?.workMode || 'all'),
+        jobType: String(opts?.jobType || 'all'),
+        experienceLevel: String(opts?.experienceLevel || 'all'),
+        department: String(opts?.department || 'all'),
+        companyFilter: String(opts?.companyFilter || ''),
+        postedDays: Number(opts?.postedDays || 0),
+        verifiedOnly: !!opts?.verifiedOnly,
         remoteOnly: !!opts?.remoteOnly,
         useGeminiWeb: opts?.useGeminiWeb !== false,
-        limit: Number(opts?.limit || 30),
+        limit: Number(opts?.limit || 40),
+        atsBoards: Array.isArray(opts?.atsBoards) ? opts.atsBoards : db.atsBoards,
+        adzuna: loadAdzunaKeys(),
         geminiLive,
       });
     } catch (err) {
@@ -497,6 +536,57 @@ function setupDesktopIpc() {
       return await fetchJobDescription(String(url || ''));
     } catch (err) {
       return { ok: false, error: err?.message || 'Could not fetch job description.' };
+    }
+  });
+
+  ipcMain.handle('vaanilens:jobs-verify', async (_event, payload) => {
+    try {
+      return await verifyJobVacancy(String(payload?.url || ''), !!payload?.isOfficialAts);
+    } catch (err) {
+      return { ok: false, vacancyStatus: 'listed', note: err?.message || 'Verification failed.' };
+    }
+  });
+
+  ipcMain.handle('vaanilens:jobs-test-ats', async (_event, board) => {
+    try {
+      return await testAtsBoard(board || {});
+    } catch (err) {
+      return { ok: false, error: err?.message || 'Could not test ATS board.' };
+    }
+  });
+
+  ipcMain.handle('vaanilens:jobs-sources', () => ({
+    ok: true,
+    catalog: SOURCE_POLICY_CATALOG,
+    geminiConfigured: !!geminiVault.getStatus?.().configured,
+    adzunaConfigured: !!loadAdzunaKeys(),
+    dbPath: careerStore.dbPath,
+  }));
+
+  ipcMain.handle('vaanilens:adzuna-save', (_event, keys) => saveAdzunaKeys(keys?.appId, keys?.appKey));
+  ipcMain.handle('vaanilens:career-db-load', () => ({ ok: true, db: careerStore.load(), dbPath: careerStore.dbPath }));
+  ipcMain.handle('vaanilens:career-db-save', (_event, patch) => careerStore.save(patch));
+
+  ipcMain.handle('vaanilens:export-resume-docx', async (_event, payload) => {
+    try {
+      const draft = payload?.draft;
+      if (!draft || typeof draft !== 'object') return { ok: false, error: 'Resume data is missing.' };
+      const suggestedName = String(payload?.fileName || 'VaaniLens-ATS-Resume.docx')
+        .replace(/[^a-zA-Z0-9._ -]/g, '_')
+        .replace(/\.docx$/i, '') + '.docx';
+      const saveRes = await dialog.showSaveDialog(mainWindow, {
+        title: 'Save ATS Resume DOCX (Microsoft Word)',
+        defaultPath: suggestedName,
+        filters: [{ name: 'Word Document (.docx)', extensions: ['docx'] }],
+      });
+      if (saveRes.canceled || !saveRes.filePath) {
+        return { ok: false, canceled: true, error: 'Save cancelled.' };
+      }
+      const buf = buildResumeDocxBuffer(draft, String(payload?.template || 'modern'));
+      fs.writeFileSync(saveRes.filePath, buf);
+      return { ok: true, filePath: saveRes.filePath, bytes: buf.length };
+    } catch (err) {
+      return { ok: false, error: err?.message || 'Could not export DOCX.' };
     }
   });
 

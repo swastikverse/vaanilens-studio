@@ -42,10 +42,17 @@ contextBridge.exposeInMainWorld('vaaniLensDesktop', {
     return () => ipcRenderer.removeListener('vaanilens:live-event', listener);
   },
 
-  // Job Search, Auto-JD Fetch & Native ATS PDF Resume Export
+  // Job Search, Auto-JD Fetch, Vacancy Verification, ATS Boards, Career DB & PDF/DOCX Resume Export
   jobsSearch: (opts) => ipcRenderer.invoke('vaanilens:jobs-search', opts),
   jobsFetchJd: (url) => ipcRenderer.invoke('vaanilens:jobs-fetch-jd', url),
+  jobsVerify: (url, isOfficialAts) => ipcRenderer.invoke('vaanilens:jobs-verify', { url, isOfficialAts }),
+  jobsTestAtsBoard: (board) => ipcRenderer.invoke('vaanilens:jobs-test-ats', board),
+  jobsSources: () => ipcRenderer.invoke('vaanilens:jobs-sources'),
+  adzunaSaveKeys: (keys) => ipcRenderer.invoke('vaanilens:adzuna-save', keys),
+  careerDbLoad: () => ipcRenderer.invoke('vaanilens:career-db-load'),
+  careerDbSave: (patch) => ipcRenderer.invoke('vaanilens:career-db-save', patch),
   exportResumePdf: (payload) => ipcRenderer.invoke('vaanilens:export-resume-pdf', payload),
+  exportResumeDocx: (payload) => ipcRenderer.invoke('vaanilens:export-resume-docx', payload),
   openExternalUrl: (url) => ipcRenderer.invoke('vaanilens:open-external', url),
 
   sendCommandResult: (payload) => ipcRenderer.send('vaanilens:command-result', payload),

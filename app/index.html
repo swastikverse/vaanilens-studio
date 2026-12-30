@@ -314,10 +314,10 @@ body{background:radial-gradient(ellipse 900px 480px at 8% -10%,rgba(109,40,217,.
 .studio-body{flex:1;min-width:0;display:flex;flex-direction:column}
 .topbar{position:sticky;top:0;z-index:40;background:rgba(9,11,22,.94);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);flex-shrink:0}
 :root[data-theme="light"] .topbar{background:rgba(255,255,255,.94)}
-.topbar-in{max-width:none;padding:.5rem clamp(.7rem,1.6vw,1.25rem);min-height:54px;display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
-.desk-nav{background:rgba(19,22,43,.88);border:1px solid var(--border);border-radius:11px;padding:3px;gap:.12rem;flex-wrap:wrap;max-width:100%}
+.topbar-in{max-width:none;padding:.45rem clamp(.65rem,1.4vw,1.1rem);min-height:52px;display:flex;align-items:center;justify-content:space-between;gap:.45rem;flex-wrap:nowrap;overflow-x:auto}
+.desk-nav{background:rgba(19,22,43,.88);border:1px solid var(--border);border-radius:11px;padding:3px;gap:.08rem;flex-wrap:nowrap;flex-shrink:0}
 :root[data-theme="light"] .desk-nav{background:var(--subtle)}
-.nav-btn{border-radius:8px;padding:.35rem .64rem;font-size:.78rem;display:inline-flex;align-items:center;gap:.3rem;white-space:nowrap}
+.nav-btn{border-radius:8px;padding:.32rem .52rem;font-size:.74rem;display:inline-flex;align-items:center;gap:.25rem;white-space:nowrap}
 .nav-btn.active{background:var(--accent-grad);color:#fff;box-shadow:0 3px 10px rgba(124,58,237,.34)}
 .hdr-actions{display:flex;align-items:center;gap:.3rem;flex-shrink:0;margin-left:auto}
 .mode-chip{display:inline-flex;align-items:center;gap:.35rem;padding:.26rem .58rem;border-radius:999px;background:rgba(139,92,246,.14);border:1px solid rgba(139,92,246,.3);color:var(--ink);font-size:.7rem;font-weight:600;white-space:nowrap}
@@ -549,6 +549,30 @@ canvas.real-av-canvas{width:100%;height:100%;display:block;object-fit:cover;back
 .ats-check-list{display:grid;grid-template-columns:1fr 1fr;gap:.35rem;font-size:.73rem}
 @media(max-width:600px){.ats-check-list{grid-template-columns:1fr}}
 .ats-ok{color:var(--good)} .ats-warn{color:var(--warn)}
+/* ===== v8.0 CAREER INTELLIGENCE DASHBOARD, TRACKER, ROADMAP & PREP PLAN ===== */
+.v8-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:.55rem}
+.v8-kpi{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:.7rem .8rem;display:flex;flex-direction:column;gap:.15rem}
+.v8-kpi .kv{font-size:1.35rem;font-weight:800;color:var(--ink)}
+.v8-kpi .kl{font-size:.7rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.filter-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:.45rem;align-items:end}
+.vac-pill{font-size:.66rem;font-weight:700;padding:.12rem .48rem;border-radius:999px;white-space:nowrap;border:1px solid transparent}
+.vac-pill.verified_open{background:var(--good-s);color:var(--good);border-color:rgba(16,185,129,.35)}
+.vac-pill.listed{background:var(--warn-s);color:var(--warn);border-color:rgba(245,158,11,.3)}
+.vac-pill.potentially_expired{background:var(--focus-s);color:var(--focus);border-color:rgba(244,63,94,.35)}
+.mb-row{display:grid;grid-template-columns:138px 1fr 44px;gap:.5rem;align-items:center;font-size:.74rem}
+.mb-track{height:8px;background:var(--inset);border-radius:999px;overflow:hidden}
+.mb-fill{height:100%;border-radius:999px;background:var(--accent-grad)}
+.mb-fill.good{background:var(--good)} .mb-fill.warn{background:var(--warn)} .mb-fill.bad{background:var(--focus)}
+.jd-struct-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.55rem}
+.jd-struct-box{background:var(--elevated);border:1px solid var(--border);border-radius:10px;padding:.6rem .72rem;font-size:.76rem;display:flex;flex-direction:column;gap:.25rem}
+.tracker-row{background:var(--elevated);border:1px solid var(--border);border-radius:11px;padding:.7rem .8rem;display:flex;flex-direction:column;gap:.45rem}
+.rm-sec-toggles{display:flex;gap:.35rem;flex-wrap:wrap}
+.rm-sec-tog{display:inline-flex;align-items:center;gap:.28rem;font-size:.7rem;font-weight:600;background:var(--elevated);border:1px solid var(--border);border-radius:999px;padding:.18rem .52rem;cursor:pointer;color:var(--ink2)}
+.rm-ai-review{background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.35);border-radius:11px;padding:.7rem .8rem;display:flex;flex-direction:column;gap:.45rem}
+.road-card{background:var(--elevated);border:1px solid var(--border);border-radius:11px;padding:.72rem .82rem;display:flex;flex-direction:column;gap:.38rem}
+.prep-q-card{background:var(--elevated);border:1px solid var(--border);border-radius:10px;padding:.62rem .75rem;display:flex;flex-direction:column;gap:.25rem}
+.policy-row{display:flex;justify-content:space-between;align-items:flex-start;gap:.65rem;padding:.45rem .6rem;border-radius:9px;background:var(--elevated);border:1px solid var(--border);font-size:.74rem;flex-wrap:wrap}
+@media(max-width:1280px){.topbar-in .nav-btn{padding:.28rem .44rem;font-size:.7rem}}
 </style>
 </head>
 <body>
@@ -1095,7 +1119,29 @@ const state = {
   resumeDraft: loadJSON(LS.rmd, null),
   resumeTpl: 'modern',
   resumeAiMsg: '',
-  resumeAiBusy: false
+  resumeAiBusy: false,
+  resumePendingDiff: null,
+  jobsFilters: { workMode:'all', jobType:'all', experienceLevel:'all', department:'all', companyFilter:'', skills:'', postedDays:0, minMatch:0, verifiedOnly:false },
+  jobsStats: { totalScanned:0, dupesRemoved:0, verifiedOpenCount:0, indiaCount:0, fetchedAt:'' },
+  jobsSourceCatalog: [],
+  jobsAdzunaConfigured: false,
+  showSourceModal: false,
+  atsAddType: 'greenhouse', atsAddSlug: '', atsAddName: '', atsAddMsg: '',
+  adzunaIdIn: '', adzunaKeyIn: '',
+  careerDb: {
+    profile: { education:'', degree:'', specialization:'', experienceLevel:'fresher', yearsExp:0, preferredLocations:['Bengaluru','Noida','Gurugram','Hyderabad','Pune','Remote'], expectedSalaryLpa:'', industryPrefs:['Software / SaaS','FinTech','AI / Data'], careerGoals:'' },
+    trackedJobs: [],
+    resumeVersions: [],
+    skillProgress: {},
+    atsBoards: [],
+    prepPlans: []
+  },
+  careerDbLoaded: false,
+  prepDifficulty: 'intermediate',
+  activePrepPlan: null,
+  jobJdStruct: null,
+  jobMatchDetail: null,
+  roadmapFilter: 'all'
 };
 state.activeReport = state.sessions[0] || null;
 if (!state.settings.themeV7Init) { state.settings.darkTheme = true; state.settings.themeV7Init = true; saveJSON(LS.set, state.settings); }
@@ -4259,8 +4305,35 @@ function completeSession(){
     ? savedTurns.find(t => t.videoId && String(t.videoId).startsWith('live-vid-')).videoId
     : (videoIds.length === 1 ? videoIds[0] : null);
   const sesMode = savedTurns.some(t => String(t.id || '').startsWith('live-')) ? 'Live Voice' : 'Classic / Stream';
+  const aj = state.config.assignedJob ? { ...state.config.assignedJob } : null;
+  let jobEval = null;
+  if (aj) {
+    const allAns = savedTurns.map(t => t.text || '').join(' ').toLowerCase();
+    const matchedInAns = (aj.matchedSkills || []).filter(sk => allAns.includes(sk.toLowerCase()));
+    const gapInAns = (aj.missingSkills || []).filter(sk => allAns.includes(sk.toLowerCase()));
+    const jdCov = (aj.matchedSkills?.length || aj.missingSkills?.length)
+      ? Math.round(((matchedInAns.length + gapInAns.length) / Math.max(1, (aj.matchedSkills?.length || 0) + (aj.missingSkills?.length || 0))) * 100)
+      : cont;
+    const readiness = clamp(Math.round(cont * 0.42 + flu * 0.30 + jdCov * 0.28));
+    jobEval = {
+      title: aj.title, company: aj.company, readiness, jdCov,
+      matchedInAns, gapInAns,
+      stillMissing: (aj.missingSkills || []).filter(sk => !gapInAns.includes(sk)).slice(0, 8),
+      strongAreas: [
+        ...(flu >= 70 ? ['Clear spoken pacing & fluency'] : []),
+        ...(cont >= 70 ? ['Structured, substantive answers'] : []),
+        ...(matchedInAns.length ? [`Demonstrated ${matchedInAns.slice(0, 3).join(', ')}`] : [])
+      ],
+      weakAreas: [
+        ...(flu < 60 ? ['Reduce rushed starts / long pauses on key terms'] : []),
+        ...(cont < 60 ? ['Add concrete STAR examples & measurable outcomes'] : []),
+        ...((aj.missingSkills || []).filter(sk => !gapInAns.includes(sk)).slice(0, 3).map(s => `Unaddressed JD gap: ${s}`))
+      ]
+    };
+  }
   const ses = {
     id:'s-'+Date.now(), at:Date.now(), role:getRoleTitle(), company:state.config.company||'', round:state.config.round, avatarId:state.config.avatarId,
+    assignedJob: aj, jobEval,
     mode: sesMode,
     fullVideoId,
     videoIds,
@@ -4388,11 +4461,11 @@ const SIDEBAR_NAV = [
   { id:'history', l:'My Recordings', icon:'<circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/>' }
 ];
 const TOP_NAV = [
-  { id:'interview', l:'Practice Interview' },
-  { id:'voice', l:'Voice Assistant' },
-  { id:'lab', l:'Therapy Mode' },
+  { id:'interview', l:'Interview' },
+  { id:'voice', l:'Voice' },
   { id:'jobs', l:'Jobs & Resume' },
-  { id:'setup', l:'Custom Scenario' }
+  { id:'lab', l:'Lab' },
+  { id:'setup', l:'Setup' }
 ];
 const MOB_NAV = [
   { id:'home', s:'Home' },
@@ -5483,127 +5556,263 @@ async function stopLiveInterviewSession(openReportAfter=true){
 
 // ===== HOME STUDIO DASHBOARD (FAITHFUL TO DARK INDIGO/TEAL MOCKUP, REAL DATA ONLY) =====
 
-// ===== v7.7 JOBS SEARCH, RESUME-JD SKILL MATCHER & INDUSTRY ATS RESUME MAKER =====
-const SKILL_TAXONOMY = [
-  // Languages
-  { n:'JavaScript', cat:'Languages', a:['javascript','js','ecmascript','es6'] },
-  { n:'TypeScript', cat:'Languages', a:['typescript','ts'] },
-  { n:'Python', cat:'Languages', a:['python','python3','py'] },
-  { n:'Java', cat:'Languages', a:['java','core java','j2ee'] },
-  { n:'C++', cat:'Languages', a:['c++','cpp'] },
-  { n:'C#', cat:'Languages', a:['c#','csharp','c sharp'] },
-  { n:'Go', cat:'Languages', a:['golang','go lang'] },
-  { n:'Rust', cat:'Languages', a:['rust','rustlang'] },
-  { n:'PHP', cat:'Languages', a:['php','laravel'] },
-  { n:'Ruby', cat:'Languages', a:['ruby','ruby on rails','rails'] },
-  { n:'Kotlin', cat:'Languages', a:['kotlin'] },
-  { n:'Swift', cat:'Languages', a:['swift','swiftui'] },
-  { n:'SQL', cat:'Databases', a:['sql','t-sql','pl/sql'] },
-  { n:'HTML', cat:'Frontend', a:['html','html5'] },
-  { n:'CSS', cat:'Frontend', a:['css','css3','scss','sass'] },
-  // Frontend
-  { n:'React', cat:'Frontend', a:['react','reactjs','react.js'] },
-  { n:'Next.js', cat:'Frontend', a:['next.js','nextjs'] },
-  { n:'Vue.js', cat:'Frontend', a:['vue','vue.js','vuejs','nuxt'] },
-  { n:'Angular', cat:'Frontend', a:['angular','angularjs'] },
-  { n:'Tailwind CSS', cat:'Frontend', a:['tailwind','tailwindcss','tailwind css'] },
-  { n:'Redux', cat:'Frontend', a:['redux','redux toolkit','rtk','zustand'] },
-  { n:'Webpack/Vite', cat:'Frontend', a:['webpack','vite','rollup','esbuild'] },
-  { n:'GraphQL', cat:'Backend', a:['graphql','apollo'] },
-  { n:'WebSockets', cat:'Backend', a:['websocket','websockets','socket.io'] },
-  { n:'Accessibility (a11y)', cat:'Frontend', a:['accessibility','a11y','wcag','aria'] },
-  { n:'Responsive Design', cat:'Frontend', a:['responsive design','mobile-first','flexbox','css grid'] },
-  // Backend
-  { n:'Node.js', cat:'Backend', a:['node.js','nodejs','node js'] },
-  { n:'Express.js', cat:'Backend', a:['express','express.js','expressjs'] },
-  { n:'NestJS', cat:'Backend', a:['nestjs','nest.js'] },
-  { n:'Django', cat:'Backend', a:['django','drf'] },
-  { n:'FastAPI', cat:'Backend', a:['fastapi','fast api'] },
-  { n:'Flask', cat:'Backend', a:['flask'] },
-  { n:'Spring Boot', cat:'Backend', a:['spring boot','springboot','spring framework'] },
-  { n:'ASP.NET Core', cat:'Backend', a:['asp.net','.net core','dotnet'] },
-  { n:'REST APIs', cat:'Backend', a:['rest api','rest apis','restful','rest'] },
-  { n:'Microservices', cat:'Backend', a:['microservices','microservice architecture'] },
-  { n:'OAuth/JWT Auth', cat:'Security', a:['oauth','jwt','sso','authentication','oidc'] },
-  { n:'System Design', cat:'Engineering', a:['system design','distributed systems','scalability','high availability'] },
-  { n:'Data Structures & Algorithms', cat:'Engineering', a:['dsa','data structures','algorithms','leetcode'] },
-  { n:'OOP', cat:'Engineering', a:['oop','object-oriented','object oriented'] },
-  // Databases
-  { n:'PostgreSQL', cat:'Databases', a:['postgresql','postgres','psql'] },
-  { n:'MySQL', cat:'Databases', a:['mysql','mariadb'] },
-  { n:'MongoDB', cat:'Databases', a:['mongodb','mongo','mongoose'] },
-  { n:'Redis', cat:'Databases', a:['redis','caching'] },
-  { n:'Firebase', cat:'Cloud', a:['firebase','firestore'] },
-  { n:'Supabase', cat:'Cloud', a:['supabase'] },
-  { n:'Elasticsearch', cat:'Databases', a:['elasticsearch','elastic search','opensearch'] },
-  { n:'DynamoDB', cat:'Databases', a:['dynamodb','dynamo db'] },
-  { n:'Prisma/ORM', cat:'Databases', a:['prisma','sequelize','typeorm','sqlalchemy','hibernate'] },
-  // Cloud & DevOps
-  { n:'AWS', cat:'Cloud', a:['aws','amazon web services','ec2','s3','lambda','rds'] },
-  { n:'Azure', cat:'Cloud', a:['azure','microsoft azure'] },
-  { n:'GCP', cat:'Cloud', a:['gcp','google cloud','cloud run','bigquery'] },
-  { n:'Docker', cat:'DevOps', a:['docker','containerization','containers'] },
-  { n:'Kubernetes', cat:'DevOps', a:['kubernetes','k8s','helm'] },
-  { n:'CI/CD', cat:'DevOps', a:['ci/cd','cicd','github actions','jenkins','gitlab ci','circleci'] },
-  { n:'Terraform', cat:'DevOps', a:['terraform','iac','infrastructure as code'] },
-  { n:'Linux', cat:'DevOps', a:['linux','unix','bash','shell scripting'] },
-  { n:'Git', cat:'Tools', a:['git','github','gitlab','bitbucket'] },
-  { n:'Nginx', cat:'DevOps', a:['nginx','reverse proxy','load balancer'] },
-  { n:'Observability', cat:'DevOps', a:['prometheus','grafana','datadog','sentry','opentelemetry','observability'] },
-  { n:'Kafka', cat:'Backend', a:['kafka','rabbitmq','message queue','pubsub'] },
-  // Mobile
-  { n:'React Native', cat:'Mobile', a:['react native'] },
-  { n:'Flutter', cat:'Mobile', a:['flutter','dart'] },
-  { n:'Android', cat:'Mobile', a:['android','jetpack compose'] },
-  { n:'iOS', cat:'Mobile', a:['ios','xcode'] },
-  // Data / AI / ML
-  { n:'Machine Learning', cat:'AI & Data', a:['machine learning','ml','scikit-learn','sklearn','xgboost'] },
-  { n:'Deep Learning', cat:'AI & Data', a:['deep learning','neural networks','cnn','rnn','transformers'] },
-  { n:'PyTorch', cat:'AI & Data', a:['pytorch','torch'] },
-  { n:'TensorFlow', cat:'AI & Data', a:['tensorflow','keras'] },
-  { n:'LLMs / GenAI', cat:'AI & Data', a:['llm','llms','genai','generative ai','rag','langchain','openai','gemini api'] },
-  { n:'NLP', cat:'AI & Data', a:['nlp','natural language processing','hugging face','spacy'] },
-  { n:'Computer Vision', cat:'AI & Data', a:['computer vision','opencv','mediapipe','yolo'] },
-  { n:'Pandas', cat:'AI & Data', a:['pandas','numpy'] },
-  { n:'Data Visualization', cat:'AI & Data', a:['power bi','powerbi','tableau','looker','matplotlib','plotly'] },
-  { n:'Apache Spark', cat:'AI & Data', a:['spark','pyspark','hadoop','airflow','dbt','etl'] },
-  { n:'Statistics', cat:'AI & Data', a:['statistics','statistical analysis','a/b testing','hypothesis testing','probability'] },
-  { n:'Excel', cat:'Business', a:['excel','spreadsheets','pivot tables','vlookup'] },
-  // Testing & QA
-  { n:'Jest / Vitest', cat:'QA', a:['jest','vitest','mocha','unit testing'] },
-  { n:'Playwright / Cypress', cat:'QA', a:['playwright','cypress','selenium','e2e testing','automation testing'] },
-  { n:'Postman', cat:'QA', a:['postman','swagger','openapi','api testing'] },
-  // Security
-  { n:'Cybersecurity', cat:'Security', a:['cybersecurity','owasp','penetration testing','siem','soc','iam','devsecops'] },
-  // Product / Design / Business / Marketing / Finance / HR
-  { n:'Figma', cat:'Design', a:['figma','ui/ux','ux design','wireframing','prototyping','design systems'] },
-  { n:'Product Management', cat:'Product', a:['product management','product roadmap','prd','user stories','okrs','kpis'] },
-  { n:'Agile / Scrum', cat:'Process', a:['agile','scrum','kanban','jira','confluence','sprint planning'] },
-  { n:'SEO / Content', cat:'Marketing', a:['seo','sem','google analytics','content marketing','copywriting'] },
-  { n:'Digital Marketing', cat:'Marketing', a:['digital marketing','social media','paid ads','meta ads','google ads','crm','hubspot'] },
-  { n:'Sales / B2B', cat:'Business', a:['b2b sales','cold outreach','salesforce','lead generation','account management'] },
-  { n:'Financial Analysis', cat:'Finance', a:['financial modeling','financial analysis','accounting','tally','gaap','budgeting','forecasting'] },
-  { n:'Talent Acquisition / HR', cat:'HR', a:['recruitment','talent acquisition','onboarding','hrms','employee engagement'] },
-  { n:'Customer Success', cat:'Business', a:['customer success','customer support','zendesk','intercom','sla'] },
-  { n:'Communication', cat:'Soft Skills', a:['communication','stakeholder management','presentation','cross-functional','collaboration'] },
-  { n:'Problem Solving', cat:'Soft Skills', a:['problem solving','analytical thinking','debugging','troubleshooting'] },
-  { n:'Leadership', cat:'Soft Skills', a:['leadership','mentoring','code review','team management','ownership'] }
+// ===== v8.0 CAREER INTELLIGENCE & JOB PREPARATION PLATFORM =====
+const APPLICATION_STAGES = [
+  { id:'interested', l:'Interested' },
+  { id:'saved', l:'Saved' },
+  { id:'resume_prepared', l:'Resume Prepared' },
+  { id:'applied', l:'Applied' },
+  { id:'assessment', l:'Assessment' },
+  { id:'interview_scheduled', l:'Interview Scheduled' },
+  { id:'interview_completed', l:'Interview Completed' },
+  { id:'offer_received', l:'Offer Received' },
+  { id:'rejected', l:'Rejected' },
+  { id:'closed', l:'Closed' }
 ];
+const SKILL_ROADMAP_STATUSES = [
+  { id:'not_started', l:'Not Started' },
+  { id:'learning', l:'Learning' },
+  { id:'practicing', l:'Practicing' },
+  { id:'completed', l:'Completed' },
+  { id:'interview_ready', l:'Interview Ready' }
+];
+const RESUME_SECTION_DEFS = [
+  { k:'summary', l:'Professional Summary' },
+  { k:'education', l:'Education' },
+  { k:'experience', l:'Work Experience' },
+  { k:'internships', l:'Internship Experience' },
+  { k:'skills', l:'Technical Skills' },
+  { k:'coreCompetencies', l:'Core Competencies' },
+  { k:'projects', l:'Projects' },
+  { k:'research', l:'Research Papers' },
+  { k:'certs', l:'Certifications' },
+  { k:'achievements', l:'Achievements' },
+  { k:'leadership', l:'Leadership Experience' },
+  { k:'coursework', l:'Relevant Coursework' },
+  { k:'languages', l:'Languages' }
+];
+
+const SKILL_TAXONOMY = [
+  { n:'JavaScript', cat:'Technical', a:['javascript','js','ecmascript','es6'] },
+  { n:'TypeScript', cat:'Technical', a:['typescript','ts'] },
+  { n:'Python', cat:'Technical', a:['python','python3','py'] },
+  { n:'Java', cat:'Technical', a:['java','core java','j2ee'] },
+  { n:'C++', cat:'Technical', a:['c++','cpp'] },
+  { n:'C#', cat:'Technical', a:['c#','csharp'] },
+  { n:'Go', cat:'Technical', a:['golang','go lang'] },
+  { n:'Rust', cat:'Technical', a:['rust','rustlang'] },
+  { n:'PHP', cat:'Technical', a:['php','laravel'] },
+  { n:'Ruby', cat:'Technical', a:['ruby','ruby on rails','rails'] },
+  { n:'Kotlin', cat:'Technical', a:['kotlin'] },
+  { n:'Swift', cat:'Technical', a:['swift','swiftui'] },
+  { n:'SQL', cat:'Tools', a:['sql','t-sql','pl/sql'] },
+  { n:'HTML', cat:'Technical', a:['html','html5'] },
+  { n:'CSS', cat:'Technical', a:['css','css3','scss','sass'] },
+  { n:'React', cat:'Technical', a:['react','reactjs','react.js'] },
+  { n:'Next.js', cat:'Technical', a:['next.js','nextjs'] },
+  { n:'Vue.js', cat:'Technical', a:['vue','vue.js','vuejs','nuxt'] },
+  { n:'Angular', cat:'Technical', a:['angular','angularjs'] },
+  { n:'Tailwind CSS', cat:'Tools', a:['tailwind','tailwindcss'] },
+  { n:'Redux', cat:'Tools', a:['redux','rtk','zustand'] },
+  { n:'Webpack/Vite', cat:'Tools', a:['webpack','vite','rollup','esbuild'] },
+  { n:'GraphQL', cat:'Technical', a:['graphql','apollo'] },
+  { n:'WebSockets', cat:'Technical', a:['websocket','websockets','socket.io'] },
+  { n:'Accessibility (a11y)', cat:'Technical', a:['accessibility','a11y','wcag','aria'] },
+  { n:'Node.js', cat:'Technical', a:['node.js','nodejs','node js'] },
+  { n:'Express.js', cat:'Technical', a:['express','express.js','expressjs'] },
+  { n:'NestJS', cat:'Technical', a:['nestjs','nest.js'] },
+  { n:'Django', cat:'Technical', a:['django','drf'] },
+  { n:'FastAPI', cat:'Technical', a:['fastapi','fast api'] },
+  { n:'Flask', cat:'Technical', a:['flask'] },
+  { n:'Spring Boot', cat:'Technical', a:['spring boot','springboot'] },
+  { n:'ASP.NET Core', cat:'Technical', a:['asp.net','.net core','dotnet'] },
+  { n:'REST APIs', cat:'Technical', a:['rest api','rest apis','restful','rest'] },
+  { n:'Microservices', cat:'Technical', a:['microservices','microservice'] },
+  { n:'OAuth/JWT', cat:'Technical', a:['oauth','jwt','sso','oidc'] },
+  { n:'System Design', cat:'Technical', a:['system design','distributed systems','scalability'] },
+  { n:'Data Structures & Algorithms', cat:'Technical', a:['dsa','data structures','algorithms','leetcode'] },
+  { n:'OOP', cat:'Technical', a:['oop','object-oriented'] },
+  { n:'PostgreSQL', cat:'Tools', a:['postgresql','postgres','psql'] },
+  { n:'MySQL', cat:'Tools', a:['mysql','mariadb'] },
+  { n:'MongoDB', cat:'Tools', a:['mongodb','mongo','mongoose'] },
+  { n:'Redis', cat:'Tools', a:['redis','caching'] },
+  { n:'Firebase', cat:'Tools', a:['firebase','firestore'] },
+  { n:'Supabase', cat:'Tools', a:['supabase'] },
+  { n:'Elasticsearch', cat:'Tools', a:['elasticsearch','opensearch'] },
+  { n:'AWS', cat:'Tools', a:['aws','amazon web services','ec2','s3','lambda'] },
+  { n:'Azure', cat:'Tools', a:['azure','microsoft azure'] },
+  { n:'GCP', cat:'Tools', a:['gcp','google cloud','cloud run','bigquery'] },
+  { n:'Docker', cat:'Tools', a:['docker','containerization','containers'] },
+  { n:'Kubernetes', cat:'Tools', a:['kubernetes','k8s','helm'] },
+  { n:'CI/CD', cat:'Tools', a:['ci/cd','cicd','github actions','jenkins','gitlab ci'] },
+  { n:'Terraform', cat:'Tools', a:['terraform','iac'] },
+  { n:'Linux', cat:'Tools', a:['linux','unix','bash','shell scripting'] },
+  { n:'Git', cat:'Tools', a:['git','github','gitlab','bitbucket'] },
+  { n:'Kafka', cat:'Tools', a:['kafka','rabbitmq','message queue'] },
+  { n:'React Native', cat:'Technical', a:['react native'] },
+  { n:'Flutter', cat:'Technical', a:['flutter','dart'] },
+  { n:'Android', cat:'Technical', a:['android','jetpack compose'] },
+  { n:'iOS', cat:'Technical', a:['ios','xcode'] },
+  { n:'Machine Learning', cat:'Technical', a:['machine learning','ml','scikit-learn','sklearn','xgboost'] },
+  { n:'Deep Learning', cat:'Technical', a:['deep learning','neural networks','transformers'] },
+  { n:'PyTorch', cat:'Tools', a:['pytorch','torch'] },
+  { n:'TensorFlow', cat:'Tools', a:['tensorflow','keras'] },
+  { n:'LLMs / GenAI', cat:'Technical', a:['llm','llms','genai','generative ai','rag','langchain','gemini api','openai'] },
+  { n:'NLP', cat:'Technical', a:['nlp','natural language processing','hugging face','spacy'] },
+  { n:'Computer Vision', cat:'Technical', a:['computer vision','opencv','mediapipe','yolo'] },
+  { n:'Pandas/NumPy', cat:'Tools', a:['pandas','numpy'] },
+  { n:'Power BI / Tableau', cat:'Analytical', a:['power bi','powerbi','tableau','looker','data visualization'] },
+  { n:'Apache Spark / ETL', cat:'Tools', a:['spark','pyspark','airflow','dbt','etl'] },
+  { n:'Statistics / A-B Testing', cat:'Analytical', a:['statistics','a/b testing','hypothesis testing','probability','statistical analysis'] },
+  { n:'Excel', cat:'Analytical', a:['excel','pivot tables','vlookup','spreadsheets'] },
+  { n:'Financial Modeling', cat:'Analytical', a:['financial modeling','financial analysis','dcf','valuation','forecasting','budgeting'] },
+  { n:'Accounting / GAAP / Tally', cat:'Analytical', a:['accounting','gaap','tally','ifrs','taxation','audit','reconciliation'] },
+  { n:'Jest / Vitest', cat:'Tools', a:['jest','vitest','mocha','unit testing'] },
+  { n:'Playwright / Cypress', cat:'Tools', a:['playwright','cypress','selenium','e2e testing'] },
+  { n:'Postman / OpenAPI', cat:'Tools', a:['postman','swagger','openapi','api testing'] },
+  { n:'Cybersecurity / OWASP', cat:'Technical', a:['cybersecurity','owasp','penetration testing','siem','iam','devsecops'] },
+  { n:'Figma / UI-UX', cat:'Tools', a:['figma','ui/ux','ux design','wireframing','prototyping'] },
+  { n:'Product Management', cat:'Analytical', a:['product management','prd','roadmap','user stories','okrs','kpis'] },
+  { n:'Agile / Scrum / Jira', cat:'Tools', a:['agile','scrum','kanban','jira','confluence'] },
+  { n:'SEO / Analytics', cat:'Analytical', a:['seo','sem','google analytics','content marketing'] },
+  { n:'Digital Marketing', cat:'Analytical', a:['digital marketing','meta ads','google ads','hubspot','crm'] },
+  { n:'B2B Sales / Salesforce', cat:'Analytical', a:['b2b sales','salesforce','lead generation','account management'] },
+  { n:'HR / Talent Acquisition', cat:'Analytical', a:['recruitment','talent acquisition','onboarding','hrms'] },
+  { n:'Communication', cat:'Soft', a:['communication','verbal communication','written communication','presentation','articulation'] },
+  { n:'Stakeholder Management', cat:'Soft', a:['stakeholder management','cross-functional','client management'] },
+  { n:'Problem Solving', cat:'Soft', a:['problem solving','analytical thinking','debugging','troubleshooting'] },
+  { n:'Leadership', cat:'Soft', a:['leadership','mentoring','team management','ownership','code review'] },
+  { n:'Collaboration', cat:'Soft', a:['collaboration','teamwork','team player'] }
+];
+
+const CERT_PATTERNS = ['AWS Certified','Azure','GCP','Google Cloud','CFA','FRM','CPA','CA','PMP','Scrum Master','CKA','CCNA','ITIL','CompTIA','NISM','Six Sigma'];
 
 function extractCanonicalSkills(text) {
   const raw = String(text || '').toLowerCase();
   if (!raw.trim()) return [];
   const found = [];
   for (const sk of SKILL_TAXONOMY) {
-    let hit = false;
     for (const al of sk.a) {
       const escAl = al.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      const re = new RegExp(`(?:^|[^a-z0-9])${escAl}(?:$|[^a-z0-9])`, 'i');
-      if (re.test(raw)) { hit = true; break; }
+      if (new RegExp(`(?:^|[^a-z0-9])${escAl}(?:$|[^a-z0-9])`, 'i').test(raw)) {
+        found.push(sk.n);
+        break;
+      }
     }
-    if (hit) found.push(sk.n);
   }
   return found;
+}
+
+function getSkillMeta(name) {
+  return SKILL_TAXONOMY.find(s => s.n.toLowerCase() === String(name || '').toLowerCase()) || { n: name, cat: 'Technical' };
+}
+
+function loadCareerDbFromLocal() {
+  const saved = loadJSON('vl_v8_cdb', null);
+  if (saved && typeof saved === 'object') {
+    state.careerDb = {
+      ...state.careerDb,
+      ...saved,
+      profile: { ...state.careerDb.profile, ...(saved.profile || {}) },
+      trackedJobs: Array.isArray(saved.trackedJobs) ? saved.trackedJobs : [],
+      resumeVersions: Array.isArray(saved.resumeVersions) ? saved.resumeVersions : [],
+      skillProgress: saved.skillProgress && typeof saved.skillProgress === 'object' ? saved.skillProgress : {},
+      atsBoards: Array.isArray(saved.atsBoards) ? saved.atsBoards : [],
+      prepPlans: Array.isArray(saved.prepPlans) ? saved.prepPlans : []
+    };
+  }
+}
+
+async function initCareerDb() {
+  loadCareerDbFromLocal();
+  if (window.vaaniLensDesktop?.careerDbLoad) {
+    const r = await window.vaaniLensDesktop.careerDbLoad().catch(() => null);
+    if (r?.ok && r.db) {
+      state.careerDb = { ...state.careerDb, ...r.db };
+      saveJSON('vl_v8_cdb', state.careerDb);
+    }
+  }
+  if (window.vaaniLensDesktop?.jobsSources) {
+    const sr = await window.vaaniLensDesktop.jobsSources().catch(() => null);
+    if (sr?.ok) {
+      state.jobsSourceCatalog = sr.catalog || [];
+      state.jobsAdzunaConfigured = !!sr.adzunaConfigured;
+    }
+  }
+  state.careerDbLoaded = true;
+}
+
+function persistCareerDb(patch = {}) {
+  state.careerDb = { ...state.careerDb, ...patch };
+  saveJSON('vl_v8_cdb', state.careerDb);
+  if (window.vaaniLensDesktop?.careerDbSave) {
+    window.vaaniLensDesktop.careerDbSave(state.careerDb).catch(() => {});
+  }
+}
+
+function analyzeJobDescription(job) {
+  const text = String(job?.jdText || '').trim();
+  const lines = text.split(/\r?\n/).map(l => l.replace(/^[•\-*\u2022]\s*/, '').trim()).filter(Boolean);
+  const fullForSkills = `${job?.title || ''}\n${text}\n${(job?.tags || []).join(' ')}`;
+
+  let sec = 'main';
+  const reqLines = [], prefLines = [], respLines = [], qualLines = [];
+  for (const l of lines) {
+    const low = l.toLowerCase();
+    if (/^(nice to have|preferred|bonus|good to have|plus|optional)/i.test(low)) { sec = 'pref'; continue; }
+    if (/^(responsibilit|what you'?ll do|role overview|key duties|your impact)/i.test(low)) { sec = 'resp'; continue; }
+    if (/^(requirements?|qualifications?|what we'?re looking for|must have|skills required|eligibility)/i.test(low)) { sec = 'req'; continue; }
+    if (sec === 'pref' && l.length > 10 && prefLines.length < 10) prefLines.push(l);
+    else if (sec === 'resp' && l.length > 14 && respLines.length < 10) respLines.push(l);
+    else if (sec === 'req' && l.length > 10 && reqLines.length < 12) reqLines.push(l);
+    if (/\b(b\.?tech|b\.?e\.?|b\.?sc|bca|m\.?tech|mca|mba|b\.?com|bachelor|master|degree|graduate|diploma)\b/i.test(l) && qualLines.length < 5) qualLines.push(l);
+  }
+
+  const allSkills = extractCanonicalSkills(fullForSkills);
+  const prefBlob = prefLines.join(' ').toLowerCase();
+  const mandatorySkills = [], preferredSkills = [], financialSkills = [], tools = [], softSkills = [];
+  for (const sk of allSkills) {
+    const meta = getSkillMeta(sk);
+    const inPref = prefBlob && prefBlob.includes(sk.toLowerCase().split(/[ /]/)[0]);
+    if (meta.cat === 'Soft') softSkills.push(sk);
+    else if (meta.cat === 'Analytical') financialSkills.push(sk);
+    else if (meta.cat === 'Tools') tools.push(sk);
+    if (meta.cat !== 'Soft') {
+      if (inPref) preferredSkills.push(sk);
+      else mandatorySkills.push(sk);
+    }
+  }
+
+  const certs = CERT_PATTERNS.filter(c => new RegExp(`\\b${c.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}\\b`, 'i').test(text));
+  const expM = text.match(/(\d{1,2})\s*(?:\+|to|-|–)\s*(\d{1,2})?\s*years?(?:\s+of)?\s+(?:experience|exp)/i);
+  const expMin = expM ? Number(expM[1]) : (/\b(fresher|intern|graduate|entry[\s-]?level)\b/i.test(text) ? 0 : null);
+  const expReq = expM ? (expM[2] ? `${expM[1]}–${expM[2]} years` : `${expM[1]}+ years`) : (job?.experienceText || '');
+
+  const missingSections = [];
+  if (text.length < 180) missingSections.push('Full Job Description text unavailable');
+  if (!respLines.length) missingSections.push('Explicit Responsibilities section');
+  if (!qualLines.length) missingSections.push('Explicit Degree/Qualification requirement');
+  if (!expReq) missingSections.push('Years of experience');
+  if (!certs.length) missingSections.push('Certifications (none mentioned)');
+
+  return {
+    title: job?.title || 'Unknown Role',
+    company: job?.company || 'Unknown Company',
+    responsibilities: respLines.slice(0, 6),
+    requiredQuals: qualLines.slice(0, 4),
+    mandatorySkills,
+    preferredSkills,
+    financialSkills,
+    tools,
+    softSkills,
+    certifications: certs,
+    experienceReq: expReq,
+    experienceMinYears: expMin,
+    communicationReq: softSkills.includes('Communication') || /communication|stakeholder|presentation/i.test(text),
+    missingSections,
+    allSkills,
+    completeness: text.length >= 400 ? 'Complete' : (text.length >= 160 ? 'Partial' : 'Minimal')
+  };
 }
 
 function getActiveResumeTextForMatch() {
@@ -5614,109 +5823,208 @@ function getActiveResumeTextForMatch() {
   return String(state.resume?.rawText || '').trim();
 }
 
-function matchResumeWithJd(resumeText, jdText, jobTags = []) {
-  const combinedJd = `${jdText || ''}\n${(Array.isArray(jobTags) ? jobTags.join(' ') : '')}`;
-  const jdSkills = extractCanonicalSkills(combinedJd);
-  const resSkills = extractCanonicalSkills(resumeText || '');
+function matchResumeWithJd(resumeText, jdText, jobTags = [], jobObj = null) {
+  const jdStruct = analyzeJobDescription(jobObj || { jdText, tags: jobTags, title: '' });
+  const rText = String(resumeText || '').trim();
+  const rLow = rText.toLowerCase();
+  const resSkills = extractCanonicalSkills(rText);
   const resSet = new Set(resSkills.map(s => s.toLowerCase()));
-  const matched = [];
-  const missing = [];
-  for (const sk of jdSkills) {
+  const verifiedRoadmapSet = new Set(
+    Object.entries(state.careerDb?.skillProgress || {})
+      .filter(([, st]) => st === 'completed' || st === 'interview_ready')
+      .map(([k]) => k.toLowerCase())
+  );
+
+  const matched = [], partiallyMatched = [], missingMandatory = [], missingPreferred = [];
+  for (const sk of jdStruct.mandatorySkills) {
     if (resSet.has(sk.toLowerCase())) matched.push(sk);
-    else missing.push(sk);
+    else if (verifiedRoadmapSet.has(sk.toLowerCase())) partiallyMatched.push(sk);
+    else missingMandatory.push(sk);
   }
-  const jdSet = new Set(jdSkills.map(s => s.toLowerCase()));
+  for (const sk of jdStruct.preferredSkills) {
+    if (resSet.has(sk.toLowerCase())) matched.push(sk);
+    else if (verifiedRoadmapSet.has(sk.toLowerCase())) partiallyMatched.push(sk);
+    else missingPreferred.push(sk);
+  }
+  const missing = [...missingMandatory, ...missingPreferred];
+  const jdSet = new Set([...jdStruct.mandatorySkills, ...jdStruct.preferredSkills].map(s => s.toLowerCase()));
   const bonus = resSkills.filter(s => !jdSet.has(s.toLowerCase())).slice(0, 12);
 
-  // Secondary word-overlap check so non-tech JDs also score sensibly
-  const stop = new Set(['with','that','this','from','will','have','your','about','their','which','into','more','team','work','role','experience','years','required','preferred','skills','ability','strong','good','looking','join','company']);
-  const jdToks = [...new Set((combinedJd.toLowerCase().match(/[a-z]{4,}/g) || []).filter(w => !stop.has(w)))].slice(0, 60);
-  const resLow = String(resumeText || '').toLowerCase();
-  const tokHits = jdToks.filter(w => resLow.includes(w)).length;
-  const kwPct = jdToks.length ? Math.round((tokHits / jdToks.length) * 100) : 0;
+  const mandTotal = jdStruct.mandatorySkills.length;
+  const prefTotal = jdStruct.preferredSkills.length;
+  const mandHit = jdStruct.mandatorySkills.filter(s => resSet.has(s.toLowerCase())).length +
+    0.5 * jdStruct.mandatorySkills.filter(s => verifiedRoadmapSet.has(s.toLowerCase()) && !resSet.has(s.toLowerCase())).length;
+  const prefHit = jdStruct.preferredSkills.filter(s => resSet.has(s.toLowerCase())).length;
+  const skillsScore = (mandTotal + prefTotal) > 0
+    ? Math.round(((mandHit * 1.5 + prefHit * 0.7) / (mandTotal * 1.5 + prefTotal * 0.7)) * 100)
+    : (rText ? 50 : 0);
 
-  let score = 0;
-  if (!String(resumeText || '').trim()) {
-    score = 0;
-  } else if (jdSkills.length >= 2) {
-    const skPct = (matched.length / jdSkills.length) * 100;
-    score = Math.round(skPct * 0.78 + kwPct * 0.22);
-  } else {
-    score = Math.min(95, kwPct + 15);
-  }
-  score = Math.max(0, Math.min(100, score));
+  const userExp = Number(state.careerDb?.profile?.yearsExp || 0);
+  const expScore = !rText ? 0
+    : jdStruct.experienceMinYears === null ? 65
+    : userExp >= jdStruct.experienceMinYears ? 95
+    : jdStruct.experienceMinYears <= 1 ? 80
+    : Math.max(25, Math.round((userExp / jdStruct.experienceMinYears) * 85));
+
+  const eduBlob = `${rLow} ${state.careerDb?.profile?.degree || ''} ${state.careerDb?.profile?.specialization || ''}`.toLowerCase();
+  const hasDegree = /\b(b\.?tech|b\.?e\.?|b\.?sc|bca|m\.?tech|mca|mba|b\.?com|bachelor|master|graduate)\b/i.test(eduBlob);
+  const eduScore = !rText ? 0 : (jdStruct.requiredQuals.length ? (hasDegree ? 90 : 35) : (hasDegree ? 85 : 55));
+
+  const stop = new Set(['with','that','this','from','will','have','your','about','their','which','into','more','team','work','role','experience','years','required','preferred','skills','ability','strong','good','looking','join','company']);
+  const jdToks = [...new Set((String(jdText || '').toLowerCase().match(/[a-z]{4,}/g) || []).filter(w => !stop.has(w)))].slice(0, 60);
+  const kwHits = jdToks.filter(w => rLow.includes(w)).length;
+  const respScore = jdToks.length ? Math.round((kwHits / jdToks.length) * 100) : (rText ? 50 : 0);
+
+  const certHits = jdStruct.certifications.filter(c => rLow.includes(c.toLowerCase())).length;
+  const certScore = !rText ? 0 : (jdStruct.certifications.length ? Math.round((certHits / jdStruct.certifications.length) * 100) : 70);
+
+  const score = !rText ? 0 : Math.max(0, Math.min(100, Math.round(
+    skillsScore * 0.45 + expScore * 0.20 + eduScore * 0.15 + respScore * 0.15 + certScore * 0.05
+  )));
+
   return {
     score,
-    hasResume: String(resumeText || '').trim().length >= 30,
-    jdSkills,
+    hasResume: rText.length >= 30,
+    jdSkills: [...jdStruct.mandatorySkills, ...jdStruct.preferredSkills],
     resSkills,
     matched,
+    partiallyMatched,
     missing,
+    missingMandatory,
+    missingPreferred,
     bonus,
+    jdStruct,
     breakdown: {
       requiredFound: matched.length,
-      requiredTotal: jdSkills.length,
-      keywordOverlap: kwPct
+      requiredTotal: mandTotal + prefTotal,
+      keywordOverlap: respScore,
+      weights: [
+        { label:'Skills (45%)', val: skillsScore, note:`${mandHit.toFixed(0)}/${mandTotal} mandatory, ${prefHit}/${prefTotal} preferred` },
+        { label:'Experience (20%)', val: expScore, note: jdStruct.experienceReq ? `JD asks ${jdStruct.experienceReq}` : 'Not stated in JD' },
+        { label:'Education (15%)', val: eduScore, note: hasDegree ? 'Degree detected' : 'Add degree to profile/CV' },
+        { label:'Responsibilities (15%)', val: respScore, note:`${kwHits}/${jdToks.length} JD keywords` },
+        { label:'Certifications (5%)', val: certScore, note: jdStruct.certifications.length ? `${certHits}/${jdStruct.certifications.length} matched` : 'None required' }
+      ]
     }
   };
 }
 
+function buildSkillRoadmap(match) {
+  if (!match) return [];
+  const items = [];
+  const prog = state.careerDb?.skillProgress || {};
+  const addItem = (skill, priority) => {
+    const meta = getSkillMeta(skill);
+    const estHours = meta.cat === 'Technical' ? '12–20 hrs' : meta.cat === 'Analytical' ? '8–14 hrs' : '6–10 hrs';
+    items.push({
+      skill, priority, category: meta.cat, status: prog[skill] || 'not_started',
+      why: priority === 'Mandatory' ? `Listed as a core requirement in the ${match.jdStruct?.company || ''} JD.` : 'Listed as a preferred / bonus skill to stand out.',
+      exercise: `Practice explaining "${skill}" out loud in 60 seconds with 1 real trade-off example.`,
+      project: `Build a small portfolio demo combining ${skill} with ${match.matched[0] || 'your core stack'}.`,
+      certNote: /AWS|Azure|GCP|Kubernetes|Financial|Scrum/i.test(skill) ? `Optional recognized certification can strengthen credibility for ${skill}.` : 'Portfolio proof usually matters more than a paid certificate.',
+      estTime: estHours
+    });
+  };
+  (match.missingMandatory || []).forEach(s => addItem(s, 'Mandatory'));
+  (match.missingPreferred || []).forEach(s => addItem(s, 'Preferred'));
+  return items;
+}
+
+function generateInterviewPrepPlan(job, match, difficulty = 'intermediate') {
+  const title = job?.title || getRoleTitle();
+  const comp = job?.company || 'the company';
+  const topMatch = match?.matched?.[0] || 'your core skill';
+  const topMatch2 = match?.matched?.[1] || 'problem solving';
+  const topGap = match?.missingMandatory?.[0] || match?.missing?.[0] || 'an unfamiliar tool';
+  const topProj = state.resumeDraft?.projects?.[0]?.title || state.resume?.projects?.[0]?.title || 'your top project';
+  const isFin = /\b(finan|analyst|account|bank|audit|risk|invest|excel|model)/i.test(`${title} ${job?.jdText || ''}`);
+  const dTag = difficulty === 'expert' ? ' (with edge cases & scale)' : difficulty === 'advanced' ? ' (focus on trade-offs)' : '';
+
+  const qs = [
+    { cat:'HR Interview', q:`Tell me about yourself and why you are applying for the ${title} role at ${comp}.` },
+    { cat:'Technical', q:`Walk me through how you would architect a core workflow using ${topMatch}${dTag}.` },
+    { cat:'Role-Specific', q:`What are the top 3 day-to-day challenges a ${title} faces in the first 90 days?` },
+    { cat:'Resume-Based', q:`On "${topProj}", what was your exact personal contribution and one bug or limitation you fixed?` },
+    { cat:'JD-Based', q:`This ${comp} JD emphasizes ${topMatch} and ${topMatch2}. Give a concrete example where you combined them.` },
+    { cat:'Financial & Analytical', q: isFin ? 'Walk me through how you validate assumptions when building a financial or analytical model.' : `How would you measure ROI or business impact for a feature or initiative you build as ${title}?` },
+    { cat:'Situational', q:`Imagine a critical deadline slips 2 days before launch for ${comp}. What do you communicate and execute first?` },
+    { cat:'Behavioral', q:'Tell me about a time you disagreed with a teammate or manager. How did you reach a decision constructively?' },
+    { cat:'Case-Based', q:`Design a quick improvement plan if key user/team performance drops by 20% after a release${dTag}.` },
+    { cat:'Problem-Solving', q:'Describe the hardest technical or analytical blocker you solved recently and how you debugged it step by step.' },
+    { cat:'Communication', q:`Explain ${topMatch} in 45 seconds as if talking to a non-technical stakeholder.` },
+    { cat:'Industry Knowledge', q:`What recent trend or challenge matters most to companies like ${comp} right now?` },
+    { cat:'Missing Skills', q:`The JD lists ${topGap}. Be honest about your current level — how would you learn and apply it in your first 30 days?` },
+    { cat:'Company-Specific', q:`Based on this ${comp} job description, which part of the role excites you most and what question would you ask the hiring manager?` }
+  ];
+  return { id:'prep-'+Date.now(), jobId:job?.id||'', title, company:comp, difficulty, createdAt:new Date().toISOString(), questions:qs };
+}
+
 function getDefaultResumeDraft(kind = 'blank') {
+  const defaultSections = {
+    summary:true, education:true, experience:true, internships:false,
+    skills:true, coreCompetencies:false, projects:true, research:false,
+    certs:true, achievements:false, leadership:false, coursework:false, languages:false
+  };
   if (kind === 'sample') {
     return {
       fullName: 'Aarav Sharma',
-      headline: 'Full-Stack Software Engineer (React • Node.js • Python)',
+      headline: 'Software Engineer (React • Node.js • Python)',
       location: 'Noida, India',
       email: 'aarav.sharma@example.com',
       phone: '+91 98765 43210',
       linkedin: 'linkedin.com/in/aaravsharma',
       portfolio: 'github.com/aaravsharma',
-      summary: 'Final-year B.Tech Computer Science graduate focused on building fast, accessible full-stack web apps with React, Node.js, and PostgreSQL. Delivered 3 production-ready projects with measurable latency and UX gains.',
+      summary: 'Final-year B.Tech Computer Science graduate building fast, accessible full-stack web apps with React, Node.js, and PostgreSQL. Delivered 3 production projects with measurable latency and reliability gains.',
       skillGroups: [
         { label: 'Languages', items: 'JavaScript, TypeScript, Python, SQL, C++' },
-        { label: 'Frontend & Backend', items: 'React, Next.js, Node.js, Express.js, REST APIs, Tailwind CSS' },
-        { label: 'Databases & Tools', items: 'PostgreSQL, MongoDB, Git, Docker, Postman, Linux' }
+        { label: 'Frameworks & Backend', items: 'React, Next.js, Node.js, Express.js, REST APIs, Tailwind CSS' },
+        { label: 'Databases & Cloud', items: 'PostgreSQL, MongoDB, Git, Docker, Postman, Linux' }
       ],
-      experience: [
-        {
-          role: 'Software Engineering Intern',
-          company: 'TechNova Labs',
-          location: 'Remote',
-          dates: 'May 2026 – Jul 2026',
-          bullets: 'Built reusable React dashboard components that cut page load time by 32%.\nIntegrated REST APIs with Node.js & PostgreSQL supporting 5,000+ daily requests.\nWrote automated integration checks and reduced UI regression bugs by 40%.'
-        }
-      ],
-      projects: [
-        {
-          title: 'VaaniLens Interview Coach',
-          tech: 'Electron, JavaScript, WebRTC, Gemini API',
-          link: 'github.com/aaravsharma/vaanilens',
-          bullets: 'Developed real-time voice coaching app with live streaming transcription under 300ms latency.\nAdded local audio-energy and facial landmark cues to support confident interview practice.'
-        }
-      ],
-      education: [
-        {
-          degree: 'B.Tech in Computer Science & Engineering',
-          school: 'AKTU / Sample Engineering College',
-          year: '2023 – 2027',
-          grade: 'CGPA: 8.6 / 10'
-        }
-      ],
-      certs: 'AWS Cloud Practitioner Foundations (2026)\nWinner — Smart Campus Hackathon (Top 3 of 120 teams)'
+      coreCompetencies: 'System Design Fundamentals, Problem Solving, Cross-Functional Collaboration, API Integration',
+      experience: [{
+        role: 'Software Engineering Intern', company: 'TechNova Labs', location: 'Remote', dates: 'May 2026 – Jul 2026',
+        bullets: 'Built reusable React dashboard components that cut page load time by 32%.\nIntegrated REST APIs with Node.js & PostgreSQL supporting 5,000+ daily requests.'
+      }],
+      internships: [],
+      projects: [{
+        title: 'VaaniLens Career & Interview Coach', tech: 'Electron, JavaScript, Gemini API', link: 'github.com/aaravsharma/vaanilens',
+        bullets: 'Developed real-time voice coaching app with live streaming transcription under 300ms latency.\nAdded ATS resume-to-JD skill gap matching and tailored interview prep workflows.'
+      }],
+      research: '',
+      education: [{ degree: 'B.Tech in Computer Science & Engineering', school: 'Sample Engineering College', year: '2023 – 2027', grade: 'CGPA: 8.6 / 10' }],
+      certs: 'AWS Cloud Practitioner Foundations (2026)',
+      achievements: 'Winner — Smart Campus Hackathon (Top 3 of 120 teams)',
+      leadership: 'Technical Lead — College Coding Club (mentored 60+ juniors)',
+      coursework: 'Data Structures & Algorithms, Operating Systems, DBMS, Computer Networks',
+      languages: 'English (Fluent), Hindi (Native)',
+      enabledSections: { ...defaultSections, achievements: true, coursework: true }
     };
   }
   return {
-    fullName: '', headline: '', location: '', email: '', phone: '', linkedin: '', portfolio: '',
-    summary: '',
-    skillGroups: [
-      { label: 'Languages / Core', items: '' },
-      { label: 'Frameworks & Tools', items: '' },
-      { label: 'Databases / Cloud', items: '' }
-    ],
-    experience: [{ role:'', company:'', location:'', dates:'', bullets:'' }],
-    projects: [{ title:'', tech:'', link:'', bullets:'' }],
-    education: [{ degree:'', school:'', year:'', grade:'' }],
-    certs: ''
+    fullName:'', headline:'', location:'', email:'', phone:'', linkedin:'', portfolio:'',
+    summary:'',
+    skillGroups:[{ label:'Technical Skills', items:'' }, { label:'Tools & Cloud', items:'' }],
+    coreCompetencies:'',
+    experience:[{ role:'', company:'', location:'', dates:'', bullets:'' }],
+    internships:[],
+    projects:[{ title:'', tech:'', link:'', bullets:'' }],
+    research:'',
+    education:[{ degree:'', school:'', year:'', grade:'' }],
+    certs:'', achievements:'', leadership:'', coursework:'', languages:'',
+    enabledSections: defaultSections
+  };
+}
+
+function normalizeDraft(d) {
+  const base = getDefaultResumeDraft('blank');
+  return {
+    ...base, ...(d || {}),
+    enabledSections: { ...base.enabledSections, ...((d && d.enabledSections) || {}) },
+    skillGroups: Array.isArray(d?.skillGroups) && d.skillGroups.length ? d.skillGroups : base.skillGroups,
+    experience: Array.isArray(d?.experience) ? d.experience : base.experience,
+    internships: Array.isArray(d?.internships) ? d.internships : [],
+    projects: Array.isArray(d?.projects) ? d.projects : base.projects,
+    education: Array.isArray(d?.education) ? d.education : base.education,
   };
 }
 
@@ -5729,9 +6037,6 @@ function parseResumeToDraft(resumeObj) {
   const liM = raw.match(/(?:https?:\/\/)?(?:www\.)?linkedin\.com\/in\/[^\s,;)]+/i);
   const ghM = raw.match(/(?:https?:\/\/)?(?:www\.)?github\.com\/[^\s,;)]+/i);
   const skills = extractCanonicalSkills(raw);
-  const projects = (Array.isArray(resumeObj.projects) && resumeObj.projects.length)
-    ? resumeObj.projects.map(p => ({ title: p.title || '', tech: '', link: '', bullets: p.snippet || '' }))
-    : [{ title:'', tech:'', link:'', bullets:'' }];
   const draft = getDefaultResumeDraft('blank');
   draft.fullName = (resumeObj.candidateName && resumeObj.candidateName !== 'Candidate') ? resumeObj.candidateName : (lines[0] || '');
   draft.headline = getRoleTitle();
@@ -5739,84 +6044,77 @@ function parseResumeToDraft(resumeObj) {
   draft.phone = phoneM ? phoneM[0].trim() : '';
   draft.linkedin = liM ? liM[0] : '';
   draft.portfolio = ghM ? ghM[0] : '';
-  draft.summary = `Results-oriented ${getRoleTitle()} with hands-on experience in ${skills.slice(0, 6).join(', ') || 'modern tools and problem solving'}. Passionate about building reliable, high-impact solutions.`;
-  draft.skillGroups = [
-    { label: 'Core & Technical Skills', items: skills.join(', ') },
-    { label: 'Tools & Platforms', items: '' }
-  ];
-  draft.projects = projects;
+  draft.summary = `Results-oriented ${getRoleTitle()} with hands-on experience in ${skills.slice(0, 6).join(', ') || 'core technologies'}.`;
+  draft.skillGroups = [{ label:'Technical & Core Skills', items: skills.join(', ') }];
+  draft.projects = (Array.isArray(resumeObj.projects) && resumeObj.projects.length)
+    ? resumeObj.projects.map(p => ({ title: p.title || '', tech:'', link:'', bullets: p.snippet || '' }))
+    : [{ title:'', tech:'', link:'', bullets:'' }];
   return draft;
 }
 
-function resumeDraftToPlainText(d) {
-  if (!d) return '';
+function resumeDraftToPlainText(d0) {
+  const d = normalizeDraft(d0);
+  const en = d.enabledSections;
   const parts = [];
   if (d.fullName) parts.push(d.fullName);
   if (d.headline) parts.push(d.headline);
   parts.push([d.location, d.email, d.phone, d.linkedin, d.portfolio].filter(Boolean).join(' | '));
-  if (d.summary) parts.push('\nSUMMARY\n' + d.summary);
-  const sg = (d.skillGroups || []).filter(g => g.items?.trim()).map(g => `${g.label || 'Skills'}: ${g.items}`);
-  if (sg.length) parts.push('\nSKILLS\n' + sg.join('\n'));
-  const ex = (d.experience || []).filter(e => e.role?.trim() || e.company?.trim()).map(e =>
-    `${e.role}${e.company ? ' | ' + e.company : ''}${e.dates ? ' (' + e.dates + ')' : ''}\n${(e.bullets || '').split('\n').filter(Boolean).map(b => '• ' + b.replace(/^[•\-*]\s*/, '')).join('\n')}`
-  );
-  if (ex.length) parts.push('\nEXPERIENCE\n' + ex.join('\n\n'));
-  const pr = (d.projects || []).filter(p => p.title?.trim()).map(p =>
-    `${p.title}${p.tech ? ' | ' + p.tech : ''}${p.link ? ' — ' + p.link : ''}\n${(p.bullets || '').split('\n').filter(Boolean).map(b => '• ' + b.replace(/^[•\-*]\s*/, '')).join('\n')}`
-  );
-  if (pr.length) parts.push('\nPROJECTS\n' + pr.join('\n\n'));
-  const ed = (d.education || []).filter(e => e.degree?.trim() || e.school?.trim()).map(e =>
-    `${e.degree}${e.school ? ' — ' + e.school : ''}${e.year ? ' (' + e.year + ')' : ''}${e.grade ? ' | ' + e.grade : ''}`
-  );
-  if (ed.length) parts.push('\nEDUCATION\n' + ed.join('\n'));
-  if (d.certs?.trim()) parts.push('\nCERTIFICATIONS & ACHIEVEMENTS\n' + d.certs.trim());
+  if (en.summary && d.summary) parts.push('\nSUMMARY\n' + d.summary);
+  if (en.skills && d.skillGroups.some(g => g.items?.trim())) parts.push('\nSKILLS\n' + d.skillGroups.filter(g=>g.items?.trim()).map(g => `${g.label}: ${g.items}`).join('\n'));
+  if (en.coreCompetencies && d.coreCompetencies?.trim()) parts.push('\nCORE COMPETENCIES\n' + d.coreCompetencies);
+  const fmtExp = (arr, hdr) => {
+    const f = arr.filter(e => e.role?.trim() || e.company?.trim());
+    if (f.length) parts.push(`\n${hdr}\n` + f.map(e => `${e.role}${e.company?' | '+e.company:''}${e.dates?' ('+e.dates+')':''}\n${(e.bullets||'').split('\n').filter(Boolean).map(b=>'• '+b.replace(/^[•\-*]\s*/,'')).join('\n')}`).join('\n\n'));
+  };
+  if (en.experience) fmtExp(d.experience, 'WORK EXPERIENCE');
+  if (en.internships) fmtExp(d.internships, 'INTERNSHIP EXPERIENCE');
+  if (en.projects && d.projects.some(p => p.title?.trim())) parts.push('\nPROJECTS\n' + d.projects.filter(p=>p.title?.trim()).map(p => `${p.title}${p.tech?' | '+p.tech:''}${p.link?' — '+p.link:''}\n${(p.bullets||'').split('\n').filter(Boolean).map(b=>'• '+b.replace(/^[•\-*]\s*/,'')).join('\n')}`).join('\n\n'));
+  if (en.research && d.research?.trim()) parts.push('\nRESEARCH PAPERS\n' + d.research);
+  if (en.education && d.education.some(e => e.degree?.trim() || e.school?.trim())) parts.push('\nEDUCATION\n' + d.education.filter(e=>e.degree?.trim()||e.school?.trim()).map(e => `${e.degree}${e.school?' — '+e.school:''}${e.year?' ('+e.year+')':''}${e.grade?' | '+e.grade:''}`).join('\n'));
+  if (en.coursework && d.coursework?.trim()) parts.push('\nRELEVANT COURSEWORK\n' + d.coursework);
+  if (en.certs && d.certs?.trim()) parts.push('\nCERTIFICATIONS\n' + d.certs);
+  if (en.achievements && d.achievements?.trim()) parts.push('\nACHIEVEMENTS\n' + d.achievements);
+  if (en.leadership && d.leadership?.trim()) parts.push('\nLEADERSHIP\n' + d.leadership);
+  if (en.languages && d.languages?.trim()) parts.push('\nLANGUAGES\n' + d.languages);
   return parts.join('\n').trim();
 }
 
-function renderResumePaperInner(d) {
+function renderResumePaperInner(d0) {
+  const d = normalizeDraft(d0);
+  const en = d.enabledSections;
   const escT = (s) => esc(String(s || ''));
   const bulletsHtml = (txt) => {
     const ls = String(txt || '').split('\n').map(l => l.replace(/^[•\-*]\s*/, '').trim()).filter(Boolean);
     return ls.length ? `<ul class="rp-ul">${ls.map(l => `<li>${escT(l)}</li>`).join('')}</ul>` : '';
   };
   const contact = [d.location, d.email, d.phone, d.linkedin, d.portfolio].filter(Boolean).map(escT).join(' • ');
-  const exp = (d.experience || []).filter(e => e.role?.trim() || e.company?.trim());
-  const projs = (d.projects || []).filter(p => p.title?.trim());
-  const edu = (d.education || []).filter(e => e.degree?.trim() || e.school?.trim());
-  const sgs = (d.skillGroups || []).filter(g => g.items?.trim());
-  const certs = String(d.certs || '').split('\n').map(l => l.replace(/^[•\-*]\s*/, '').trim()).filter(Boolean);
+  const expBlock = (arr, title) => {
+    const f = arr.filter(e => e.role?.trim() || e.company?.trim());
+    return f.length ? `<div class="rp-h">${title}</div>${f.map(e => `<div class="rp-entry"><div class="rp-entry-top"><span>${escT(e.role)}${e.company?' — '+escT(e.company):''}</span><span>${escT(e.dates)}</span></div>${e.location?`<div class="rp-entry-sub"><span>${escT(e.location)}</span><span></span></div>`:''}${bulletsHtml(e.bullets)}</div>`).join('')}` : '';
+  };
   return `
     <div class="rp-head">
-      <div>
-        <h1 class="rp-name">${escT(d.fullName || 'Your Full Name')}</h1>
-        <div class="rp-role">${escT(d.headline || getRoleTitle())}</div>
-      </div>
+      <div><h1 class="rp-name">${escT(d.fullName || 'Your Full Name')}</h1><div class="rp-role">${escT(d.headline || getRoleTitle())}</div></div>
       <div class="rp-contact">${contact || 'City, India • email@example.com • +91 XXXXX XXXXX • LinkedIn • GitHub'}</div>
     </div>
-    ${d.summary?.trim() ? `<div class="rp-h">Professional Summary</div><p style="margin:0;color:#1f2937">${escT(d.summary)}</p>` : ''}
-    ${sgs.length ? `<div class="rp-h">Technical &amp; Core Skills</div>${sgs.map(g => `<div class="rp-skills-row"><strong>${escT(g.label || 'Skills')}:</strong> ${escT(g.items)}</div>`).join('')}` : ''}
-    ${exp.length ? `<div class="rp-h">Experience</div>${exp.map(e => `
-      <div class="rp-entry">
-        <div class="rp-entry-top"><span>${escT(e.role)}${e.company ? ' — ' + escT(e.company) : ''}</span><span>${escT(e.dates)}</span></div>
-        ${e.location ? `<div class="rp-entry-sub"><span>${escT(e.location)}</span><span></span></div>` : ''}
-        ${bulletsHtml(e.bullets)}
-      </div>`).join('')}` : ''}
-    ${projs.length ? `<div class="rp-h">Key Projects</div>${projs.map(p => `
-      <div class="rp-entry">
-        <div class="rp-entry-top"><span>${escT(p.title)}${p.tech ? ` <span style="font-weight:400;color:#475569">| ${escT(p.tech)}</span>` : ''}</span><span style="font-size:10px;font-weight:500;color:#0f766e">${escT(p.link)}</span></div>
-        ${bulletsHtml(p.bullets)}
-      </div>`).join('')}` : ''}
-    ${edu.length ? `<div class="rp-h">Education</div>${edu.map(e => `
-      <div class="rp-entry">
-        <div class="rp-entry-top"><span>${escT(e.degree)}</span><span>${escT(e.year)}</span></div>
-        <div class="rp-entry-sub"><span>${escT(e.school)}</span><span>${escT(e.grade)}</span></div>
-      </div>`).join('')}` : ''}
-    ${certs.length ? `<div class="rp-h">Certifications &amp; Achievements</div>${bulletsHtml(certs.join('\n'))}` : ''}
+    ${en.summary && d.summary?.trim() ? `<div class="rp-h">Professional Summary</div><p style="margin:0;color:#1f2937">${escT(d.summary)}</p>` : ''}
+    ${en.skills && d.skillGroups.some(g=>g.items?.trim()) ? `<div class="rp-h">Technical Skills</div>${d.skillGroups.filter(g=>g.items?.trim()).map(g=>`<div class="rp-skills-row"><strong>${escT(g.label||'Skills')}:</strong> ${escT(g.items)}</div>`).join('')}` : ''}
+    ${en.coreCompetencies && d.coreCompetencies?.trim() ? `<div class="rp-h">Core Competencies</div><p style="margin:0;color:#1f2937">${escT(d.coreCompetencies)}</p>` : ''}
+    ${en.experience ? expBlock(d.experience, 'Work Experience') : ''}
+    ${en.internships ? expBlock(d.internships, 'Internship Experience') : ''}
+    ${en.projects && d.projects.some(p=>p.title?.trim()) ? `<div class="rp-h">Projects</div>${d.projects.filter(p=>p.title?.trim()).map(p=>`<div class="rp-entry"><div class="rp-entry-top"><span>${escT(p.title)}${p.tech?` <span style="font-weight:400;color:#475569">| ${escT(p.tech)}</span>`:''}</span><span style="font-size:10px;font-weight:500;color:#0f766e">${escT(p.link)}</span></div>${bulletsHtml(p.bullets)}</div>`).join('')}` : ''}
+    ${en.research && d.research?.trim() ? `<div class="rp-h">Research Papers</div>${bulletsHtml(d.research)}` : ''}
+    ${en.education && d.education.some(e=>e.degree?.trim()||e.school?.trim()) ? `<div class="rp-h">Education</div>${d.education.filter(e=>e.degree?.trim()||e.school?.trim()).map(e=>`<div class="rp-entry"><div class="rp-entry-top"><span>${escT(e.degree)}</span><span>${escT(e.year)}</span></div><div class="rp-entry-sub"><span>${escT(e.school)}</span><span>${escT(e.grade)}</span></div></div>`).join('')}` : ''}
+    ${en.coursework && d.coursework?.trim() ? `<div class="rp-h">Relevant Coursework</div><p style="margin:0;color:#1f2937">${escT(d.coursework)}</p>` : ''}
+    ${en.certs && d.certs?.trim() ? `<div class="rp-h">Certifications</div>${bulletsHtml(d.certs)}` : ''}
+    ${en.achievements && d.achievements?.trim() ? `<div class="rp-h">Achievements</div>${bulletsHtml(d.achievements)}` : ''}
+    ${en.leadership && d.leadership?.trim() ? `<div class="rp-h">Leadership Experience</div>${bulletsHtml(d.leadership)}` : ''}
+    ${en.languages && d.languages?.trim() ? `<div class="rp-h">Languages</div><p style="margin:0;color:#1f2937">${escT(d.languages)}</p>` : ''}
   `;
 }
 
 function buildStandaloneResumeHtml(d, tpl = 'modern') {
-  const safeTpl = ['classic', 'modern', 'executive'].includes(tpl) ? tpl : 'modern';
+  const safeTpl = ['classic','modern','executive'].includes(tpl) ? tpl : 'modern';
   return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(d.fullName || 'Resume')} - ATS Resume</title><style>
     @page{size:A4;margin:14mm}
     body{margin:0;padding:0;background:#fff;color:#111827;font-family:${safeTpl==='classic'?'Georgia,"Times New Roman",serif':'Inter,Segoe UI,Arial,sans-serif'};font-size:10.5pt;line-height:1.42}
@@ -5834,9 +6132,10 @@ function buildStandaloneResumeHtml(d, tpl = 'modern') {
   </style></head><body>${renderResumePaperInner(d)}</body></html>`;
 }
 
-function evaluateAtsResume(d, targetJob = null) {
+function evaluateAtsResume(d0, targetJob = null) {
+  const d = normalizeDraft(d0);
   const txt = resumeDraftToPlainText(d);
-  const bullets = [...(d.experience || []), ...(d.projects || [])].map(x => x.bullets || '').join('\n').split('\n').filter(l => l.trim().length > 8);
+  const bullets = [...d.experience, ...d.internships, ...d.projects].map(x => x.bullets || '').join('\n').split('\n').filter(l => l.trim().length > 8);
   const hasMetrics = /\b\d+(?:\.\d+)?\s*(?:%|x|\+|ms|s|sec|users|requests|clients|hrs|hours|days|k|m|lpa|cr)\b/i.test(txt);
   const hasActionVerbs = /\b(built|developed|designed|led|implemented|reduced|increased|improved|automated|deployed|created|optimized|delivered|architected|managed|analyzed)\b/i.test(txt);
   const checks = [
@@ -5845,12 +6144,12 @@ function evaluateAtsResume(d, targetJob = null) {
     { ok: extractCanonicalSkills(txt).length >= 5, lbl: '5+ scannable skills listed' },
     { ok: hasActionVerbs, lbl: 'Strong action verbs used' },
     { ok: hasMetrics, lbl: 'Quantified impact metrics (%, numbers)' },
-    { ok: bullets.length >= 2 && txt.length >= 420 && txt.length <= 5200, lbl: 'Balanced 1-page ATS length' },
+    { ok: bullets.length >= 2 && txt.length >= 420 && txt.length <= 6000, lbl: 'Balanced ATS-friendly length' },
   ];
   let score = Math.round((checks.filter(c => c.ok).length / checks.length) * 100);
   if (targetJob?.jdText) {
-    const m = matchResumeWithJd(txt, targetJob.jdText, targetJob.tags || []);
-    checks.push({ ok: m.score >= 60, lbl: `Target JD keyword match (${m.score}%)` });
+    const m = matchResumeWithJd(txt, targetJob.jdText, targetJob.tags || [], targetJob);
+    checks.push({ ok: m.score >= 60, lbl: `Target JD Match (${m.score}%)` });
     score = Math.round(score * 0.6 + m.score * 0.4);
   }
   return { score, checks };
@@ -5866,19 +6165,19 @@ function buildPortalLinks(q, loc) {
   const qs = encodeURIComponent((q || getRoleTitle()).trim());
   const ls = encodeURIComponent((loc || 'India').trim());
   return [
-    { name: 'LinkedIn Jobs', url: `https://www.linkedin.com/jobs/search/?keywords=${qs}&location=${ls}` },
-    { name: 'Naukri', url: `https://www.naukri.com/${encodeURIComponent((q||getRoleTitle()).toLowerCase().replace(/[^a-z0-9]+/g,'-'))}-jobs` },
-    { name: 'Indeed India', url: `https://in.indeed.com/jobs?q=${qs}&l=${ls}` },
-    { name: 'Google Jobs', url: `https://www.google.com/search?q=${qs}+jobs+in+${ls}&ibp=htl;jobs` },
-    { name: 'Internshala', url: `https://internshala.com/internships/keywords-${qs}/` },
-    { name: 'Wellfound', url: `https://wellfound.com/jobs?q=${qs}` }
+    { name:'LinkedIn Jobs', url:`https://www.linkedin.com/jobs/search/?keywords=${qs}&location=${ls}` },
+    { name:'Naukri', url:`https://www.naukri.com/${encodeURIComponent((q||getRoleTitle()).toLowerCase().replace(/[^a-z0-9]+/g,'-'))}-jobs` },
+    { name:'Indeed India', url:`https://in.indeed.com/jobs?q=${qs}&l=${ls}` },
+    { name:'Foundit', url:`https://www.foundit.in/srp/results?query=${qs}&locations=${ls}` },
+    { name:'Glassdoor', url:`https://www.glassdoor.co.in/Job/jobs.htm?sc.keyword=${qs}` },
+    { name:'Google Jobs', url:`https://www.google.com/search?q=${qs}+jobs+in+${ls}&ibp=htl;jobs` },
+    { name:'Internshala', url:`https://internshala.com/internships/keywords-${qs}/` }
   ];
 }
 
 function ensureResumeDraft() {
-  if (!state.resumeDraft) {
-    state.resumeDraft = state.resume?.rawText ? parseResumeToDraft(state.resume) : getDefaultResumeDraft('blank');
-  }
+  if (!state.resumeDraft) state.resumeDraft = state.resume?.rawText ? parseResumeToDraft(state.resume) : getDefaultResumeDraft('blank');
+  state.resumeDraft = normalizeDraft(state.resumeDraft);
   return state.resumeDraft;
 }
 
@@ -5891,74 +6190,141 @@ function saveResumeDraft(syncToActive = false) {
     state.resume = parsed;
     saveJSON(LS.res, parsed);
     if (state.selectedJobId) {
-      const sel = state.jobsList.find(j => j.id === state.selectedJobId);
-      if (sel) state.selectedJobMatch = matchResumeWithJd(plain, sel.jdText, sel.tags || []);
+      const sel = getSelectedJob();
+      if (sel) {
+        state.selectedJobMatch = matchResumeWithJd(plain, sel.jdText, sel.tags || [], sel);
+        state.jobJdStruct = state.selectedJobMatch.jdStruct;
+      }
     }
   }
 }
 
 function getSelectedJob() {
-  return state.jobsList.find(j => j.id === state.selectedJobId) || null;
+  return state.jobsList.find(j => j.id === state.selectedJobId) || (state.careerDb?.trackedJobs || []).find(j => j.id === state.selectedJobId) || null;
+}
+
+function saveJobToTracker(job, stage = 'saved') {
+  if (!job) return;
+  const list = [...(state.careerDb.trackedJobs || [])];
+  const m = matchResumeWithJd(getActiveResumeTextForMatch(), job.jdText, job.tags || [], job);
+  const idx = list.findIndex(x => x.id === job.id || (x.applyUrl && job.applyUrl && x.applyUrl === job.applyUrl));
+  if (idx >= 0) {
+    list[idx] = { ...list[idx], stage, matchScore: m.score, updatedAt: new Date().toISOString() };
+  } else {
+    list.unshift({
+      id: job.id, title: job.title, company: job.company, location: job.location,
+      salary: job.salary || '', source: job.source || 'Web', vacancyStatus: job.vacancyStatus || 'listed',
+      applyUrl: job.applyUrl || '', postedAt: job.postedAt || '', jdText: String(job.jdText || '').slice(0, 6000),
+      tags: job.tags || [], matchScore: m.score, matchedSkills: m.matched, missingSkills: m.missing,
+      stage, notes: '', interviewDate: '', savedAt: new Date().toISOString(), updatedAt: new Date().toISOString()
+    });
+  }
+  persistCareerDb({ trackedJobs: list });
+}
+
+function vacBadgeHtml(status) {
+  if (status === 'verified_open') return '<span class="vac-pill verified_open">✓ Verified Open</span>';
+  if (status === 'potentially_expired') return '<span class="vac-pill potentially_expired">⚠ Possibly Expired</span>';
+  return '<span class="vac-pill listed">Listed (Unverified)</span>';
+}
+
+async function extractDocxTextBrowser(file) {
+  const buf = new Uint8Array(await file.arrayBuffer());
+  const dv = new DataView(buf.buffer);
+  let off = 0;
+  while (off + 30 < buf.length && dv.getUint32(off, true) === 0x04034b50) {
+    const method = dv.getUint16(off + 8, true);
+    const compSize = dv.getUint32(off + 18, true);
+    const nameLen = dv.getUint16(off + 26, true);
+    const extraLen = dv.getUint16(off + 28, true);
+    const name = new TextDecoder().decode(buf.subarray(off + 30, off + 30 + nameLen));
+    const dataStart = off + 30 + nameLen + extraLen;
+    if (name === 'word/document.xml') {
+      const slice = buf.subarray(dataStart, dataStart + compSize);
+      let xml = '';
+      if (method === 0) xml = new TextDecoder().decode(slice);
+      else if (method === 8 && typeof DecompressionStream !== 'undefined') {
+        const ds = new DecompressionStream('deflate-raw');
+        xml = await new Response(new Blob([slice]).stream().pipeThrough(ds)).text();
+      }
+      if (xml) return xml.replace(/<\/w:p>/g, '\n').replace(/<[^>]+>/g, ' ').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/[ \t]+/g,' ').replace(/\n{3,}/g,'\n\n').trim();
+    }
+    off = dataStart + compSize;
+  }
+  return '';
+}
+
+async function runRecommendedJobsSearch() {
+  const prof = state.careerDb.profile || {};
+  const skills = extractCanonicalSkills(getActiveResumeTextForMatch()).slice(0, 8).join(', ');
+  state.jobsQuery = getRoleTitle() || 'Software Engineer';
+  state.jobsLocation = (prof.preferredLocations && prof.preferredLocations[0]) ? prof.preferredLocations[0] : 'India';
+  state.jobsFilters.skills = skills;
+  state.jobsFilters.experienceLevel = prof.experienceLevel === 'fresher' ? 'fresher' : 'all';
+  await runLiveJobSearch();
 }
 
 async function runLiveJobSearch() {
   const q = (state.jobsQuery || getRoleTitle() || 'Software Engineer').trim();
-  const loc = (state.jobsLocation || '').trim();
-  state.jobsQuery = q;
-  state.jobsLoading = true;
-  state.jobsErr = '';
-  state.selectedJobAiTips = null;
+  const loc = (state.jobsLocation || 'India').trim();
+  const f = state.jobsFilters;
+  state.jobsQuery = q; state.jobsLocation = loc;
+  state.jobsLoading = true; state.jobsErr = ''; state.selectedJobAiTips = null;
   render();
   try {
     let res = null;
     if (window.vaaniLensDesktop?.jobsSearch) {
       res = await window.vaaniLensDesktop.jobsSearch({
-        query: q, location: loc, remoteOnly: !!state.jobsRemoteOnly,
-        useGeminiWeb: !!state.jobsUseGeminiWeb, limit: 30
+        query: q, location: loc, skills: f.skills || '',
+        workMode: f.workMode || 'all', jobType: f.jobType || 'all',
+        experienceLevel: f.experienceLevel || 'all', department: f.department || 'all',
+        companyFilter: f.companyFilter || '', postedDays: Number(f.postedDays || 0),
+        verifiedOnly: !!f.verifiedOnly, remoteOnly: !!state.jobsRemoteOnly,
+        useGeminiWeb: !!state.jobsUseGeminiWeb, limit: 40,
+        atsBoards: state.careerDb.atsBoards?.length ? state.careerDb.atsBoards : undefined
       });
     } else {
-      // Browser-mode fallback via CORS-friendly Remotive API
       const r = await fetch(`https://remotive.com/api/remote-jobs?search=${encodeURIComponent(q)}&limit=20`);
       const j = await r.json();
       res = {
         ok: true,
-        sources: [{ name: 'Remotive (Browser)', ok: true, count: (j?.jobs || []).length }],
+        sources: [{ name:'Remotive (Browser)', ok:true, count:(j?.jobs||[]).length }],
         jobs: (j?.jobs || []).map(it => ({
-          id: `remotive-${it.id}`, source: 'Remotive', title: it.title, company: it.company_name,
-          location: it.candidate_required_location || 'Remote', isRemote: true,
-          jobType: String(it.job_type || 'Full-time').replace(/_/g,' '), salary: it.salary || '',
-          tags: it.tags || [], applyUrl: it.url || '', postedAt: String(it.publication_date || '').slice(0,10),
-          jdText: String(it.description || '').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim().slice(0, 7500)
+          id:`remotive-${it.id}`, source:'Remotive', sourceType:'aggregator', isOfficialAts:false, vacancyStatus:'listed',
+          title:it.title, company:it.company_name, location:it.candidate_required_location||'Remote',
+          isRemote:true, workMode:'remote', jobType:String(it.job_type||'full_time'), salary:it.salary||'',
+          tags:it.tags||[], applyUrl:it.url||'', postedAt:String(it.publication_date||'').slice(0,10),
+          retrievedAt:new Date().toISOString(),
+          jdText:String(it.description||'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim().slice(0,8000)
         }))
       };
     }
-    if (!res?.ok) {
-      state.jobsErr = res?.error || 'Could not reach job boards right now. Check internet or paste a JD manually.';
-    } else {
-      state.jobsList = Array.isArray(res.jobs) ? res.jobs : [];
-      state.jobsSources = Array.isArray(res.sources) ? res.sources : [];
-      saveJSON(LS.jbs, state.jobsList.slice(0, 25));
-      if (state.jobsList.length) {
-        await selectJobById(state.jobsList[0].id, false);
-      } else {
-        state.selectedJobId = '';
-        state.selectedJobMatch = null;
+    if (!res?.ok) state.jobsErr = res?.error || 'Could not reach job sources right now.';
+    else {
+      const resTxt = getActiveResumeTextForMatch();
+      let list = Array.isArray(res.jobs) ? res.jobs : [];
+      if (Number(f.minMatch) > 0 && resTxt.length >= 30) {
+        list = list.filter(jb => matchResumeWithJd(resTxt, jb.jdText, jb.tags || [], jb).score >= Number(f.minMatch));
       }
+      state.jobsList = list;
+      state.jobsSources = Array.isArray(res.sources) ? res.sources : [];
+      state.jobsStats = { totalScanned: res.totalScanned||list.length, dupesRemoved: res.dupesRemoved||0, verifiedOpenCount: res.verifiedOpenCount||0, indiaCount: res.indiaCount||0, fetchedAt: res.fetchedAt||new Date().toISOString() };
+      saveJSON(LS.jbs, state.jobsList.slice(0, 30));
+      if (state.jobsList.length) await selectJobById(state.jobsList[0].id, false);
+      else { state.selectedJobId = ''; state.selectedJobMatch = null; state.jobJdStruct = null; }
     }
   } catch (err) {
     state.jobsErr = `Job search failed: ${err?.message || 'Check internet connection.'}`;
   } finally {
-    state.jobsLoading = false;
-    render();
+    state.jobsLoading = false; render();
   }
 }
 
 async function selectJobById(jobId, doRender = true) {
-  const job = state.jobsList.find(j => j.id === jobId);
+  const job = state.jobsList.find(j => j.id === jobId) || (state.careerDb.trackedJobs || []).find(j => j.id === jobId);
   if (!job) return;
   state.selectedJobId = job.id;
   state.selectedJobAiTips = null;
-  // Auto-fetch full JD from URL if API gave only a short snippet
   if ((!job.jdText || job.jdText.length < 220) && job.applyUrl && window.vaaniLensDesktop?.jobsFetchJd) {
     state.jobUrlLoading = true;
     if (doRender) render();
@@ -5966,481 +6332,532 @@ async function selectJobById(jobId, doRender = true) {
     state.jobUrlLoading = false;
     if (fetched?.ok && fetched.jdText) {
       job.jdText = fetched.jdText;
-      saveJSON(LS.jbs, state.jobsList.slice(0, 25));
+      if (fetched.vacancyStatus) job.vacancyStatus = fetched.vacancyStatus;
+      saveJSON(LS.jbs, state.jobsList.slice(0, 30));
     }
   }
-  const resText = getActiveResumeTextForMatch();
-  state.selectedJobMatch = matchResumeWithJd(resText, job.jdText, job.tags || []);
+  const m = matchResumeWithJd(getActiveResumeTextForMatch(), job.jdText, job.tags || [], job);
+  state.selectedJobMatch = m;
+  state.jobJdStruct = m.jdStruct;
+  state.activePrepPlan = generateInterviewPrepPlan(job, m, state.prepDifficulty);
   if (doRender) render();
+}
+
+async function verifySelectedJob() {
+  const job = getSelectedJob();
+  if (!job || !window.vaaniLensDesktop?.jobsVerify) return;
+  state.jobUrlLoading = true; state.jobsErr = ''; render();
+  const r = await window.vaaniLensDesktop.jobsVerify(job.applyUrl, !!job.isOfficialAts);
+  state.jobUrlLoading = false;
+  job.vacancyStatus = r.vacancyStatus || 'listed';
+  if (r.jdText && r.jdText.length > (job.jdText || '').length) job.jdText = r.jdText;
+  state.jobsErr = `Vacancy Check: ${r.note || job.vacancyStatus}`;
+  saveJSON(LS.jbs, state.jobsList.slice(0, 30));
+  const m = matchResumeWithJd(getActiveResumeTextForMatch(), job.jdText, job.tags || [], job);
+  state.selectedJobMatch = m; state.jobJdStruct = m.jdStruct;
+  render();
 }
 
 async function fetchJdFromCustomUrl() {
   const url = String(state.jobUrlInput || '').trim();
-  if (!url) { state.jobsErr = 'Paste a public job posting URL first.'; render(); return; }
-  if (!window.vaaniLensDesktop?.jobsFetchJd) {
-    state.jobsErr = 'URL auto-fetch runs in the VaaniLens Desktop App. In browser mode, click Paste JD below.';
-    render(); return;
-  }
+  if (!url) { state.jobsErr = 'Paste a public job URL first.'; render(); return; }
+  if (!window.vaaniLensDesktop?.jobsFetchJd) { state.jobsErr = 'URL auto-fetch runs in Desktop App — use Paste JD below.'; state.manualJdOpen = true; render(); return; }
   state.jobUrlLoading = true; state.jobsErr = ''; render();
   const r = await window.vaaniLensDesktop.jobsFetchJd(url);
   state.jobUrlLoading = false;
-  if (!r?.ok) {
-    state.jobsErr = r?.error || 'Could not extract JD from URL — use Paste JD below.';
-    state.manualJdOpen = true;
-    render(); return;
-  }
+  if (!r?.ok) { state.jobsErr = r?.error || 'Could not extract JD — paste manually below.'; state.manualJdOpen = true; render(); return; }
   const newJob = {
-    id: 'url-' + Date.now(),
-    source: 'Fetched URL',
+    id:'url-'+Date.now(), source:'Fetched URL', sourceType:'url_fetch', isOfficialAts:false,
+    vacancyStatus: r.vacancyStatus || 'listed',
     title: r.title || state.jobsQuery || getRoleTitle(),
     company: r.company || (()=>{ try { return new URL(url).hostname.replace(/^www\./,''); } catch { return 'Company'; } })(),
-    location: r.location || state.jobsLocation || 'See posting',
-    isRemote: /remote/i.test(`${r.location} ${r.jdText.slice(0,400)}`),
-    jobType: 'Full-time',
-    salary: '',
-    tags: [],
-    applyUrl: url,
-    postedAt: new Date().toISOString().slice(0, 10),
-    jdText: r.jdText
+    location: r.location || state.jobsLocation || 'India',
+    isRemote:/remote/i.test(`${r.location} ${r.jdText.slice(0,400)}`), workMode:'onsite', jobType:'full_time',
+    salary:'', tags:[], applyUrl:url, postedAt:r.postedAt||new Date().toISOString().slice(0,10), retrievedAt:new Date().toISOString(), jdText:r.jdText
   };
   state.jobsList = [newJob, ...state.jobsList.filter(j => j.applyUrl !== url)];
-  saveJSON(LS.jbs, state.jobsList.slice(0, 25));
+  saveJSON(LS.jbs, state.jobsList.slice(0, 30));
   state.jobUrlInput = '';
-  selectJobById(newJob.id, true);
+  await selectJobById(newJob.id, true);
 }
 
 function addManualJdJob() {
   const txt = String(state.manualJdText || '').trim();
-  if (txt.length < 40) { state.jobsErr = 'Paste a full Job Description (at least a few lines).'; render(); return; }
-  const firstLine = txt.split('\n')[0].trim().slice(0, 80);
+  if (txt.length < 40) { state.jobsErr = 'Paste at least a few lines of the Job Description.'; render(); return; }
   const newJob = {
-    id: 'manual-' + Date.now(),
-    source: 'Pasted JD',
-    title: state.jobsQuery || firstLine || getRoleTitle(),
-    company: 'Target Company',
-    location: state.jobsLocation || 'Custom',
-    isRemote: /remote|work from home|wfh/i.test(txt),
-    jobType: 'Full-time',
-    salary: '',
-    tags: [],
-    applyUrl: state.jobUrlInput || '',
-    postedAt: new Date().toISOString().slice(0, 10),
-    jdText: txt
+    id:'manual-'+Date.now(), source:'Pasted JD', sourceType:'manual', isOfficialAts:false, vacancyStatus:'listed',
+    title: state.jobsQuery || txt.split('\n')[0].trim().slice(0, 72) || getRoleTitle(),
+    company:'Target Company', location: state.jobsLocation || 'India',
+    isRemote:/remote|wfh/i.test(txt), workMode:/hybrid/i.test(txt)?'hybrid':(/remote|wfh/i.test(txt)?'remote':'onsite'),
+    jobType:'full_time', salary:'', tags:[], applyUrl:state.jobUrlInput||'', postedAt:new Date().toISOString().slice(0,10), retrievedAt:new Date().toISOString(), jdText:txt
   };
   state.jobsList = [newJob, ...state.jobsList];
-  saveJSON(LS.jbs, state.jobsList.slice(0, 25));
-  state.manualJdOpen = false;
-  state.manualJdText = '';
+  saveJSON(LS.jbs, state.jobsList.slice(0, 30));
+  state.manualJdOpen = false; state.manualJdText = '';
   selectJobById(newJob.id, true);
 }
 
 async function runDeepAiJobMatch() {
-  const job = getSelectedJob();
-  if (!job) return;
+  const job = getSelectedJob(); if (!job) return;
   if (!hasGeminiConfigured() || state.settings.localOnly) { openSettings(); return; }
   const resText = getActiveResumeTextForMatch();
-  if (!resText) { state.jobsErr = 'Upload or build your resume first so AI can compare it with this JD.'; render(); return; }
+  if (!resText) { state.jobsErr = 'Upload or create your resume first.'; render(); return; }
   state.selectedJobAiLoading = true; state.jobsErr = ''; render();
   const prompt = [
-    `Compare this candidate resume against the Job Description for "${job.title}" at "${job.company}".`,
-    'Return ONLY JSON with keys: matchSummary (2 sentences), extraMatched (array up to 6), extraMissing (array up to 6), tailoringTips (array of 3 concise honest resume tips), likelyQuestions (array of 3 realistic interview questions).',
-    'Never advise fabricating experience. Only suggest highlighting genuine projects/skills or learning gaps.',
+    `Compare this resume against the JD for "${job.title}" at "${job.company}". Never fabricate skills or inflate scores.`,
+    'Return ONLY JSON: { "matchSummary": "2 honest sentences", "extraMatched": [], "extraMissing": [], "tailoringTips": ["3 honest resume improvements"], "likelyQuestions": ["3 sharp interview questions"] }',
     `RESUME:\n${resText.slice(0, 3500)}`,
-    `JOB DESCRIPTION:\n${String(job.jdText || '').slice(0, 4000)}`
+    `JD:\n${String(job.jdText||'').slice(0, 4000)}`
   ].join('\n\n');
   try {
-    let parsed = null;
-    if (IS_DESKTOP_VAULT && window.vaaniLensDesktop?.geminiGenerate) {
-      const r = await window.vaaniLensDesktop.geminiGenerate({ parts: [{ text: prompt }], jsonMode: true, purpose: 'chat', timeoutMs: 25000 });
-      if (r?.ok && r.text) {
-        const m = r.text.match(/\{[\s\S]*\}/);
-        if (m) parsed = JSON.parse(m[0]);
-      }
-    }
-    state.selectedJobAiTips = parsed || { matchSummary: 'Could not parse AI tips — local skill matcher above is still accurate.', extraMatched: [], extraMissing: [], tailoringTips: [], likelyQuestions: [] };
-  } catch (err) {
-    state.jobsErr = `AI Match failed: ${err?.message || 'error'}`;
-  } finally {
-    state.selectedJobAiLoading = false;
-    render();
-  }
+    const r = await window.vaaniLensDesktop.geminiGenerate({ parts:[{ text:prompt }], jsonMode:true, purpose:'chat', timeoutMs:25000 });
+    const m = r?.text?.match(/\{[\s\S]*\}/);
+    state.selectedJobAiTips = m ? JSON.parse(m[0]) : null;
+  } catch (e) { state.jobsErr = `AI Match error: ${e?.message||'failed'}`; }
+  finally { state.selectedJobAiLoading = false; render(); }
 }
 
 async function assignJobToInterview(job) {
   if (!job) return;
-  // Auto-save any active unfinished interview so no recording is lost
   if (state.liveIvActive) await stopLiveInterviewSession(false);
   else if (state.turns.length) {
     completeSession._silent = true;
     try { completeSession(); } finally { completeSession._silent = false; }
   }
-  const resText = getActiveResumeTextForMatch();
-  const match = matchResumeWithJd(resText, job.jdText, job.tags || []);
-  // Ensure Resume Maker draft is synced into state.resume for Interview cross-questioning
-  if (state.resumeDraft && resumeDraftToPlainText(state.resumeDraft).length >= 80) {
-    saveResumeDraft(true);
-  }
+  const m = matchResumeWithJd(getActiveResumeTextForMatch(), job.jdText, job.tags || [], job);
+  if (state.resumeDraft && resumeDraftToPlainText(state.resumeDraft).length >= 80) saveResumeDraft(true);
   state.config.customRole = job.title;
   state.config.company = job.company;
+  state.config.difficulty = state.prepDifficulty === 'easy' ? 'supportive' : (state.prepDifficulty === 'expert' ? 'executive' : 'challenging');
   state.config.assignedJob = {
-    id: job.id,
-    title: job.title,
-    company: job.company,
-    location: job.location,
-    url: job.applyUrl || '',
-    source: job.source || 'Jobs',
-    jdText: String(job.jdText || '').slice(0, 6000),
-    matchScore: match.score,
-    matchedSkills: match.matched,
-    missingSkills: match.missing
+    id:job.id, title:job.title, company:job.company, location:job.location, url:job.applyUrl||'',
+    source:job.source||'Jobs', jdText:String(job.jdText||'').slice(0,6000),
+    matchScore:m.score, matchedSkills:m.matched, missingSkills:m.missing
   };
   saveJSON(LS.cfg, state.config);
+  saveJobToTracker(job, 'interview_scheduled');
   stopSpeak(); stopAudioEngine();
-  state.turns = []; state.lastTurn = null; state.convLog = []; state.tFinal = ''; state.tInterim = '';
-  state.question = null; state.loadingQ = true;
-  state.tab = 'interview';
-  window.scrollTo({ top: 0 });
-  render();
-  generateOfflineTurn([]).then(q => {
-    state.question = q; state.loadingQ = false; updateAvatarHud(); syncCallButtons(); speakAvatar(q);
-  }).catch(() => {
-    state.question = { reaction:'', text:`Tell me about your background and why you are excited for the ${job.title} role at ${job.company}.`, tag:'Assigned Job', source:job.company, hint:'Speak calmly and clearly.', ai:false, hard:[] };
-    state.loadingQ = false; updateAvatarHud(); syncCallButtons();
-  });
-}
-
-function tailorResumeForJob(job) {
-  const d = ensureResumeDraft();
-  if (job?.title) d.headline = job.title;
-  saveResumeDraft(false);
-  state.jobsSubTab = 'resume';
-  render();
+  state.turns=[]; state.lastTurn=null; state.convLog=[]; state.tFinal=''; state.tInterim='';
+  state.question=null; state.loadingQ=true; state.tab='interview';
+  window.scrollTo({ top:0 }); render();
+  generateOfflineTurn([]).then(q => { state.question=q; state.loadingQ=false; updateAvatarHud(); syncCallButtons(); speakAvatar(q); })
+    .catch(() => { state.question={ reaction:'', text:`Tell me about your background and why you fit the ${job.title} role at ${job.company}.`, tag:'Assigned Job', source:job.company, hint:'Speak calmly.', ai:false, hard:[] }; state.loadingQ=false; updateAvatarHud(); syncCallButtons(); });
 }
 
 async function exportResumePdfAction() {
-  const d = ensureResumeDraft();
-  saveResumeDraft(true);
+  const d = ensureResumeDraft(); saveResumeDraft(true);
   const html = buildStandaloneResumeHtml(d, state.resumeTpl);
-  const fileName = `${(d.fullName || 'VaaniLens-Resume').trim().replace(/\s+/g, '_')}_${(d.headline || 'ATS').trim().slice(0, 28).replace(/[^a-zA-Z0-9]+/g, '_')}.pdf`;
+  const fileName = `${(d.fullName||'Resume').trim().replace(/\s+/g,'_')}_${(d.headline||'ATS').slice(0,24).replace(/[^a-zA-Z0-9]+/g,'_')}.pdf`;
   if (window.vaaniLensDesktop?.exportResumePdf) {
     const r = await window.vaaniLensDesktop.exportResumePdf({ html, fileName });
-    if (r?.ok) state.resumeAiMsg = `✅ Saved PDF: ${r.filePath}`;
-    else if (!r?.canceled) state.resumeAiMsg = `PDF export error: ${r?.error || 'failed'}`;
-    render();
-    return;
+    state.resumeAiMsg = r?.ok ? `✅ Saved PDF: ${r.filePath}` : (!r?.canceled ? `PDF error: ${r?.error}` : '');
+    render(); return;
   }
-  const w = window.open('', '_blank');
-  if (w) { w.document.write(html); w.document.close(); setTimeout(() => w.print(), 300); }
+  const w = window.open('', '_blank'); if (w) { w.document.write(html); w.document.close(); setTimeout(()=>w.print(), 300); }
+}
+
+async function exportResumeDocxAction() {
+  const d = ensureResumeDraft(); saveResumeDraft(true);
+  const fileName = `${(d.fullName||'Resume').trim().replace(/\s+/g,'_')}_${(d.headline||'ATS').slice(0,24).replace(/[^a-zA-Z0-9]+/g,'_')}.docx`;
+  if (window.vaaniLensDesktop?.exportResumeDocx) {
+    const r = await window.vaaniLensDesktop.exportResumeDocx({ draft:d, template:state.resumeTpl, fileName });
+    state.resumeAiMsg = r?.ok ? `✅ Saved Word DOCX: ${r.filePath}` : (!r?.canceled ? `DOCX error: ${r?.error}` : '');
+    render(); return;
+  }
+  state.resumeAiMsg = 'DOCX export works natively in VaaniLens Desktop App.'; render();
 }
 
 async function aiTailorResumeSummary() {
   if (!hasGeminiConfigured() || state.settings.localOnly) { openSettings(); return; }
-  const d = ensureResumeDraft();
-  const job = getSelectedJob();
-  state.resumeAiBusy = true; state.resumeAiMsg = 'Tailoring summary with Gemini…'; render();
+  const d = ensureResumeDraft(); const job = getSelectedJob();
+  state.resumeAiBusy = true; state.resumeAiMsg = 'Drafting suggestion (review before applying!)…'; render();
   try {
     const prompt = [
-      'Write ONE sharp, truthful, ATS-friendly 2-3 sentence resume summary (45-65 words). Plain text only, zero quotes, zero markdown.',
-      `Candidate Role/Headline: ${d.headline || getRoleTitle()}`,
-      `Candidate Actual Skills: ${(d.skillGroups||[]).map(g=>g.items).join(', ')}`,
-      `Candidate Projects/Exp: ${(d.projects||[]).map(p=>p.title+': '+p.bullets).join('; ').slice(0,600)}`,
-      job ? `Target Job: ${job.title} at ${job.company}. JD excerpt: ${String(job.jdText||'').slice(0,1200)}` : '',
-      'Do NOT invent fake years of experience or fake companies.'
+      'Write ONE truthful, ATS-friendly 2-3 sentence resume summary (45-65 words). Plain text only. NEVER invent fake years, companies, or skills.',
+      `Role: ${d.headline||getRoleTitle()}`,
+      `Actual Skills: ${d.skillGroups.map(g=>g.items).join(', ')}`,
+      `Projects/Exp: ${[...d.experience,...d.projects].map(x=>(x.role||x.title)+': '+x.bullets).join('; ').slice(0,700)}`,
+      job ? `Target JD: ${job.title} at ${job.company}. ${String(job.jdText||'').slice(0,1100)}` : ''
     ].filter(Boolean).join('\n');
-    const r = await window.vaaniLensDesktop.geminiGenerate({ parts: [{ text: prompt }], jsonMode: false, purpose: 'chat', timeoutMs: 20000 });
+    const r = await window.vaaniLensDesktop.geminiGenerate({ parts:[{ text:prompt }], jsonMode:false, purpose:'chat', timeoutMs:20000 });
     if (r?.ok && r.text) {
-      d.summary = r.text.trim().replace(/^["']|["']$/g, '');
-      saveResumeDraft(true);
-      state.resumeAiMsg = '✨ Summary polished! Review before exporting.';
-    } else state.resumeAiMsg = r?.error || 'Could not polish summary right now.';
-  } catch (e) {
-    state.resumeAiMsg = `AI error: ${e?.message || 'failed'}`;
-  } finally {
-    state.resumeAiBusy = false; render();
-  }
+      state.resumePendingDiff = { field:'summary', label:'Suggested Professional Summary', value:r.text.trim().replace(/^["']|["']$/g,'') };
+      state.resumeAiMsg = 'Review the suggested summary below and click Approve to apply it.';
+    } else state.resumeAiMsg = r?.error || 'AI suggestion unavailable.';
+  } finally { state.resumeAiBusy = false; render(); }
 }
 
 async function aiPolishBullet(secKey, idx) {
   if (!hasGeminiConfigured() || state.settings.localOnly) { openSettings(); return; }
-  const d = ensureResumeDraft();
-  const item = (d[secKey] || [])[idx];
+  const d = ensureResumeDraft(); const item = (d[secKey]||[])[idx];
   if (!item || !item.bullets?.trim()) return;
-  state.resumeAiBusy = true; state.resumeAiMsg = 'Rewriting bullets with action verbs…'; render();
+  state.resumeAiBusy = true; state.resumeAiMsg = 'Drafting improved bullets (review before applying)…'; render();
   try {
     const prompt = [
-      'Rewrite these resume bullet points into crisp, ATS-friendly industry format (2-3 lines, strong action verbs, clear impact). Return plain lines separated by newline only, no numbering or intro.',
-      'Do NOT fabricate fake percentages — keep numbers truthful or describe real scope clearly.',
-      `Original bullets:\n${item.bullets}`
+      'Rewrite these bullets using crisp action verbs and ATS-friendly phrasing. Do NOT invent fake numbers or fake outcomes. Return plain newline-separated lines only.',
+      `Bullets:\n${item.bullets}`
     ].join('\n\n');
-    const r = await window.vaaniLensDesktop.geminiGenerate({ parts: [{ text: prompt }], jsonMode: false, purpose: 'chat', timeoutMs: 20000 });
+    const r = await window.vaaniLensDesktop.geminiGenerate({ parts:[{ text:prompt }], jsonMode:false, purpose:'chat', timeoutMs:20000 });
     if (r?.ok && r.text) {
-      item.bullets = r.text.split('\n').map(l => l.replace(/^[•\-*\d.)\s]+/, '').trim()).filter(Boolean).join('\n');
-      saveResumeDraft(true);
-      state.resumeAiMsg = '✨ Bullets improved!';
+      state.resumePendingDiff = { field:'bullets', secKey, idx, label:`Suggested Bullets (${item.role||item.title||secKey})`, value:r.text.split('\n').map(l=>l.replace(/^[•\-*\d.)\s]+/,'').trim()).filter(Boolean).join('\n') };
+      state.resumeAiMsg = 'Review suggested bullets below and click Approve to apply.';
     }
-  } finally {
-    state.resumeAiBusy = false; render();
-  }
+  } finally { state.resumeAiBusy = false; render(); }
+}
+
+function renderMatchBreakdownBars(breakdown) {
+  const weights = breakdown?.weights || [];
+  return `<div class="stack-xs">${weights.map(w => {
+    const cls = w.val >= 70 ? 'good' : (w.val >= 45 ? 'warn' : 'bad');
+    return `<div class="mb-row" title="${esc(w.note||'')}"><span class="sec b">${esc(w.label)}</span><div class="mb-track"><div class="mb-fill ${cls}" style="width:${w.val}%"></div></div><span class="mono b" style="text-align:right">${w.val}%</span></div>`;
+  }).join('')}</div>`;
 }
 
 function renderJobs() {
   const resText = getActiveResumeTextForMatch();
   const hasRes = resText.length >= 30;
   const selJob = getSelectedJob();
-  const selMatch = selJob ? (state.selectedJobMatch || matchResumeWithJd(resText, selJob.jdText, selJob.tags || [])) : null;
+  const selMatch = selJob ? matchResumeWithJd(resText, selJob.jdText, selJob.tags || [], selJob) : null;
+  const jdS = selMatch?.jdStruct || (selJob ? analyzeJobDescription(selJob) : null);
+  const roadmap = selMatch ? buildSkillRoadmap(selMatch) : [];
+  const prepPlan = state.activePrepPlan || (selJob ? generateInterviewPrepPlan(selJob, selMatch, state.prepDifficulty) : null);
   const portals = buildPortalLinks(state.jobsQuery || getRoleTitle(), state.jobsLocation || 'India');
   const d = ensureResumeDraft();
   const ats = evaluateAtsResume(d, selJob);
-  const locChips = ['India Remote', 'Bengaluru', 'Noida / Delhi NCR', 'Pune', 'Hyderabad', 'Mumbai', 'Chennai', 'Worldwide'];
+  const tracked = state.careerDb.trackedJobs || [];
+  const f = state.jobsFilters;
+  const locChips = ['India', 'Delhi NCR', 'Noida', 'Greater Noida', 'Gurugram', 'Bengaluru', 'Hyderabad', 'Pune', 'Mumbai', 'Chennai', 'Remote'];
+  const verifiedCnt = state.jobsList.filter(j => j.vacancyStatus === 'verified_open').length;
+  const appliedCnt = tracked.filter(j => ['applied','assessment','interview_scheduled','interview_completed','offer_received'].includes(j.stage)).length;
+  const ivCnt = tracked.filter(j => ['interview_scheduled','interview_completed'].includes(j.stage)).length;
+  const roadDone = Object.values(state.careerDb.skillProgress || {}).filter(v => v === 'completed' || v === 'interview_ready').length;
+  const careerReady = Math.round(((selMatch?.score || 0) * 0.45) + (ats.score * 0.30) + ((state.sessions[0]?.overall || 60) * 0.25));
 
   return `
   <div class="stack-md">
     <div class="row-between" style="flex-wrap:wrap;gap:.75rem">
       <div>
-        <span class="eyebrow">Career Pipeline • Live Search → Skill Gap → Resume → Interview</span>
-        <h1>Jobs &amp; ATS Resume Studio</h1>
+        <span class="eyebrow">VaaniLens v8.0 • India Career Intelligence, Verification, ATS Resume &amp; Interview Prep</span>
+        <h1>Career &amp; Job Intelligence Studio</h1>
       </div>
       <div class="jm-tabs">
-        <button type="button" class="jm-tab ${state.jobsSubTab==='search'?'active':''}" id="jm-tab-search">🔍 Find Jobs &amp; Match (${state.jobsList.length})</button>
-        <button type="button" class="jm-tab ${state.jobsSubTab==='resume'?'active':''}" id="jm-tab-resume">📝 ATS Resume Maker (Score ${ats.score}%)</button>
+        <button type="button" class="jm-tab ${state.jobsSubTab==='dashboard'?'active':''}" data-jtab="dashboard">📊 Dashboard (${tracked.length})</button>
+        <button type="button" class="jm-tab ${state.jobsSubTab==='search'?'active':''}" data-jtab="search">🔍 Find Jobs (${state.jobsList.length})</button>
+        <button type="button" class="jm-tab ${state.jobsSubTab==='match'?'active':''}" data-jtab="match">🧠 JD &amp; Match${selMatch?` (${selMatch.score}%)`:''}</button>
+        <button type="button" class="jm-tab ${state.jobsSubTab==='resume'?'active':''}" data-jtab="resume">📝 Resume Maker (${ats.score}%)</button>
+        <button type="button" class="jm-tab ${state.jobsSubTab==='roadmap'?'active':''}" data-jtab="roadmap">🗺 Roadmap &amp; Prep</button>
       </div>
     </div>
+
+    ${state.jobsSubTab === 'dashboard' ? `
+    <div class="v8-kpis">
+      <div class="v8-kpi"><span class="kl">Career Readiness</span><span class="kv" style="color:var(--teal)">${careerReady}%</span></div>
+      <div class="v8-kpi"><span class="kl">Verified Open Jobs</span><span class="kv" style="color:var(--good)">${verifiedCnt}</span></div>
+      <div class="v8-kpi"><span class="kl">Saved / Tracked</span><span class="kv">${tracked.length}</span></div>
+      <div class="v8-kpi"><span class="kl">Applied</span><span class="kv">${appliedCnt}</span></div>
+      <div class="v8-kpi"><span class="kl">Interviews</span><span class="kv" style="color:var(--accent)">${ivCnt}</span></div>
+      <div class="v8-kpi"><span class="kl">Resume Versions</span><span class="kv">${(state.careerDb.resumeVersions||[]).length}</span></div>
+      <div class="v8-kpi"><span class="kl">Skills Ready</span><span class="kv">${roadDone}</span></div>
+    </div>
+
+    <div class="card stack-sm">
+      <div class="row-between" style="flex-wrap:wrap;gap:.5rem">
+        <div><h3>Candidate Career Profile (Powers Personalized Recommendations)</h3><p class="xs muted">Saved locally in ~/.vaanilens/career-db.json — zero external sharing.</p></div>
+        <button type="button" class="btn btn-primary" id="v8-rec-btn">✨ Find Recommended Jobs for Me</button>
+      </div>
+      <div class="filter-grid">
+        <label class="xs b sec stack-xs">Degree / Education<input data-prof-f="degree" value="${esc(state.careerDb.profile.degree||'')}" placeholder="e.g. B.Tech CSE / MBA / B.Com"/></label>
+        <label class="xs b sec stack-xs">Specialization<input data-prof-f="specialization" value="${esc(state.careerDb.profile.specialization||'')}" placeholder="e.g. AI/ML, Finance, CS"/></label>
+        <label class="xs b sec stack-xs">Experience Level<select data-prof-f="experienceLevel"><option value="fresher" ${state.careerDb.profile.experienceLevel==='fresher'?'selected':''}>Fresher / Student</option><option value="junior" ${state.careerDb.profile.experienceLevel==='junior'?'selected':''}>0–2 Years</option><option value="mid" ${state.careerDb.profile.experienceLevel==='mid'?'selected':''}>2–5 Years</option><option value="senior" ${state.careerDb.profile.experienceLevel==='senior'?'selected':''}>5+ Years</option></select></label>
+        <label class="xs b sec stack-xs">Years Exp<input type="number" min="0" max="40" data-prof-f="yearsExp" value="${esc(String(state.careerDb.profile.yearsExp||0))}"/></label>
+        <label class="xs b sec stack-xs">Target CTC (LPA)<input data-prof-f="expectedSalaryLpa" value="${esc(state.careerDb.profile.expectedSalaryLpa||'')}" placeholder="e.g. 6–12 LPA"/></label>
+        <label class="xs b sec stack-xs">Career Goals<input data-prof-f="careerGoals" value="${esc(state.careerDb.profile.careerGoals||'')}" placeholder="e.g. Backend Engineer at FinTech"/></label>
+      </div>
+    </div>
+
+    <div class="card stack-sm">
+      <div class="row-between"><h3>Job Application Tracker (${tracked.length})</h3><button type="button" class="btn btn-soft xs" data-jtab="search">+ Discover Jobs</button></div>
+      ${tracked.length ? tracked.map((tj, i) => `
+        <div class="tracker-row">
+          <div class="row-between" style="flex-wrap:wrap;gap:.5rem">
+            <div>
+              <div class="row" style="gap:.4rem;flex-wrap:wrap"><strong class="sm">${esc(tj.title)}</strong>${vacBadgeHtml(tj.vacancyStatus)}<span class="job-score-pill ${tj.matchScore>=70?'hi':tj.matchScore>=45?'mid':'lo'}">${tj.matchScore||0}% match</span></div>
+              <span class="xs muted">${esc(tj.company)} • ${esc(tj.location)} • ${esc(tj.source||'')} ${tj.postedAt?'• Posted '+esc(tj.postedAt):''}</span>
+            </div>
+            <div class="row" style="gap:.35rem;flex-wrap:wrap">
+              <select data-trk-stage="${i}" style="width:auto;min-height:30px;font-size:.74rem">
+                ${APPLICATION_STAGES.map(st => `<option value="${st.id}" ${tj.stage===st.id?'selected':''}>${st.l}</option>`).join('')}
+              </select>
+              <button type="button" class="btn btn-primary xs" data-trk-iv="${i}">Interview</button>
+              ${tj.applyUrl ? `<button type="button" class="btn btn-secondary xs" data-ext-url="${esc(tj.applyUrl)}">Apply ↗</button>` : ''}
+              <button type="button" class="btn btn-secondary xs" data-trk-del="${i}">✕</button>
+            </div>
+          </div>
+          <div class="rm-row2">
+            <input data-trk-note="${i}" value="${esc(tj.notes||'')}" placeholder="Application notes (referral, recruiter, follow-up)…"/>
+            <input type="date" data-trk-date="${i}" value="${esc(tj.interviewDate||'')}" title="Interview date"/>
+          </div>
+        </div>
+      `).join('') : '<p class="xs muted">No tracked jobs yet. Search jobs, match your resume, and click <strong>Save Job</strong> or <strong>Prepare Interview</strong>.</p>'}
+    </div>
+    ` : ''}
 
     ${state.jobsSubTab === 'search' ? `
     <div class="card stack-sm">
       <div class="job-search-bar">
-        <label class="stack-xs xs b sec">Job Title / Profile / Skills
-          <input id="job-q" value="${esc(state.jobsQuery || getRoleTitle())}" placeholder="e.g. React Developer, Data Analyst, Python Intern" />
+        <label class="stack-xs xs b sec">Job Title / Role / Skills
+          <input id="job-q" value="${esc(state.jobsQuery || getRoleTitle())}" placeholder="e.g. Software Engineer, Data Analyst, FinTech, React"/>
         </label>
-        <label class="stack-xs xs b sec">Location
-          <input id="job-loc" value="${esc(state.jobsLocation)}" placeholder="e.g. India, Bengaluru, Noida, Remote" />
+        <label class="stack-xs xs b sec">City / State / Location (India prioritized)
+          <input id="job-loc" value="${esc(state.jobsLocation)}" placeholder="e.g. India, Bengaluru, Noida, Gurugram, Pune"/>
         </label>
-        <button type="button" class="btn btn-primary btn-lg" id="btn-job-search" ${state.jobsLoading?'disabled':''}>${state.jobsLoading?'Searching 5+ boards…':'🔍 Search Live Jobs'}</button>
+        <button type="button" class="btn btn-primary btn-lg" id="btn-job-search" ${state.jobsLoading?'disabled':''}>${state.jobsLoading?'Searching…':'🔍 Search Verified + Live Jobs'}</button>
+      </div>
+      <div class="job-chips">${locChips.map(c => `<button type="button" class="job-chip ${state.jobsLocation===c?'active':''}" data-loc-chip="${esc(c)}">${esc(c)}</button>`).join('')}</div>
+      <div class="filter-grid">
+        <label class="xs b sec stack-xs">Work Mode<select id="f-wm"><option value="all" ${f.workMode==='all'?'selected':''}>All Modes</option><option value="remote" ${f.workMode==='remote'?'selected':''}>Remote</option><option value="hybrid" ${f.workMode==='hybrid'?'selected':''}>Hybrid</option><option value="onsite" ${f.workMode==='onsite'?'selected':''}>Work From Office</option></select></label>
+        <label class="xs b sec stack-xs">Job Type<select id="f-jt"><option value="all" ${f.jobType==='all'?'selected':''}>All Types</option><option value="full_time" ${f.jobType==='full_time'?'selected':''}>Full-time</option><option value="part_time" ${f.jobType==='part_time'?'selected':''}>Part-time</option><option value="internship" ${f.jobType==='internship'?'selected':''}>Internship</option><option value="trainee" ${f.jobType==='trainee'?'selected':''}>Grad / Mgmt Trainee</option></select></label>
+        <label class="xs b sec stack-xs">Experience<select id="f-exp"><option value="all" ${f.experienceLevel==='all'?'selected':''}>Any Level</option><option value="fresher" ${f.experienceLevel==='fresher'?'selected':''}>Fresher / 0–2y</option><option value="senior" ${f.experienceLevel==='senior'?'selected':''}>Senior / Lead</option></select></label>
+        <label class="xs b sec stack-xs">Posted Within<select id="f-days"><option value="0" ${!Number(f.postedDays)?'selected':''}>Any Date</option><option value="3" ${Number(f.postedDays)===3?'selected':''}>Last 3 days</option><option value="7" ${Number(f.postedDays)===7?'selected':''}>Last 7 days</option><option value="14" ${Number(f.postedDays)===14?'selected':''}>Last 14 days</option><option value="30" ${Number(f.postedDays)===30?'selected':''}>Last 30 days</option></select></label>
+        <label class="xs b sec stack-xs">Company Filter<input id="f-comp" value="${esc(f.companyFilter||'')}" placeholder="e.g. Razorpay, Meesho"/></label>
+        <label class="xs b sec stack-xs">Skills Filter<input id="f-skills" value="${esc(f.skills||'')}" placeholder="e.g. Python, SQL, React"/></label>
+        <label class="xs b sec stack-xs">Min Match %<select id="f-minm"><option value="0" ${!Number(f.minMatch)?'selected':''}>All Scores</option><option value="40" ${Number(f.minMatch)===40?'selected':''}>40%+</option><option value="60" ${Number(f.minMatch)===60?'selected':''}>60%+</option><option value="75" ${Number(f.minMatch)===75?'selected':''}>75%+</option></select></label>
       </div>
       <div class="row-between" style="flex-wrap:wrap;gap:.5rem">
-        <div class="job-chips">
-          ${locChips.map(c => `<button type="button" class="job-chip ${state.jobsLocation===c?'active':''}" data-loc-chip="${esc(c)}">${esc(c)}</button>`).join('')}
-        </div>
         <div class="row" style="gap:.65rem;flex-wrap:wrap">
+          <label class="row xs sec" style="gap:.3rem;cursor:pointer"><input type="checkbox" id="f-veronly" ${f.verifiedOnly?'checked':''}/> Verified Open Only</label>
           <label class="row xs sec" style="gap:.3rem;cursor:pointer"><input type="checkbox" id="job-remote-tog" ${state.jobsRemoteOnly?'checked':''}/> Remote only</label>
-          <label class="row xs sec" style="gap:.3rem;cursor:pointer" title="Uses your encrypted Gemini key to search India/city career pages via Google Search grounding"><input type="checkbox" id="job-gemweb-tog" ${state.jobsUseGeminiWeb?'checked':''}/> + Web Search (Gemini)</label>
+          <label class="row xs sec" style="gap:.3rem;cursor:pointer"><input type="checkbox" id="job-gemweb-tog" ${state.jobsUseGeminiWeb?'checked':''}/> + Gemini Grounded Search</label>
         </div>
+        <button type="button" class="btn btn-secondary xs" id="btn-toggle-sources">⚙ Sources &amp; Official ATS Boards</button>
       </div>
-      <div class="row" style="gap:.45rem;flex-wrap:wrap;align-items:center">
-        <span class="xs muted">Also browse directly:</span>
+      ${state.showSourceModal ? `
+        <div class="card-sub stack-sm">
+          <strong class="sm">Source Policy &amp; Official Company Career Boards (Zero Anti-Bot Bypass)</strong>
+          <div class="stack-xs">${(state.jobsSourceCatalog||[]).map(sc => `<div class="policy-row"><div><strong>${esc(sc.name)}</strong><div class="xs muted">${esc(sc.policy)}</div></div><span class="badge ${sc.status==='live'?'b-good':sc.status==='link_only'?'b-neutral':'b-warn'}">${sc.status==='live'?'LIVE FREE':sc.status==='link_only'?'LINK ONLY':'API KEY OPTIONAL'}</span></div>`).join('')}</div>
+          <div class="row" style="gap:.4rem;flex-wrap:wrap">
+            <select id="ats-type" style="width:auto"><option value="greenhouse">Greenhouse</option><option value="lever">Lever</option><option value="ashby">Ashby</option></select>
+            <input id="ats-slug" style="flex:1;min-width:150px" value="${esc(state.atsAddSlug)}" placeholder="Company slug (e.g. stripe, meesho, notion)"/>
+            <input id="ats-name" style="flex:1;min-width:140px" value="${esc(state.atsAddName)}" placeholder="Display name"/>
+            <button type="button" class="btn btn-soft xs" id="btn-add-ats">Test &amp; Add Board</button>
+          </div>
+          ${state.atsAddMsg ? `<span class="xs b" style="color:var(--teal)">${esc(state.atsAddMsg)}</span>` : ''}
+          <div class="row" style="gap:.4rem;flex-wrap:wrap">
+            <input id="adz-id" style="flex:1;min-width:140px" value="${esc(state.adzunaIdIn)}" placeholder="Optional Adzuna India app_id"/>
+            <input id="adz-key" type="password" style="flex:1;min-width:140px" value="${esc(state.adzunaKeyIn)}" placeholder="Optional Adzuna app_key (encrypted)"/>
+            <button type="button" class="btn btn-secondary xs" id="btn-save-adzuna">${state.jobsAdzunaConfigured?'Update Adzuna Keys':'Enable Adzuna India'}</button>
+          </div>
+        </div>` : ''}
+      <div class="row" style="gap:.35rem;flex-wrap:wrap;align-items:center">
+        <span class="xs muted">Direct Indian portals:</span>
         ${portals.map(pt => `<button type="button" class="job-chip" data-ext-url="${esc(pt.url)}">${esc(pt.name)} ↗</button>`).join('')}
       </div>
-      <div class="row" style="gap:.45rem;flex-wrap:wrap">
-        <input id="job-url-in" style="flex:1;min-width:240px" value="${esc(state.jobUrlInput)}" placeholder="Paste any public job URL (Greenhouse, Lever, company page) to auto-fetch JD…" />
-        <button type="button" class="btn btn-secondary" id="btn-fetch-jd" ${state.jobUrlLoading?'disabled':''}>${state.jobUrlLoading?'Fetching…':'Fetch JD from URL'}</button>
+      <div class="row" style="gap:.4rem;flex-wrap:wrap">
+        <input id="job-url-in" style="flex:1;min-width:230px" value="${esc(state.jobUrlInput)}" placeholder="Paste public job URL to auto-fetch JD &amp; verify open status…"/>
+        <button type="button" class="btn btn-secondary" id="btn-fetch-jd" ${state.jobUrlLoading?'disabled':''}>${state.jobUrlLoading?'Fetching…':'Fetch &amp; Verify URL'}</button>
         <button type="button" class="btn btn-soft" id="btn-toggle-manual-jd">${state.manualJdOpen?'Hide Paste JD':'Paste JD Manually'}</button>
       </div>
-      ${state.manualJdOpen ? `
-        <div class="stack-xs">
-          <textarea id="manual-jd-ta" rows="5" placeholder="Copy & paste the Job Description from LinkedIn / Naukri / Indeed here…">${esc(state.manualJdText)}</textarea>
-          <button type="button" class="btn btn-primary" id="btn-add-manual-jd">Match Resume Against Pasted JD</button>
-        </div>` : ''}
-      ${state.jobsSources.length ? `<div class="row xs" style="gap:.35rem;flex-wrap:wrap">${state.jobsSources.map(s => `<span class="badge ${s.ok?'b-psych':'b-neutral'}">${esc(s.name)}: ${s.ok?s.count:'off'}</span>`).join('')}</div>` : ''}
+      ${state.manualJdOpen ? `<div class="stack-xs"><textarea id="manual-jd-ta" rows="4" placeholder="Paste full Job Description from LinkedIn / Naukri / Indeed / Foundit…">${esc(state.manualJdText)}</textarea><button type="button" class="btn btn-primary" id="btn-add-manual-jd">Analyze Pasted JD</button></div>` : ''}
+      ${state.jobsSources.length ? `<div class="row xs" style="gap:.3rem;flex-wrap:wrap"><span class="muted">Scanned ${state.jobsStats.totalScanned} • India ${state.jobsStats.indiaCount} • Verified Open ${state.jobsStats.verifiedOpenCount} • Deduped ${state.jobsStats.dupesRemoved}:</span>${state.jobsSources.map(s => `<span class="badge ${s.ok?'b-psych':'b-neutral'}">${esc(s.name)}: ${s.ok?s.count:'off'}</span>`).join('')}</div>` : ''}
       ${state.jobsErr ? `<p class="xs b" style="color:var(--focus);margin:0">${esc(state.jobsErr)}</p>` : ''}
-      ${!hasRes ? `<div class="card-sub row-between" style="border-color:var(--warn)"><span class="xs sec"><strong>No active Resume/CV yet.</strong> Upload one in <em>Setup &amp; Resume</em> or create a clean ATS resume to unlock skill matching!</span><button type="button" class="btn btn-soft xs" id="btn-go-maker">Build Resume Now →</button></div>` : `<div class="xs muted">Active CV for matching: <strong class="sec">${esc(state.resume?.candidateName || state.resumeDraft?.fullName || 'Resume Draft')}</strong> (${extractCanonicalSkills(resText).length} skills detected)</div>`}
     </div>
 
     <div class="job-grid">
       <div class="job-list">
         ${state.jobsList.length ? state.jobsList.map(j => {
-          const m = matchResumeWithJd(resText, j.jdText, j.tags || []);
-          const pCls = !hasRes ? '' : (m.score >= 70 ? 'hi' : m.score >= 45 ? 'mid' : 'lo');
-          return `<button type="button" class="job-card ${j.id===state.selectedJobId?'selected':''}" data-job-id="${esc(j.id)}">
-            <div class="row-between" style="gap:.5rem;align-items:flex-start;width:100%">
-              <strong class="sm" style="color:var(--ink)">${esc(j.title)}</strong>
-              ${hasRes ? `<span class="job-score-pill ${pCls}">${m.score}% match</span>` : `<span class="badge b-neutral">${esc(j.source)}</span>`}
-            </div>
-            <span class="xs sec">${esc(j.company)} • ${esc(j.location)}</span>
-            <div class="row" style="gap:.35rem;flex-wrap:wrap">
+          const m = matchResumeWithJd(resText, j.jdText, j.tags || [], j);
+          const pCls = !hasRes ? '' : (m.score>=70?'hi':m.score>=45?'mid':'lo');
+          return `<div class="job-card ${j.id===state.selectedJobId?'selected':''}" data-job-id="${esc(j.id)}">
+            <div class="row-between" style="gap:.4rem;align-items:flex-start"><strong class="sm" style="color:var(--ink)">${esc(j.title)}</strong>${hasRes?`<span class="job-score-pill ${pCls}">${m.score}%</span>`:''}</div>
+            <span class="xs sec">${esc(j.company)} • ${esc(j.location)}${j.experienceText?' • '+esc(j.experienceText):''}</span>
+            <div class="row" style="gap:.3rem;flex-wrap:wrap">
+              ${vacBadgeHtml(j.vacancyStatus)}
               <span class="badge b-neutral">${esc(j.source)}</span>
-              ${j.salary ? `<span class="badge b-psych">${esc(j.salary)}</span>` : ''}
-              ${j.postedAt ? `<span class="xs muted">${esc(j.postedAt)}</span>` : ''}
+              ${j.salary?`<span class="badge b-psych">${esc(j.salary)}</span>`:''}
+              ${j.postedAt?`<span class="xs muted">${esc(j.postedAt)}</span>`:''}
             </div>
-          </button>`;
-        }).join('') : `<div class="card stack-xs" style="text-align:center;padding:2rem 1rem"><h3>Search Live Jobs Across the Web</h3><p class="xs muted">Enter your role &amp; location above, then click <strong>Search Live Jobs</strong> to pull live listings from Remotive, Arbeitnow, Jobicy, RemoteOK, Himalayas &amp; optional Gemini Web Search.</p></div>`}
+            ${j.alsoListedOn?.length?`<span class="xs muted">Also seen on ${esc(j.alsoListedOn.join(', '))} (official preferred)</span>`:''}
+          </div>`;
+        }).join('') : `<div class="card" style="text-align:center;padding:2rem 1rem"><h3>Search Live Jobs in India &amp; Remote</h3><p class="xs muted">Searches official Greenhouse/Lever career pages (Razorpay, Meesho, CRED, Stripe, Databricks, GitLab) + 5 free public feeds in parallel. Zero fake/mock jobs.</p></div>`}
       </div>
-
       <div class="job-detail">
         ${selJob && selMatch ? `
-          <div class="row-between" style="align-items:flex-start;gap:.75rem;flex-wrap:wrap">
+          <div class="row-between" style="align-items:flex-start;gap:.65rem;flex-wrap:wrap">
             <div>
-              <div class="row" style="gap:.4rem;flex-wrap:wrap">
-                <span class="badge b-velar">${esc(selJob.source)}</span>
-                ${selJob.jobType ? `<span class="badge b-neutral">${esc(selJob.jobType)}</span>` : ''}
-                ${selJob.salary ? `<span class="badge b-psych">${esc(selJob.salary)}</span>` : ''}
-              </div>
-              <h2 style="margin:.35rem 0 .15rem">${esc(selJob.title)}</h2>
-              <div class="sm sec">${esc(selJob.company)} • ${esc(selJob.location)} ${selJob.postedAt?'• '+esc(selJob.postedAt):''}</div>
+              <div class="row" style="gap:.35rem;flex-wrap:wrap">${vacBadgeHtml(selJob.vacancyStatus)}<span class="badge b-velar">${esc(selJob.source)}</span>${selJob.salary?`<span class="badge b-psych">${esc(selJob.salary)}</span>`:''}</div>
+              <h2 style="margin:.32rem 0 .1rem">${esc(selJob.title)}</h2>
+              <div class="sm sec">${esc(selJob.company)} • ${esc(selJob.location)} ${selJob.experienceText?'• '+esc(selJob.experienceText):''}</div>
+              ${selJob.retrievedAt?`<div class="xs muted">Fetched: ${new Date(selJob.retrievedAt).toLocaleString()}</div>`:''}
             </div>
-            <div style="text-align:right">
-              <div class="xs muted">Resume Match</div>
-              <div style="font-size:1.7rem;font-weight:800;color:${!hasRes?'var(--muted)':selMatch.score>=70?'var(--good)':selMatch.score>=45?'var(--warn)':'var(--focus)'}">${hasRes ? selMatch.score + '%' : '—'}</div>
-              <div class="xs muted">${selMatch.breakdown.requiredFound}/${selMatch.breakdown.requiredTotal} JD skills</div>
-            </div>
+            <div style="text-align:right"><div class="xs muted">Match Score</div><div style="font-size:1.7rem;font-weight:800;color:${!hasRes?'var(--muted)':selMatch.score>=70?'var(--good)':selMatch.score>=45?'var(--warn)':'var(--focus)'}">${hasRes?selMatch.score+'%':'—'}</div></div>
           </div>
-
-          <div class="row" style="gap:.5rem;flex-wrap:wrap">
-            <button type="button" class="btn btn-primary" id="btn-assign-iv">🎙 Start Interview for This Job</button>
-            <button type="button" class="btn btn-soft" id="btn-tailor-rm">📝 Tailor Resume</button>
-            <button type="button" class="btn btn-secondary" id="btn-ai-match" ${state.selectedJobAiLoading?'disabled':''}>${state.selectedJobAiLoading?'Analyzing…':'✨ Deep AI Match'}</button>
-            ${selJob.applyUrl ? `<button type="button" class="btn btn-secondary" id="btn-open-job">Open Posting ↗</button>` : ''}
+          <div class="row" style="gap:.4rem;flex-wrap:wrap">
+            <button type="button" class="btn btn-primary" id="btn-assign-iv">🎙 Prepare Interview</button>
+            <button type="button" class="btn btn-soft" data-jtab="match">🧠 Full Match Report</button>
+            <button type="button" class="btn btn-secondary" id="btn-save-job">★ Save Job</button>
+            <button type="button" class="btn btn-secondary" id="btn-verify-job" ${state.jobUrlLoading?'disabled':''}>✓ Verify Status</button>
+            <button type="button" class="btn btn-secondary" id="btn-tailor-rm">📝 Tailor Resume</button>
+            ${selJob.applyUrl?`<button type="button" class="btn btn-secondary" id="btn-open-job">Apply ↗</button>`:''}
           </div>
-
           <div class="skill-grid">
-            <div class="skill-box">
-              <div class="row-between"><strong class="xs" style="color:var(--good)">✅ Matched Skills (${selMatch.matched.length})</strong></div>
-              <div class="row" style="gap:.3rem;flex-wrap:wrap">${selMatch.matched.length ? selMatch.matched.map(s => `<span class="sk-pill match">${esc(s)}</span>`).join('') : '<span class="xs muted">No overlapping JD skills detected yet.</span>'}</div>
-            </div>
-            <div class="skill-box">
-              <div class="row-between"><strong class="xs" style="color:var(--focus)">❌ Missing Skills (${selMatch.missing.length})</strong><span class="xs muted">Click to practice</span></div>
-              <div class="row" style="gap:.3rem;flex-wrap:wrap">${selMatch.missing.length ? selMatch.missing.map(s => `<button type="button" class="sk-pill miss" data-miss-lab="${esc(s)}" title="Add to Pronunciation Lab">${esc(s)} +</button>`).join('') : '<span class="xs muted">All detected JD skills are on your CV!</span>'}</div>
-            </div>
+            <div class="skill-box"><strong class="xs" style="color:var(--good)">✅ Matched (${selMatch.matched.length})</strong><div class="row" style="gap:.25rem;flex-wrap:wrap">${selMatch.matched.length?selMatch.matched.map(s=>`<span class="sk-pill match">${esc(s)}</span>`).join(''):'<span class="xs muted">Upload/build CV to match.</span>'}</div></div>
+            <div class="skill-box"><strong class="xs" style="color:var(--focus)">❌ Missing Mandatory (${selMatch.missingMandatory.length})</strong><div class="row" style="gap:.25rem;flex-wrap:wrap">${selMatch.missingMandatory.length?selMatch.missingMandatory.map(s=>`<button type="button" class="sk-pill miss" data-miss-lab="${esc(s)}">${esc(s)} +</button>`).join(''):'<span class="xs muted">Zero mandatory gaps!</span>'}</div></div>
           </div>
-
-          ${selMatch.bonus.length ? `<div class="stack-xs"><span class="xs muted b">✨ Extra Strengths on Your Resume:</span><div class="row" style="gap:.3rem;flex-wrap:wrap">${selMatch.bonus.map(s => `<span class="sk-pill bonus">${esc(s)}</span>`).join('')}</div></div>` : ''}
-
-          ${state.selectedJobAiTips ? `
-            <div class="card-sub stack-xs" style="border-color:var(--accent)">
-              <strong class="sm">✨ Deep AI Match &amp; Interview Forecast</strong>
-              <p class="xs sec" style="margin:0">${esc(state.selectedJobAiTips.matchSummary || '')}</p>
-              ${state.selectedJobAiTips.tailoringTips?.length ? `<ul class="xs sec" style="margin:.2rem 0 0 1.1rem">${state.selectedJobAiTips.tailoringTips.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
-              ${state.selectedJobAiTips.likelyQuestions?.length ? `<div class="xs b" style="margin-top:.3rem">Likely Interview Questions:</div><ul class="xs sec" style="margin:.15rem 0 0 1.1rem">${state.selectedJobAiTips.likelyQuestions.map(q => `<li>${esc(q)}</li>`).join('')}</ul>` : ''}
-            </div>` : ''}
-
-          <div class="stack-xs">
-            <div class="row-between"><strong class="xs b sec">Auto-Fetched Job Description</strong><span class="xs muted">${selJob.jdText.length} chars</span></div>
-            <div class="job-jd-box">${state.jobUrlLoading ? 'Fetching full job description…' : esc(selJob.jdText || 'No description text found.')}</div>
-          </div>
-        ` : `<div class="stack-xs" style="padding:2rem 1rem;text-align:center"><h3>Select a Job to Match Skills</h3><p class="xs muted">Pick any listing on the left to automatically inspect its Job Description, see Matched vs Missing skills against your CV, tailor your Resume, and start a tailored Mock Interview!</p></div>`}
+          <div class="stack-xs"><strong class="xs b sec">Job Description</strong><div class="job-jd-box">${state.jobUrlLoading?'Fetching…':esc(selJob.jdText||'No description available.')}</div></div>
+        ` : `<div style="padding:2rem 1rem;text-align:center"><h3>Select a job listing</h3><p class="xs muted">Pick any job on the left to inspect its structured JD, verify vacancy status, see explainable Resume Match score, tailor your CV, or launch an interview.</p></div>`}
       </div>
     </div>
-    ` : `
-    <!-- INDUSTRY-FORMAT ATS RESUME MAKER -->
+    ` : ''}
+
+    ${state.jobsSubTab === 'match' ? (selJob && selMatch && jdS ? `
+    <div class="card stack-md">
+      <div class="row-between" style="flex-wrap:wrap;gap:.75rem">
+        <div>
+          <span class="eyebrow">Module 3 &amp; 4 • Transparent Resume-to-JD Match Report</span>
+          <h2>${esc(selJob.title)} @ ${esc(selJob.company)}</h2>
+          <div class="row" style="gap:.35rem;flex-wrap:wrap">${vacBadgeHtml(selJob.vacancyStatus)}<span class="badge b-neutral">JD: ${esc(jdS.completeness)}</span><span class="badge b-velar">ATS Ready: ${ats.score}%</span></div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:2.1rem;font-weight:800;color:${selMatch.score>=70?'var(--good)':selMatch.score>=45?'var(--warn)':'var(--focus)'}">${hasRes?selMatch.score:'—'}<span class="sm muted">/100</span></div>
+          <button type="button" class="btn btn-soft xs" id="btn-ai-match" ${state.selectedJobAiLoading?'disabled':''}>${state.selectedJobAiLoading?'Analyzing…':'✨ Deep AI Analysis'}</button>
+        </div>
+      </div>
+      ${renderMatchBreakdownBars(selMatch.breakdown)}
+      <div class="skill-grid">
+        <div class="skill-box"><strong class="xs" style="color:var(--good)">✅ Matched Skills (${selMatch.matched.length})</strong><div class="row" style="gap:.25rem;flex-wrap:wrap">${selMatch.matched.map(s=>`<span class="sk-pill match">${esc(s)}</span>`).join('')||'<span class="xs muted">None yet</span>'}</div></div>
+        <div class="skill-box"><strong class="xs" style="color:var(--teal)">◐ Partially Matched / Verified via Roadmap (${selMatch.partiallyMatched.length})</strong><div class="row" style="gap:.25rem;flex-wrap:wrap">${selMatch.partiallyMatched.map(s=>`<span class="sk-pill bonus">${esc(s)}</span>`).join('')||'<span class="xs muted">Mark skills Completed/Interview Ready in Roadmap</span>'}</div></div>
+        <div class="skill-box"><strong class="xs" style="color:var(--focus)">❌ Missing Mandatory Skills (${selMatch.missingMandatory.length})</strong><div class="row" style="gap:.25rem;flex-wrap:wrap">${selMatch.missingMandatory.map(s=>`<span class="sk-pill miss">${esc(s)}</span>`).join('')||'<span class="xs muted">All mandatory skills covered!</span>'}</div></div>
+        <div class="skill-box"><strong class="xs" style="color:var(--warn)">○ Missing Preferred / Optional (${selMatch.missingPreferred.length})</strong><div class="row" style="gap:.25rem;flex-wrap:wrap">${selMatch.missingPreferred.map(s=>`<span class="sk-pill" style="background:var(--warn-s);color:var(--warn)">${esc(s)}</span>`).join('')||'<span class="xs muted">No optional gaps detected</span>'}</div></div>
+      </div>
+      ${state.selectedJobAiTips ? `<div class="card-sub stack-xs" style="border-color:var(--accent)"><strong class="sm">✨ Deep AI Review</strong><p class="xs sec" style="margin:0">${esc(state.selectedJobAiTips.matchSummary||'')}</p>${(state.selectedJobAiTips.tailoringTips||[]).map(t=>`<div class="xs sec">• ${esc(t)}</div>`).join('')}</div>` : ''}
+      <h3>Structured Job Requirement Profile</h3>
+      <div class="jd-struct-grid">
+        <div class="jd-struct-box"><strong>Experience &amp; Education</strong><span class="sec">Exp: ${esc(jdS.experienceReq||'Not stated in JD')}</span><span class="sec">${jdS.requiredQuals.length?esc(jdS.requiredQuals.join(' • ')):'No explicit degree mentioned'}</span></div>
+        <div class="jd-struct-box"><strong>Software &amp; Tools</strong><span class="sec">${jdS.tools.length?esc(jdS.tools.join(', ')):'None extracted'}</span></div>
+        <div class="jd-struct-box"><strong>Financial &amp; Analytical</strong><span class="sec">${jdS.financialSkills.length?esc(jdS.financialSkills.join(', ')):'None specified'}</span></div>
+        <div class="jd-struct-box"><strong>Soft &amp; Communication</strong><span class="sec">${jdS.softSkills.length?esc(jdS.softSkills.join(', ')):'Not explicitly listed'}</span></div>
+        <div class="jd-struct-box"><strong>Certifications</strong><span class="sec">${jdS.certifications.length?esc(jdS.certifications.join(', ')):'None required'}</span></div>
+        <div class="jd-struct-box"><strong>Key Responsibilities</strong>${jdS.responsibilities.length?jdS.responsibilities.slice(0,4).map(r=>`<span class="sec">• ${esc(r.slice(0,110))}</span>`).join(''):'<span class="muted">Section not detected in JD text</span>'}</div>
+      </div>
+      ${jdS.missingSections.length?`<div class="xs muted"><strong>Transparency note — sections missing from source JD:</strong> ${esc(jdS.missingSections.join(' • '))}. No requirements were invented.</div>`:''}
+      <div class="row" style="gap:.45rem;flex-wrap:wrap">
+        <button type="button" class="btn btn-primary" data-jtab="roadmap">🗺 Open Skill Roadmap &amp; Interview Plan →</button>
+        <button type="button" class="btn btn-soft" id="btn-tailor-rm">📝 Optimize Resume for Job</button>
+        <button type="button" class="btn btn-primary" id="btn-assign-iv">🎙 Start Job Interview</button>
+      </div>
+    </div>` : `<div class="card" style="text-align:center;padding:2rem"><h3>No Job Selected</h3><p class="xs muted">Select a job in <strong>Find Jobs</strong> first to view its full structured JD analysis and explainable match report.</p><button type="button" class="btn btn-primary" data-jtab="search">Go to Find Jobs</button></div>`) : ''}
+
+    ${state.jobsSubTab === 'resume' ? `
     <div class="card stack-sm">
-      <div class="row-between" style="flex-wrap:wrap;gap:.55rem">
-        <div class="row" style="gap:.45rem;flex-wrap:wrap">
-          <select id="rm-tpl-sel" style="width:auto;min-height:34px;font-size:.8rem">
+      <div class="row-between" style="flex-wrap:wrap;gap:.5rem">
+        <div class="row" style="gap:.4rem;flex-wrap:wrap">
+          <select id="rm-tpl-sel" style="width:auto;min-height:33px;font-size:.78rem">
             <option value="modern" ${state.resumeTpl==='modern'?'selected':''}>Template: Modern Tech (ATS)</option>
-            <option value="classic" ${state.resumeTpl==='classic'?'selected':''}>Template: Classic Harvard (ATS)</option>
+            <option value="classic" ${state.resumeTpl==='classic'?'selected':''}>Template: Classic Harvard (Single-Col)</option>
             <option value="executive" ${state.resumeTpl==='executive'?'selected':''}>Template: Executive Compact</option>
           </select>
           <button type="button" class="btn btn-secondary xs" id="rm-import-cv">Import Active CV</button>
+          <button type="button" class="btn btn-secondary xs" id="rm-upload-doc-btn">Upload DOCX/TXT/JSON</button>
+          <input type="file" id="rm-upload-doc-file" accept=".txt,.md,.docx,.json" class="hidden"/>
           <button type="button" class="btn btn-secondary xs" id="rm-load-sample">Load Sample</button>
-          <button type="button" class="btn btn-secondary xs" id="rm-export-json">Export JSON</button>
-          <button type="button" class="btn btn-secondary xs" id="rm-import-json-btn">Import JSON</button>
-          <input type="file" id="rm-import-json-file" accept=".json" class="hidden" />
+          <button type="button" class="btn btn-secondary xs" id="rm-save-ver">+ Save Version</button>
         </div>
-        <div class="row" style="gap:.45rem;flex-wrap:wrap">
+        <div class="row" style="gap:.4rem;flex-wrap:wrap">
           <button type="button" class="btn btn-soft" id="rm-sync-cv">💾 Use as Active CV</button>
-          <button type="button" class="btn btn-primary" id="rm-download-pdf">⬇ Download A4 PDF</button>
-          ${selJob ? `<button type="button" class="btn btn-primary" id="rm-assign-iv">🎙 Interview for ${esc(selJob.company)}</button>` : ''}
+          <button type="button" class="btn btn-primary" id="rm-download-pdf">⬇ PDF</button>
+          <button type="button" class="btn btn-primary" id="rm-download-docx">⬇ DOCX (Word)</button>
         </div>
       </div>
-      <div class="ats-check-list">
-        ${ats.checks.map(c => `<span class="${c.ok?'ats-ok':'ats-warn'}">${c.ok?'✓':'○'} ${esc(c.lbl)}</span>`).join('')}
-      </div>
+      ${(state.careerDb.resumeVersions||[]).length ? `<div class="row" style="gap:.35rem;flex-wrap:wrap;align-items:center"><span class="xs muted">Versions:</span>${state.careerDb.resumeVersions.map((v,i)=>`<span class="badge b-neutral" style="gap:.3rem"><button type="button" style="background:none;border:0;color:inherit;cursor:pointer;padding:0;font-weight:600" data-rv-load="${i}">${esc(v.name)}</button><button type="button" style="background:none;border:0;color:var(--focus);cursor:pointer;padding:0" data-rv-del="${i}">×</button></span>`).join('')}</div>` : ''}
+      <div class="stack-xs"><span class="xs muted b">Customize Visible Sections (13 industry sections):</span><div class="rm-sec-toggles">${RESUME_SECTION_DEFS.map(s=>`<label class="rm-sec-tog"><input type="checkbox" data-rm-sec-tog="${s.k}" ${d.enabledSections[s.k]!==false?'checked':''}/>${s.l}</label>`).join('')}</div></div>
+      <div class="ats-check-list">${ats.checks.map(c=>`<span class="${c.ok?'ats-ok':'ats-warn'}">${c.ok?'✓':'○'} ${esc(c.lbl)}</span>`).join('')}</div>
+      ${state.resumePendingDiff ? `<div class="rm-ai-review"><strong class="xs" style="color:var(--good)">Review Required — ${esc(state.resumePendingDiff.label)}</strong><div class="xs sec" style="white-space:pre-wrap">${esc(state.resumePendingDiff.value)}</div><div class="row" style="gap:.4rem"><button type="button" class="btn btn-primary xs" id="rm-diff-approve">✓ Approve &amp; Apply</button><button type="button" class="btn btn-secondary xs" id="rm-diff-discard">Discard</button></div></div>` : ''}
       ${state.resumeAiMsg ? `<p class="xs b" style="color:var(--teal);margin:0">${esc(state.resumeAiMsg)}</p>` : ''}
     </div>
 
     <div class="rm-layout">
       <div class="rm-editor">
-        <div class="rm-sec">
-          <strong class="sm">1. Header &amp; Contact</strong>
-          <div class="rm-row2">
-            <input data-rm-f="fullName" value="${esc(d.fullName)}" placeholder="Full Name" />
-            <input data-rm-f="headline" value="${esc(d.headline)}" placeholder="Target Title (e.g. React Developer)" />
-            <input data-rm-f="location" value="${esc(d.location)}" placeholder="City, Country" />
-            <input data-rm-f="email" value="${esc(d.email)}" placeholder="Email address" />
-            <input data-rm-f="phone" value="${esc(d.phone)}" placeholder="Phone (+91...)" />
-            <input data-rm-f="linkedin" value="${esc(d.linkedin)}" placeholder="linkedin.com/in/..." />
-            <input data-rm-f="portfolio" value="${esc(d.portfolio)}" placeholder="github.com/... or portfolio" />
-          </div>
-        </div>
-
-        <div class="rm-sec">
-          <div class="row-between">
-            <strong class="sm">2. Professional Summary</strong>
-            <button type="button" class="btn btn-soft xs" id="rm-ai-sum" ${state.resumeAiBusy?'disabled':''}>✨ AI Tailor Summary</button>
-          </div>
-          <textarea data-rm-f="summary" rows="3" placeholder="2–3 crisp lines summarizing your strengths, stack, and measurable impact.">${esc(d.summary)}</textarea>
-        </div>
-
-        <div class="rm-sec">
-          <div class="row-between">
-            <strong class="sm">3. Skills</strong>
-            <button type="button" class="btn btn-secondary xs" id="rm-add-sg">+ Skill Row</button>
-          </div>
-          ${selMatch?.missing?.length ? `<div class="stack-xs"><span class="xs muted">Missing from <strong>${esc(selJob?.company||'selected job')}</strong> (only add skills you genuinely know!):</span><div class="row" style="gap:.3rem;flex-wrap:wrap">${selMatch.missing.slice(0,10).map(s => `<button type="button" class="sk-pill miss" data-rm-add-skill="${esc(s)}">+ ${esc(s)}</button>`).join('')}</div></div>` : ''}
-          ${(d.skillGroups||[]).map((g, i) => `<div class="rm-row2" style="grid-template-columns:0.8fr 1.6fr auto;align-items:center">
-            <input data-rm-sg-l="${i}" value="${esc(g.label)}" placeholder="Category (e.g. Languages)" />
-            <input data-rm-sg-v="${i}" value="${esc(g.items)}" placeholder="React, Node.js, SQL…" />
-            <button type="button" class="btn btn-secondary xs" data-rm-del-sg="${i}">✕</button>
-          </div>`).join('')}
-        </div>
-
-        <div class="rm-sec">
-          <div class="row-between"><strong class="sm">4. Experience / Internships</strong><button type="button" class="btn btn-secondary xs" id="rm-add-exp">+ Add Role</button></div>
-          ${(d.experience||[]).map((e, i) => `<div class="rm-item">
-            <div class="rm-row2">
-              <input data-rm-exp="${i}:role" value="${esc(e.role)}" placeholder="Job Title / Intern" />
-              <input data-rm-exp="${i}:company" value="${esc(e.company)}" placeholder="Company Name" />
-              <input data-rm-exp="${i}:location" value="${esc(e.location)}" placeholder="Location / Remote" />
-              <input data-rm-exp="${i}:dates" value="${esc(e.dates)}" placeholder="May 2026 – Present" />
-            </div>
-            <textarea data-rm-exp="${i}:bullets" rows="3" placeholder="One achievement bullet per line (start with action verb + metric)…">${esc(e.bullets)}</textarea>
-            <div class="row-between">
-              <button type="button" class="btn btn-soft xs" data-rm-ai-bul="experience:${i}" ${state.resumeAiBusy?'disabled':''}>✨ AI Polish Bullets</button>
-              <button type="button" class="btn btn-secondary xs" data-rm-del-exp="${i}">Remove</button>
-            </div>
-          </div>`).join('')}
-        </div>
-
-        <div class="rm-sec">
-          <div class="row-between"><strong class="sm">5. Key Projects</strong><button type="button" class="btn btn-secondary xs" id="rm-add-proj">+ Add Project</button></div>
-          ${(d.projects||[]).map((p, i) => `<div class="rm-item">
-            <div class="rm-row2">
-              <input data-rm-proj="${i}:title" value="${esc(p.title)}" placeholder="Project Title" />
-              <input data-rm-proj="${i}:tech" value="${esc(p.tech)}" placeholder="Tech Stack (React, Python…)" />
-            </div>
-            <input data-rm-proj="${i}:link" value="${esc(p.link)}" placeholder="GitHub / Live Demo Link" />
-            <textarea data-rm-proj="${i}:bullets" rows="2" placeholder="One bullet per line explaining what you built & measured result…">${esc(p.bullets)}</textarea>
-            <div class="row-between">
-              <button type="button" class="btn btn-soft xs" data-rm-ai-bul="projects:${i}" ${state.resumeAiBusy?'disabled':''}>✨ AI Polish Bullets</button>
-              <button type="button" class="btn btn-secondary xs" data-rm-del-proj="${i}">Remove</button>
-            </div>
-          </div>`).join('')}
-        </div>
-
-        <div class="rm-sec">
-          <div class="row-between"><strong class="sm">6. Education</strong><button type="button" class="btn btn-secondary xs" id="rm-add-edu">+ Add Education</button></div>
-          ${(d.education||[]).map((e, i) => `<div class="rm-item">
-            <div class="rm-row2">
-              <input data-rm-edu="${i}:degree" value="${esc(e.degree)}" placeholder="Degree (e.g. B.Tech CSE)" />
-              <input data-rm-edu="${i}:school" value="${esc(e.school)}" placeholder="University / College" />
-              <input data-rm-edu="${i}:year" value="${esc(e.year)}" placeholder="2023 – 2027" />
-              <input data-rm-edu="${i}:grade" value="${esc(e.grade)}" placeholder="CGPA / %" />
-            </div>
-            <div class="row" style="justify-content:flex-end"><button type="button" class="btn btn-secondary xs" data-rm-del-edu="${i}">Remove</button></div>
-          </div>`).join('')}
-        </div>
-
-        <div class="rm-sec">
-          <strong class="sm">7. Certifications &amp; Achievements</strong>
-          <textarea data-rm-f="certs" rows="3" placeholder="One certification or achievement per line…">${esc(d.certs)}</textarea>
-        </div>
+        <div class="rm-sec"><strong class="sm">Header &amp; Contact</strong><div class="rm-row2">
+          <input data-rm-f="fullName" value="${esc(d.fullName)}" placeholder="Full Name"/>
+          <input data-rm-f="headline" value="${esc(d.headline)}" placeholder="Target Title"/>
+          <input data-rm-f="location" value="${esc(d.location)}" placeholder="City, India"/>
+          <input data-rm-f="email" value="${esc(d.email)}" placeholder="Email"/>
+          <input data-rm-f="phone" value="${esc(d.phone)}" placeholder="Phone (+91...)"/>
+          <input data-rm-f="linkedin" value="${esc(d.linkedin)}" placeholder="linkedin.com/in/..."/>
+          <input data-rm-f="portfolio" value="${esc(d.portfolio)}" placeholder="github.com/..."/>
+        </div></div>
+        ${d.enabledSections.summary!==false?`<div class="rm-sec"><div class="row-between"><strong class="sm">Professional Summary</strong><button type="button" class="btn btn-soft xs" id="rm-ai-sum" ${state.resumeAiBusy?'disabled':''}>✨ AI Tailor (Review)</button></div><textarea data-rm-f="summary" rows="3">${esc(d.summary)}</textarea></div>`:''}
+        ${d.enabledSections.skills!==false?`<div class="rm-sec"><div class="row-between"><strong class="sm">Technical Skills</strong><button type="button" class="btn btn-secondary xs" id="rm-add-sg">+ Row</button></div>
+          ${selMatch?.missing?.length?`<div class="row" style="gap:.25rem;flex-wrap:wrap"><span class="xs muted">Add only genuine skills:</span>${selMatch.missing.slice(0,8).map(s=>`<button type="button" class="sk-pill miss" data-rm-add-skill="${esc(s)}">+ ${esc(s)}</button>`).join('')}</div>`:''}
+          ${d.skillGroups.map((g,i)=>`<div class="rm-row2" style="grid-template-columns:0.8fr 1.6fr auto"><input data-rm-sg-l="${i}" value="${esc(g.label)}"/><input data-rm-sg-v="${i}" value="${esc(g.items)}"/><button type="button" class="btn btn-secondary xs" data-rm-del-sg="${i}">✕</button></div>`).join('')}</div>`:''}
+        ${d.enabledSections.coreCompetencies!==false?`<div class="rm-sec"><strong class="sm">Core Competencies</strong><input data-rm-f="coreCompetencies" value="${esc(d.coreCompetencies)}" placeholder="Stakeholder Management, System Design…"/></div>`:''}
+        ${d.enabledSections.experience!==false?`<div class="rm-sec"><div class="row-between"><strong class="sm">Work Experience</strong><button type="button" class="btn btn-secondary xs" id="rm-add-exp">+ Role</button></div>${d.experience.map((e,i)=>`<div class="rm-item"><div class="rm-row2"><input data-rm-exp="${i}:role" value="${esc(e.role)}" placeholder="Role"/><input data-rm-exp="${i}:company" value="${esc(e.company)}" placeholder="Company"/><input data-rm-exp="${i}:location" value="${esc(e.location)}" placeholder="Location"/><input data-rm-exp="${i}:dates" value="${esc(e.dates)}" placeholder="Dates"/></div><textarea data-rm-exp="${i}:bullets" rows="2" placeholder="Action verb + measurable result…">${esc(e.bullets)}</textarea><div class="row-between"><button type="button" class="btn btn-soft xs" data-rm-ai-bul="experience:${i}">✨ AI Polish</button><button type="button" class="btn btn-secondary xs" data-rm-del-exp="${i}">Remove</button></div></div>`).join('')}</div>`:''}
+        ${d.enabledSections.internships!==false?`<div class="rm-sec"><div class="row-between"><strong class="sm">Internship Experience</strong><button type="button" class="btn btn-secondary xs" id="rm-add-int">+ Internship</button></div>${d.internships.map((e,i)=>`<div class="rm-item"><div class="rm-row2"><input data-rm-int="${i}:role" value="${esc(e.role)}" placeholder="Intern Role"/><input data-rm-int="${i}:company" value="${esc(e.company)}" placeholder="Company"/><input data-rm-int="${i}:location" value="${esc(e.location)}" placeholder="Location"/><input data-rm-int="${i}:dates" value="${esc(e.dates)}" placeholder="Dates"/></div><textarea data-rm-int="${i}:bullets" rows="2">${esc(e.bullets)}</textarea><div class="row-between"><button type="button" class="btn btn-soft xs" data-rm-ai-bul="internships:${i}">✨ AI Polish</button><button type="button" class="btn btn-secondary xs" data-rm-del-int="${i}">Remove</button></div></div>`).join('')}</div>`:''}
+        ${d.enabledSections.projects!==false?`<div class="rm-sec"><div class="row-between"><strong class="sm">Projects</strong><button type="button" class="btn btn-secondary xs" id="rm-add-proj">+ Project</button></div>${d.projects.map((p,i)=>`<div class="rm-item"><div class="rm-row2"><input data-rm-proj="${i}:title" value="${esc(p.title)}" placeholder="Title"/><input data-rm-proj="${i}:tech" value="${esc(p.tech)}" placeholder="Tech stack"/></div><input data-rm-proj="${i}:link" value="${esc(p.link)}" placeholder="GitHub/Demo URL"/><textarea data-rm-proj="${i}:bullets" rows="2">${esc(p.bullets)}</textarea><div class="row-between"><button type="button" class="btn btn-soft xs" data-rm-ai-bul="projects:${i}">✨ AI Polish</button><button type="button" class="btn btn-secondary xs" data-rm-del-proj="${i}">Remove</button></div></div>`).join('')}</div>`:''}
+        ${d.enabledSections.research!==false?`<div class="rm-sec"><strong class="sm">Research Papers</strong><textarea data-rm-f="research" rows="2" placeholder="One paper/publication per line…">${esc(d.research)}</textarea></div>`:''}
+        ${d.enabledSections.education!==false?`<div class="rm-sec"><div class="row-between"><strong class="sm">Education</strong><button type="button" class="btn btn-secondary xs" id="rm-add-edu">+ Add</button></div>${d.education.map((e,i)=>`<div class="rm-item"><div class="rm-row2"><input data-rm-edu="${i}:degree" value="${esc(e.degree)}" placeholder="Degree"/><input data-rm-edu="${i}:school" value="${esc(e.school)}" placeholder="College"/><input data-rm-edu="${i}:year" value="${esc(e.year)}" placeholder="Year"/><input data-rm-edu="${i}:grade" value="${esc(e.grade)}" placeholder="CGPA/%"/></div><button type="button" class="btn btn-secondary xs" data-rm-del-edu="${i}">Remove</button></div>`).join('')}</div>`:''}
+        ${d.enabledSections.coursework!==false?`<div class="rm-sec"><strong class="sm">Relevant Coursework</strong><input data-rm-f="coursework" value="${esc(d.coursework)}"/></div>`:''}
+        ${d.enabledSections.certs!==false?`<div class="rm-sec"><strong class="sm">Certifications</strong><textarea data-rm-f="certs" rows="2">${esc(d.certs)}</textarea></div>`:''}
+        ${d.enabledSections.achievements!==false?`<div class="rm-sec"><strong class="sm">Achievements</strong><textarea data-rm-f="achievements" rows="2">${esc(d.achievements)}</textarea></div>`:''}
+        ${d.enabledSections.leadership!==false?`<div class="rm-sec"><strong class="sm">Leadership Experience</strong><textarea data-rm-f="leadership" rows="2">${esc(d.leadership)}</textarea></div>`:''}
+        ${d.enabledSections.languages!==false?`<div class="rm-sec"><strong class="sm">Languages</strong><input data-rm-f="languages" value="${esc(d.languages)}" placeholder="English (Fluent), Hindi (Native)"/></div>`:''}
       </div>
-
       <div class="rm-preview-wrap">
-        <div class="row-between" style="margin-bottom:.5rem"><span class="xs muted">Live A4 ATS Preview (${esc(state.resumeTpl.toUpperCase())})</span><span class="badge b-psych">ATS Score ${ats.score}%</span></div>
+        <div class="row-between" style="margin-bottom:.45rem"><span class="xs muted">Live A4 ATS Preview (${esc(state.resumeTpl.toUpperCase())})</span><span class="badge b-psych">ATS ${ats.score}%</span></div>
         <div id="rm-paper-live" class="rm-paper tpl-${esc(state.resumeTpl)}">${renderResumePaperInner(d)}</div>
       </div>
     </div>
-    `}
+    ` : ''}
+
+    ${state.jobsSubTab === 'roadmap' ? `
+    <div class="card stack-md">
+      <div class="row-between" style="flex-wrap:wrap;gap:.6rem">
+        <div>
+          <span class="eyebrow">Module 8 • Personalized Skill Gap Learning Roadmap</span>
+          <h2>${selJob ? `Missing Skills for ${esc(selJob.title)} @ ${esc(selJob.company)}` : 'Select a Job to Build Your Roadmap'}</h2>
+        </div>
+        <div class="row" style="gap:.4rem">
+          ${selJob ? `<span class="badge b-velar">Live Match: ${selMatch?.score||0}%</span>` : ''}
+          <button type="button" class="btn btn-primary" id="btn-launch-prep-iv">🎙 Launch Tailored Voice Interview</button>
+        </div>
+      </div>
+      ${roadmap.length ? `<div class="jd-struct-grid">${roadmap.map(it => `
+        <div class="road-card">
+          <div class="row-between"><strong class="sm">${esc(it.skill)}</strong><span class="badge ${it.priority==='Mandatory'?'b-measured':'b-warn'}">${it.priority}</span></div>
+          <span class="xs sec">${esc(it.why)}</span>
+          <span class="xs muted"><strong>Est. time:</strong> ${esc(it.estTime)} • <strong>Category:</strong> ${esc(it.category)}</span>
+          <span class="xs sec"><strong>Exercise:</strong> ${esc(it.exercise)}</span>
+          <span class="xs sec"><strong>Demo project:</strong> ${esc(it.project)}</span>
+          <span class="xs muted">${esc(it.certNote)}</span>
+          <select data-sk-status="${esc(it.skill)}" style="min-height:30px;font-size:.75rem">
+            ${SKILL_ROADMAP_STATUSES.map(st => `<option value="${st.id}" ${it.status===st.id?'selected':''}>Status: ${st.l}</option>`).join('')}
+          </select>
+        </div>`).join('')}</div>` : `<p class="xs muted">${selJob?'Zero missing skills detected — your resume covers all extracted JD skills!':'Select a job in Find Jobs to generate a prioritized learning roadmap.'}</p>`}
+    </div>
+
+    <div class="card stack-md">
+      <div class="row-between" style="flex-wrap:wrap;gap:.5rem">
+        <div>
+          <span class="eyebrow">Module 6 • 14-Category Job-Specific Interview Prep Plan</span>
+          <h2>${prepPlan ? `${esc(prepPlan.title)} @ ${esc(prepPlan.company)}` : 'Custom Interview Questions'}</h2>
+        </div>
+        <div class="row" style="gap:.4rem">
+          <select id="prep-diff-sel" style="width:auto;min-height:32px;font-size:.78rem">
+            <option value="easy" ${state.prepDifficulty==='easy'?'selected':''}>Difficulty: Easy</option>
+            <option value="intermediate" ${state.prepDifficulty==='intermediate'?'selected':''}>Difficulty: Intermediate</option>
+            <option value="advanced" ${state.prepDifficulty==='advanced'?'selected':''}>Difficulty: Advanced</option>
+            <option value="expert" ${state.prepDifficulty==='expert'?'selected':''}>Difficulty: Expert</option>
+          </select>
+          <button type="button" class="btn btn-soft xs" id="btn-regen-prep">↻ Regenerate Plan</button>
+        </div>
+      </div>
+      <div class="jd-struct-grid">${(prepPlan?.questions||[]).map((pq, i) => `
+        <div class="prep-q-card">
+          <span class="badge b-accent" style="width:fit-content">${i+1}. ${esc(pq.cat)}</span>
+          <span class="xs sec">${esc(pq.q)}</span>
+        </div>`).join('')}</div>
+    </div>
+    ` : ''}
   </div>`;
 }
 
@@ -7101,6 +7518,25 @@ function renderReport(){
         <div class="mbox"><span class="mlab">Content</span><span class="mval">${s.cont}</span><div class="bar"><div class="fill" style="width:${s.cont}%"></div></div></div>
       </div>
     </section>
+    ${s.jobEval ? `
+    <section class="card stack-sm" style="border-color:rgba(16,185,129,.4)">
+      <div class="row-between" style="flex-wrap:wrap;gap:.5rem">
+        <div>
+          <span class="eyebrow">Module 7 • Job-Specific Evaluation (Content &amp; Speech Clarity Only)</span>
+          <h2>${esc(s.jobEval.title)} @ ${esc(s.jobEval.company)}</h2>
+        </div>
+        <div style="text-align:right">
+          <div class="xs muted">Job Readiness</div>
+          <div style="font-size:1.7rem;font-weight:800;color:${s.jobEval.readiness>=75?'var(--good)':s.jobEval.readiness>=55?'var(--warn)':'var(--focus)'}">${s.jobEval.readiness}/100</div>
+        </div>
+      </div>
+      <p class="xs muted" style="margin:0">Readiness is based strictly on answer content (42%), spoken clarity/fluency (30%), and JD skill coverage (${s.jobEval.jdCov}%, weight 28%). Confidence and personality are <strong>not</strong> graded from facial landmarks.</p>
+      <div class="skill-grid">
+        <div class="skill-box"><strong class="xs" style="color:var(--good)">Strong Areas</strong>${s.jobEval.strongAreas.length?s.jobEval.strongAreas.map(x=>`<span class="xs sec">• ${esc(x)}</span>`).join(''):'<span class="xs muted">Complete more answers to highlight strengths.</span>'}</div>
+        <div class="skill-box"><strong class="xs" style="color:var(--focus)">Weak / Gap Areas</strong>${s.jobEval.weakAreas.length?s.jobEval.weakAreas.map(x=>`<span class="xs sec">• ${esc(x)}</span>`).join(''):'<span class="xs muted">Strong coverage!</span>'}</div>
+      </div>
+      ${s.jobEval.stillMissing.length?`<div class="row" style="gap:.3rem;flex-wrap:wrap;align-items:center"><span class="xs muted b">Missing JD skills to study next:</span>${s.jobEval.stillMissing.map(sk=>`<span class="sk-pill miss">${esc(sk)}</span>`).join('')}</div>`:''}
+    </section>` : ''}
     <section class="card stack-md">
       <div class="row-between"><div><h2>Psychological Profile</h2><p class="xs muted">VADER Valence • AFINN Emotion • Hedging &amp; Agency NLP</p></div><span class="badge b-psych">${esc(s.psych.state)}</span></div>
       <div class="psych-grid">${s.psych.factors.map(f=>`<div class="psych-card"><div class="row-between"><span class="sm b">${esc(f.label)}</span><span class="badge mono ${f.status==='strong'?'b-good':f.status==='balanced'?'b-accent':'b-warn'}">${f.score}</span></div><div class="bar"><div class="fill ${f.status==='strong'?'good':f.status==='balanced'?'':'warn'}" style="width:${f.score}%"></div></div><span class="xs muted">${esc(f.ev)}</span><p class="xs sec">${esc(f.tip)}</p></div>`).join('')}</div>
@@ -7244,62 +7680,120 @@ function bindEvents(){
 
 
   if (state.tab === 'jobs') {
-    const tS = document.getElementById('jm-tab-search'); if (tS) tS.onclick = () => { state.jobsSubTab = 'search'; render(); };
-    const tR = document.getElementById('jm-tab-resume'); if (tR) tR.onclick = () => { state.jobsSubTab = 'resume'; render(); };
-    const jq = document.getElementById('job-q'); if (jq) jq.oninput = e => state.jobsQuery = e.target.value;
-    const jl = document.getElementById('job-loc'); if (jl) jl.oninput = e => state.jobsLocation = e.target.value;
+    if (!state.careerDbLoaded) initCareerDb().then(() => render());
+    document.querySelectorAll('[data-jtab]').forEach(b => b.onclick = () => { state.jobsSubTab = b.dataset.jtab; render(); });
+    const recBtn = document.getElementById('v8-rec-btn'); if (recBtn) recBtn.onclick = () => { state.jobsSubTab='search'; runRecommendedJobsSearch(); };
+    document.querySelectorAll('[data-prof-f]').forEach(el => el.onchange = e => {
+      const k = el.dataset.profF;
+      state.careerDb.profile[k] = k === 'yearsExp' ? Number(e.target.value||0) : e.target.value;
+      persistCareerDb({ profile: state.careerDb.profile });
+    });
+    document.querySelectorAll('[data-trk-stage]').forEach(el => el.onchange = e => {
+      const tj = state.careerDb.trackedJobs[Number(el.dataset.trkStage)];
+      if (tj) { tj.stage = e.target.value; tj.updatedAt = new Date().toISOString(); persistCareerDb({ trackedJobs: state.careerDb.trackedJobs }); render(); }
+    });
+    document.querySelectorAll('[data-trk-note]').forEach(el => el.oninput = e => {
+      const tj = state.careerDb.trackedJobs[Number(el.dataset.trkNote)];
+      if (tj) { tj.notes = e.target.value; persistCareerDb({ trackedJobs: state.careerDb.trackedJobs }); }
+    });
+    document.querySelectorAll('[data-trk-date]').forEach(el => el.onchange = e => {
+      const tj = state.careerDb.trackedJobs[Number(el.dataset.trkDate)];
+      if (tj) { tj.interviewDate = e.target.value; persistCareerDb({ trackedJobs: state.careerDb.trackedJobs }); }
+    });
+    document.querySelectorAll('[data-trk-iv]').forEach(el => el.onclick = () => assignJobToInterview(state.careerDb.trackedJobs[Number(el.dataset.trkIv)]));
+    document.querySelectorAll('[data-trk-del]').forEach(el => el.onclick = () => { state.careerDb.trackedJobs.splice(Number(el.dataset.trkDel), 1); persistCareerDb({ trackedJobs: state.careerDb.trackedJobs }); render(); });
+
+    const jq = document.getElementById('job-q'); if (jq) { jq.oninput = e => state.jobsQuery = e.target.value; jq.onkeydown = e => { if (e.key==='Enter') runLiveJobSearch(); }; }
+    const jl = document.getElementById('job-loc'); if (jl) { jl.oninput = e => state.jobsLocation = e.target.value; jl.onkeydown = e => { if (e.key==='Enter') runLiveJobSearch(); }; }
     const bs = document.getElementById('btn-job-search'); if (bs) bs.onclick = runLiveJobSearch;
-    if (jq) jq.onkeydown = e => { if (e.key === 'Enter') runLiveJobSearch(); };
-    if (jl) jl.onkeydown = e => { if (e.key === 'Enter') runLiveJobSearch(); };
-    document.querySelectorAll('[data-loc-chip]').forEach(b => b.onclick = () => { state.jobsLocation = b.dataset.locChip; const el = document.getElementById('job-loc'); if (el) el.value = state.jobsLocation; render(); });
-    const rt = document.getElementById('job-remote-tog'); if (rt) rt.onchange = e => { state.jobsRemoteOnly = e.target.checked; };
-    const gw = document.getElementById('job-gemweb-tog'); if (gw) gw.onchange = e => { state.jobsUseGeminiWeb = e.target.checked; };
+    document.querySelectorAll('[data-loc-chip]').forEach(b => b.onclick = () => { state.jobsLocation = b.dataset.locChip; render(); });
+    const mapF = (id, key, num=false, bool=false) => { const el=document.getElementById(id); if(el) el.onchange = e => { state.jobsFilters[key] = bool ? e.target.checked : (num ? Number(e.target.value) : e.target.value); }; };
+    mapF('f-wm','workMode'); mapF('f-jt','jobType'); mapF('f-exp','experienceLevel'); mapF('f-days','postedDays',true); mapF('f-comp','companyFilter'); mapF('f-skills','skills'); mapF('f-minm','minMatch',true); mapF('f-veronly','verifiedOnly',false,true);
+    const rt = document.getElementById('job-remote-tog'); if (rt) rt.onchange = e => state.jobsRemoteOnly = e.target.checked;
+    const gw = document.getElementById('job-gemweb-tog'); if (gw) gw.onchange = e => state.jobsUseGeminiWeb = e.target.checked;
+    const bts = document.getElementById('btn-toggle-sources'); if (bts) bts.onclick = () => { state.showSourceModal = !state.showSourceModal; render(); };
+    const atT = document.getElementById('ats-type'); if (atT) atT.onchange = e => state.atsAddType = e.target.value;
+    const atS = document.getElementById('ats-slug'); if (atS) atS.oninput = e => state.atsAddSlug = e.target.value;
+    const atN = document.getElementById('ats-name'); if (atN) atN.oninput = e => state.atsAddName = e.target.value;
+    const baa = document.getElementById('btn-add-ats'); if (baa) baa.onclick = async () => {
+      if (!window.vaaniLensDesktop?.jobsTestAtsBoard) return;
+      state.atsAddMsg = 'Testing official board…'; render();
+      const r = await window.vaaniLensDesktop.jobsTestAtsBoard({ type:state.atsAddType, slug:state.atsAddSlug, name:state.atsAddName||state.atsAddSlug });
+      if (r?.ok) {
+        const boards = [...(state.careerDb.atsBoards||[]).filter(b => b.id !== r.board.id), r.board];
+        persistCareerDb({ atsBoards: boards });
+        state.atsAddMsg = `✅ Added ${r.board.name} (${r.count} open jobs)!`;
+        state.atsAddSlug = ''; state.atsAddName = '';
+      } else state.atsAddMsg = `Could not add board: ${r?.error||'check slug'}`;
+      render();
+    };
+    const azI = document.getElementById('adz-id'); if (azI) azI.oninput = e => state.adzunaIdIn = e.target.value;
+    const azK = document.getElementById('adz-key'); if (azK) azK.oninput = e => state.adzunaKeyIn = e.target.value;
+    const baz = document.getElementById('btn-save-adzuna'); if (baz) baz.onclick = async () => {
+      if (!window.vaaniLensDesktop?.adzunaSaveKeys) return;
+      const r = await window.vaaniLensDesktop.adzunaSaveKeys({ appId:state.adzunaIdIn, appKey:state.adzunaKeyIn });
+      state.jobsAdzunaConfigured = !!r?.configured;
+      state.atsAddMsg = r?.configured ? '✅ Adzuna India API enabled (encrypted).' : 'Adzuna keys cleared.';
+      render();
+    };
     document.querySelectorAll('[data-ext-url]').forEach(b => b.onclick = () => openExternalSafe(b.dataset.extUrl));
     const uin = document.getElementById('job-url-in'); if (uin) uin.oninput = e => state.jobUrlInput = e.target.value;
     const bf = document.getElementById('btn-fetch-jd'); if (bf) bf.onclick = fetchJdFromCustomUrl;
     const btm = document.getElementById('btn-toggle-manual-jd'); if (btm) btm.onclick = () => { state.manualJdOpen = !state.manualJdOpen; render(); };
     const mta = document.getElementById('manual-jd-ta'); if (mta) mta.oninput = e => state.manualJdText = e.target.value;
     const bam = document.getElementById('btn-add-manual-jd'); if (bam) bam.onclick = addManualJdJob;
-    const bgm = document.getElementById('btn-go-maker'); if (bgm) bgm.onclick = () => { state.jobsSubTab = 'resume'; render(); };
     document.querySelectorAll('[data-job-id]').forEach(b => b.onclick = () => selectJobById(b.dataset.jobId, true));
     const bai = document.getElementById('btn-assign-iv'); if (bai) bai.onclick = () => assignJobToInterview(getSelectedJob());
-    const btr = document.getElementById('btn-tailor-rm'); if (btr) btr.onclick = () => tailorResumeForJob(getSelectedJob());
+    const bsj = document.getElementById('btn-save-job'); if (bsj) bsj.onclick = () => { saveJobToTracker(getSelectedJob(), 'saved'); state.jobsErr = '✅ Saved to Job Tracker Dashboard!'; render(); };
+    const bvj = document.getElementById('btn-verify-job'); if (bvj) bvj.onclick = verifySelectedJob;
+    const btr = document.getElementById('btn-tailor-rm'); if (btr) btr.onclick = () => { const d=ensureResumeDraft(); const sj=getSelectedJob(); if(sj?.title) d.headline=sj.title; saveResumeDraft(false); state.jobsSubTab='resume'; render(); };
     const bamatch = document.getElementById('btn-ai-match'); if (bamatch) bamatch.onclick = runDeepAiJobMatch;
     const boj = document.getElementById('btn-open-job'); if (boj) boj.onclick = () => openExternalSafe(getSelectedJob()?.applyUrl);
-    document.querySelectorAll('[data-miss-lab]').forEach(b => b.onclick = () => {
-      const w = b.dataset.missLab;
-      if (!state.labWords.includes(w)) state.labWords.push(w);
-      state.labDeck = 'custom'; state.labIdx = state.labWords.length - 1;
-      goToTab('lab');
-    });
+    document.querySelectorAll('[data-miss-lab]').forEach(b => b.onclick = () => { const w=b.dataset.missLab; if(!state.labWords.includes(w)) state.labWords.push(w); state.labDeck='custom'; state.labIdx=state.labWords.length-1; goToTab('lab'); });
 
-    // Resume Maker bindings (live paper preview with zero scroll loss!)
     const d = ensureResumeDraft();
-    const refreshPaper = () => {
-      saveResumeDraft(false);
-      const paper = document.getElementById('rm-paper-live');
-      if (paper) paper.innerHTML = renderResumePaperInner(d);
-    };
+    const refreshPaper = () => { saveResumeDraft(false); const paper=document.getElementById('rm-paper-live'); if(paper) paper.innerHTML=renderResumePaperInner(d); };
     const tSel = document.getElementById('rm-tpl-sel'); if (tSel) tSel.onchange = e => { state.resumeTpl = e.target.value; render(); };
-    const impCv = document.getElementById('rm-import-cv'); if (impCv) impCv.onclick = () => { state.resumeDraft = parseResumeToDraft(state.resume); saveResumeDraft(false); state.resumeAiMsg = 'Imported fields from your active CV.'; render(); };
-    const ldS = document.getElementById('rm-load-sample'); if (ldS) ldS.onclick = () => { state.resumeDraft = getDefaultResumeDraft('sample'); saveResumeDraft(false); state.resumeAiMsg = 'Loaded sample ATS engineer resume — replace with your real details.'; render(); };
-    const syncCv = document.getElementById('rm-sync-cv'); if (syncCv) syncCv.onclick = () => { saveResumeDraft(true); state.resumeAiMsg = '✅ Updated Active CV! Job Matching & Interview Lab now use this resume.'; render(); };
-    const dlPdf = document.getElementById('rm-download-pdf'); if (dlPdf) dlPdf.onclick = exportResumePdfAction;
-    const rmIv = document.getElementById('rm-assign-iv'); if (rmIv) rmIv.onclick = () => assignJobToInterview(getSelectedJob());
-    const aiSum = document.getElementById('rm-ai-sum'); if (aiSum) aiSum.onclick = aiTailorResumeSummary;
-    const exJ = document.getElementById('rm-export-json'); if (exJ) exJ.onclick = () => {
-      const b = new Blob([JSON.stringify(d, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'vaanilens-resume.json'; a.click();
-    };
-    const imJB = document.getElementById('rm-import-json-btn'); const imJF = document.getElementById('rm-import-json-file');
-    if (imJB && imJF) {
-      imJB.onclick = () => imJF.click();
-      imJF.onchange = async e => {
+    const impCv = document.getElementById('rm-import-cv'); if (impCv) impCv.onclick = () => { state.resumeDraft = parseResumeToDraft(state.resume); saveResumeDraft(false); state.resumeAiMsg='Imported active CV.'; render(); };
+    const ldS = document.getElementById('rm-load-sample'); if (ldS) ldS.onclick = () => { state.resumeDraft = getDefaultResumeDraft('sample'); saveResumeDraft(false); state.resumeAiMsg='Loaded sample ATS resume — replace with your own real details.'; render(); };
+    const upB = document.getElementById('rm-upload-doc-btn'), upF = document.getElementById('rm-upload-doc-file');
+    if (upB && upF) {
+      upB.onclick = () => upF.click();
+      upF.onchange = async e => {
         const f = e.target.files?.[0]; if (!f) return;
-        try { state.resumeDraft = JSON.parse(await f.text()); saveResumeDraft(true); state.resumeAiMsg = '✅ Imported resume JSON.'; } catch { state.resumeAiMsg = 'Invalid JSON file.'; }
+        let txt = '';
+        if (/\.json$/i.test(f.name)) { try { state.resumeDraft = normalizeDraft(JSON.parse(await f.text())); saveResumeDraft(true); state.resumeAiMsg='✅ Imported resume JSON.'; render(); return; } catch {} }
+        if (/\.docx$/i.test(f.name)) txt = await extractDocxTextBrowser(f).catch(()=>'');
+        else txt = await f.text().catch(()=>'');
+        if (txt.trim().length >= 30) {
+          const parsed = parseResumeText(txt, f.name);
+          state.resume = parsed; saveJSON(LS.res, parsed);
+          state.resumeDraft = parseResumeToDraft(parsed); saveResumeDraft(false);
+          state.resumeAiMsg = `✅ Extracted ${f.name} into Resume Maker & Active CV!`;
+        } else state.resumeAiMsg = 'Could not read text from that file — try .docx, .txt, or Setup PDF upload.';
         render();
       };
     }
+    const svV = document.getElementById('rm-save-ver'); if (svV) svV.onclick = () => {
+      const name = `${(d.headline||getRoleTitle()).slice(0,22)} (${new Date().toLocaleDateString()})`;
+      const vers = [{ name, tpl:state.resumeTpl, draft:JSON.parse(JSON.stringify(d)), savedAt:new Date().toISOString() }, ...(state.careerDb.resumeVersions||[])].slice(0,20);
+      persistCareerDb({ resumeVersions: vers });
+      state.resumeAiMsg = `✅ Saved version: "${name}"`; render();
+    };
+    document.querySelectorAll('[data-rv-load]').forEach(b => b.onclick = () => { const v=state.careerDb.resumeVersions[Number(b.dataset.rvLoad)]; if(v){ state.resumeDraft=normalizeDraft(JSON.parse(JSON.stringify(v.draft))); state.resumeTpl=v.tpl||'modern'; saveResumeDraft(true); state.resumeAiMsg=`Loaded "${v.name}"`; render(); } });
+    document.querySelectorAll('[data-rv-del]').forEach(b => b.onclick = () => { state.careerDb.resumeVersions.splice(Number(b.dataset.rvDel), 1); persistCareerDb({ resumeVersions:state.careerDb.resumeVersions }); render(); });
+    const syncCv = document.getElementById('rm-sync-cv'); if (syncCv) syncCv.onclick = () => { saveResumeDraft(true); state.resumeAiMsg='✅ Active CV updated! Match scores & Interview Lab synced.'; render(); };
+    const dlPdf = document.getElementById('rm-download-pdf'); if (dlPdf) dlPdf.onclick = exportResumePdfAction;
+    const dlDocx = document.getElementById('rm-download-docx'); if (dlDocx) dlDocx.onclick = exportResumeDocxAction;
+    const aiSum = document.getElementById('rm-ai-sum'); if (aiSum) aiSum.onclick = aiTailorResumeSummary;
+    const dApp = document.getElementById('rm-diff-approve'); if (dApp) dApp.onclick = () => {
+      const pd = state.resumePendingDiff;
+      if (pd?.field === 'summary') d.summary = pd.value;
+      else if (pd?.field === 'bullets' && d[pd.secKey]?.[pd.idx]) d[pd.secKey][pd.idx].bullets = pd.value;
+      state.resumePendingDiff = null; saveResumeDraft(true); state.resumeAiMsg='✅ Approved & applied!'; render();
+    };
+    const dDis = document.getElementById('rm-diff-discard'); if (dDis) dDis.onclick = () => { state.resumePendingDiff = null; render(); };
+    document.querySelectorAll('[data-rm-sec-tog]').forEach(el => el.onchange = e => { d.enabledSections[el.dataset.rmSecTog] = e.target.checked; saveResumeDraft(false); render(); });
     document.querySelectorAll('[data-rm-f]').forEach(el => el.oninput = e => { d[el.dataset.rmF] = e.target.value; refreshPaper(); });
     document.querySelectorAll('[data-rm-sg-l]').forEach(el => el.oninput = e => { d.skillGroups[Number(el.dataset.rmSgL)].label = e.target.value; refreshPaper(); });
     document.querySelectorAll('[data-rm-sg-v]').forEach(el => el.oninput = e => { d.skillGroups[Number(el.dataset.rmSgV)].items = e.target.value; refreshPaper(); });
@@ -7310,18 +7804,37 @@ function bindEvents(){
       if (!d.skillGroups.length) d.skillGroups.push({ label:'Skills', items:'' });
       const cur = d.skillGroups[0].items || '';
       if (!cur.toLowerCase().includes(sk.toLowerCase())) d.skillGroups[0].items = cur ? `${cur}, ${sk}` : sk;
-      saveResumeDraft(true); state.resumeAiMsg = `Added "${sk}" — make sure you can explain it calmly in the interview!`; render();
+      saveResumeDraft(true); state.resumeAiMsg=`Added "${sk}" — only keep if you genuinely know it!`; render();
     });
-    document.querySelectorAll('[data-rm-exp]').forEach(el => el.oninput = e => { const [idx, k] = el.dataset.rmExp.split(':'); d.experience[Number(idx)][k] = e.target.value; refreshPaper(); });
-    document.querySelectorAll('[data-rm-del-exp]').forEach(el => el.onclick = () => { d.experience.splice(Number(el.dataset.rmDelExp), 1); saveResumeDraft(false); render(); });
-    const addExp = document.getElementById('rm-add-exp'); if (addExp) addExp.onclick = () => { d.experience.push({ role:'', company:'', location:'', dates:'', bullets:'' }); saveResumeDraft(false); render(); };
-    document.querySelectorAll('[data-rm-proj]').forEach(el => el.oninput = e => { const [idx, k] = el.dataset.rmProj.split(':'); d.projects[Number(idx)][k] = e.target.value; refreshPaper(); });
-    document.querySelectorAll('[data-rm-del-proj]').forEach(el => el.onclick = () => { d.projects.splice(Number(el.dataset.rmDelProj), 1); saveResumeDraft(false); render(); });
-    const addPr = document.getElementById('rm-add-proj'); if (addPr) addPr.onclick = () => { d.projects.push({ title:'', tech:'', link:'', bullets:'' }); saveResumeDraft(false); render(); };
-    document.querySelectorAll('[data-rm-edu]').forEach(el => el.oninput = e => { const [idx, k] = el.dataset.rmEdu.split(':'); d.education[Number(idx)][k] = e.target.value; refreshPaper(); });
-    document.querySelectorAll('[data-rm-del-edu]').forEach(el => el.onclick = () => { d.education.splice(Number(el.dataset.rmDelEdu), 1); saveResumeDraft(false); render(); });
-    const addEd = document.getElementById('rm-add-edu'); if (addEd) addEd.onclick = () => { d.education.push({ degree:'', school:'', year:'', grade:'' }); saveResumeDraft(false); render(); };
+    const wireArr = (attr, delAttr, addId, key, emptyObj) => {
+      document.querySelectorAll(`[${attr}]`).forEach(el => el.oninput = e => { const [i,k]=el.getAttribute(attr).split(':'); d[key][Number(i)][k]=e.target.value; refreshPaper(); });
+      document.querySelectorAll(`[${delAttr}]`).forEach(el => el.onclick = () => { d[key].splice(Number(el.getAttribute(delAttr)),1); saveResumeDraft(false); render(); });
+      const ab = document.getElementById(addId); if (ab) ab.onclick = () => { d[key].push({...emptyObj}); saveResumeDraft(false); render(); };
+    };
+    wireArr('data-rm-exp','data-rm-del-exp','rm-add-exp','experience',{ role:'', company:'', location:'', dates:'', bullets:'' });
+    wireArr('data-rm-int','data-rm-del-int','rm-add-int','internships',{ role:'', company:'', location:'', dates:'', bullets:'' });
+    wireArr('data-rm-proj','data-rm-del-proj','rm-add-proj','projects',{ title:'', tech:'', link:'', bullets:'' });
+    wireArr('data-rm-edu','data-rm-del-edu','rm-add-edu','education',{ degree:'', school:'', year:'', grade:'' });
     document.querySelectorAll('[data-rm-ai-bul]').forEach(el => el.onclick = () => { const [secKey, idx] = el.dataset.rmAiBul.split(':'); aiPolishBullet(secKey, Number(idx)); });
+
+    document.querySelectorAll('[data-sk-status]').forEach(el => el.onchange = e => {
+      const sk = el.dataset.skStatus;
+      state.careerDb.skillProgress[sk] = e.target.value;
+      persistCareerDb({ skillProgress: state.careerDb.skillProgress });
+      render();
+    });
+    const pds = document.getElementById('prep-diff-sel'); if (pds) pds.onchange = e => {
+      state.prepDifficulty = e.target.value;
+      const sj = getSelectedJob();
+      state.activePrepPlan = generateInterviewPrepPlan(sj, sj ? matchResumeWithJd(getActiveResumeTextForMatch(), sj.jdText, sj.tags||[], sj) : null, state.prepDifficulty);
+      render();
+    };
+    const rpp = document.getElementById('btn-regen-prep'); if (rpp) rpp.onclick = () => {
+      const sj = getSelectedJob();
+      state.activePrepPlan = generateInterviewPrepPlan(sj, sj ? matchResumeWithJd(getActiveResumeTextForMatch(), sj.jdText, sj.tags||[], sj) : null, state.prepDifficulty);
+      render();
+    };
+    const lpiv = document.getElementById('btn-launch-prep-iv'); if (lpiv) lpiv.onclick = () => assignJobToInterview(getSelectedJob() || { id:'custom', title:getRoleTitle(), company:'Target Company', location:'India', jdText:'', tags:[] });
   }
 
   if (state.tab==='interview') {
