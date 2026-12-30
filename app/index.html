@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="theme-color" content="#0b0d19" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230F6B6E'/%3E%3Cpath d='M16 32c0 0 6-11 16-11s16 11 16 11-6 11-16 11-16-11-16-11z' fill='none' stroke='%23fff' stroke-width='3.5'/%3E%3Cpath d='M25 32h0M29 28v8M32 25v14M35 28v8M39 32h0' stroke='%23F3C98B' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E" />
-<title>VaaniLens Studio v8.1 — Liquid Glass AI Career, Live Voice &amp; Interview Studio</title>
+<title>VaaniLens Studio v8.2 — Frosted Glass AI Career, Live Voice &amp; Interview Studio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Sora:wght@500;600;700&display=swap" rel="stylesheet" />
@@ -574,54 +574,60 @@ canvas.real-av-canvas{width:100%;height:100%;display:block;object-fit:cover;back
 .policy-row{display:flex;justify-content:space-between;align-items:flex-start;gap:.65rem;padding:.45rem .6rem;border-radius:9px;background:var(--elevated);border:1px solid var(--border);font-size:.74rem;flex-wrap:wrap}
 @media(max-width:1280px){.topbar-in .nav-btn{padding:.28rem .44rem;font-size:.7rem}}
 
-/* ===== v8.1 LIQUID GLASS & CURVED FLUID DESIGN SYSTEM ===== */
+/* ===== v8.2 MATTE FROSTED GLASS & CURVED DESIGN SYSTEM ===== */
 :root{
   --r-sm:14px;--r-md:20px;--r-lg:28px;--r-xl:34px;--pill:999px;
-  --glass-bg:linear-gradient(145deg,rgba(255,255,255,.10) 0%,rgba(255,255,255,.04) 48%,rgba(139,92,246,.07) 100%);
-  --glass-bg-strong:linear-gradient(155deg,rgba(26,31,58,.72) 0%,rgba(15,19,38,.58) 100%);
-  --glass-border:rgba(255,255,255,.16);
-  --glass-border-hi:rgba(255,255,255,.32);
-  --glass-blur:blur(24px) saturate(175%);
-  --glass-shine:inset 0 1px 0 rgba(255,255,255,.26),inset 0 -1px 0 rgba(255,255,255,.05);
-  --glass-shadow:0 18px 46px rgba(2,6,23,.52),0 2px 10px rgba(0,0,0,.22),var(--glass-shine);
+  --glass-bg:linear-gradient(160deg,rgba(226,232,255,.11) 0%,rgba(203,213,225,.05) 100%);
+  --glass-bg-strong:linear-gradient(165deg,rgba(23,29,48,.76) 0%,rgba(16,21,36,.68) 100%);
+  --glass-border:rgba(226,232,240,.18);
+  --glass-border-hi:rgba(226,232,240,.34);
+  --glass-blur:blur(34px) saturate(135%);
+  --glass-shine:inset 0 1px 0 rgba(255,255,255,.20),inset 0 -1px 0 rgba(15,23,42,.22);
+  --glass-shadow:0 16px 40px rgba(2,6,23,.42),0 1px 3px rgba(0,0,0,.20),var(--glass-shine);
   --liquid-ease:cubic-bezier(.22,1,.36,1);
 }
 :root[data-theme="light"]{
-  --bg:#eef2ff;
-  --ink:#0f172a;--ink2:#334155;--muted:#5b6785;
-  --glass-bg:linear-gradient(145deg,rgba(255,255,255,.78) 0%,rgba(255,255,255,.52) 55%,rgba(224,231,255,.55) 100%);
-  --glass-bg-strong:linear-gradient(155deg,rgba(255,255,255,.86) 0%,rgba(241,245,255,.74) 100%);
-  --glass-border:rgba(255,255,255,.88);
-  --glass-border-hi:rgba(109,40,217,.35);
-  --glass-shine:inset 0 1.5px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(99,102,241,.10);
-  --glass-shadow:0 14px 36px rgba(30,41,99,.11),0 2px 8px rgba(30,41,99,.05),var(--glass-shine);
+  --bg:#e9edf5;
+  --ink:#111827;--ink2:#334155;--muted:#5b677e;
+  --glass-bg:linear-gradient(160deg,rgba(255,255,255,.68) 0%,rgba(241,245,249,.48) 100%);
+  --glass-bg-strong:linear-gradient(165deg,rgba(255,255,255,.78) 0%,rgba(244,247,252,.64) 100%);
+  --glass-border:rgba(255,255,255,.90);
+  --glass-border-hi:rgba(100,116,139,.34);
+  --glass-shine:inset 0 1px 0 rgba(255,255,255,.96),inset 0 -1px 0 rgba(148,163,184,.16);
+  --glass-shadow:0 12px 32px rgba(15,23,42,.08),0 1px 3px rgba(15,23,42,.04),var(--glass-shine);
 }
 
-/* Drifting iridescent liquid aurora canvas behind all glass surfaces */
+/* Soft calm icy frosted backdrop with subtle ambient diffusion */
 body{
-  background:radial-gradient(ellipse 1000px 620px at 10% -8%,#31156e 0%,transparent 62%),
-             radial-gradient(ellipse 900px 600px at 94% 6%,#084b68 0%,transparent 58%),
-             radial-gradient(ellipse 760px 540px at 50% 108%,#2c144e 0%,transparent 60%),
-             #060814 !important;
+  background:radial-gradient(ellipse 1050px 660px at 12% -8%,#221c44 0%,transparent 65%),
+             radial-gradient(ellipse 920px 620px at 92% 8%,#103347 0%,transparent 62%),
+             radial-gradient(ellipse 780px 560px at 50% 108%,#1e1b38 0%,transparent 64%),
+             #0b0f1b !important;
   background-attachment:fixed;
 }
 :root[data-theme="light"] body{
-  background:radial-gradient(ellipse 1000px 620px at 8% -6%,#d8d4ff 0%,transparent 62%),
-             radial-gradient(ellipse 900px 580px at 95% 4%,#bae6fd 0%,transparent 58%),
-             radial-gradient(ellipse 760px 520px at 52% 105%,#fce7f3 0%,transparent 60%),
-             #eef2ff !important;
+  background:radial-gradient(ellipse 1050px 640px at 10% -6%,#dce3f5 0%,transparent 64%),
+             radial-gradient(ellipse 920px 600px at 92% 6%,#d4ebf2 0%,transparent 62%),
+             radial-gradient(ellipse 780px 540px at 52% 106%,#ebe4f0 0%,transparent 62%),
+             #e9edf5 !important;
   background-attachment:fixed;
 }
 .liquid-bg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
-.liq-orb{position:absolute;border-radius:50%;filter:blur(76px);opacity:.48;will-change:transform;animation:liqDrift 22s ease-in-out infinite alternate}
-.liq-orb.o1{width:42vw;height:42vw;max-width:560px;max-height:560px;top:-12%;left:-8%;background:radial-gradient(circle,#7c3aed 0%,#4f46e5 60%,transparent 100%)}
-.liq-orb.o2{width:38vw;height:38vw;max-width:520px;max-height:520px;top:16%;right:-10%;background:radial-gradient(circle,#06b6d4 0%,#3b82f6 65%,transparent 100%);animation-delay:-7s;animation-duration:26s}
-.liq-orb.o3{width:36vw;height:36vw;max-width:480px;max-height:480px;bottom:-14%;left:28%;background:radial-gradient(circle,#c026d3 0%,#10b981 75%,transparent 100%);opacity:.34;animation-delay:-13s;animation-duration:30s}
-:root[data-theme="light"] .liq-orb{opacity:.42;filter:blur(86px)}
+/* Fine sandblasted etched-glass micro-grain overlay */
+.liquid-bg::after{
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:.038;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+}
+:root[data-theme="light"] .liquid-bg::after{opacity:.045}
+.liq-orb{position:absolute;border-radius:50%;filter:blur(110px);opacity:.30;will-change:transform;animation:liqDrift 28s ease-in-out infinite alternate}
+.liq-orb.o1{width:46vw;height:46vw;max-width:620px;max-height:620px;top:-14%;left:-10%;background:radial-gradient(circle,#6d5cae 0%,#3b4b8c 65%,transparent 100%)}
+.liq-orb.o2{width:42vw;height:42vw;max-width:580px;max-height:580px;top:18%;right:-12%;background:radial-gradient(circle,#2f8aa3 0%,#3e6094 68%,transparent 100%);animation-delay:-9s;animation-duration:32s}
+.liq-orb.o3{width:40vw;height:40vw;max-width:540px;max-height:540px;bottom:-16%;left:26%;background:radial-gradient(circle,#7c5e99 0%,#2d7a6e 78%,transparent 100%);opacity:.24;animation-delay:-16s;animation-duration:36s}
+:root[data-theme="light"] .liq-orb{opacity:.38;filter:blur(120px)}
 @keyframes liqDrift{
   0%{transform:translate3d(0,0,0) scale(1)}
-  50%{transform:translate3d(38px,28px,0) scale(1.08)}
-  100%{transform:translate3d(-26px,46px,0) scale(.95)}
+  50%{transform:translate3d(28px,20px,0) scale(1.05)}
+  100%{transform:translate3d(-20px,34px,0) scale(.97)}
 }
 @media(prefers-reduced-motion:reduce){.liq-orb{animation:none}}
 
