@@ -648,12 +648,18 @@ body{
 }
 .sb-logo,.logo{border-radius:16px !important;box-shadow:0 8px 24px rgba(124,58,237,.46),inset 0 1px 0 rgba(255,255,255,.42)}
 .sb-item{border-radius:999px !important;padding:.58rem .82rem !important;transition:transform .22s var(--liquid-ease),background .22s var(--liquid-ease),box-shadow .22s var(--liquid-ease)}
-.sb-item:hover{background:rgba(255,255,255,.09) !important;transform:translateX(3px);border-color:rgba(255,255,255,.12)}
-:root[data-theme="light"] .sb-item:hover{background:rgba(109,40,217,.08) !important}
-.sb-item.active{
-  background:linear-gradient(125deg,#7c3aed 0%,#a855f7 52%,#06b6d4 130%) !important;
-  box-shadow:0 8px 22px rgba(124,58,237,.45),inset 0 1px 0 rgba(255,255,255,.42) !important;
+.sb-item:not(.active):hover{background:rgba(255,255,255,.09) !important;transform:translateX(3px);border-color:rgba(255,255,255,.12)}
+:root[data-theme="light"] .sb-item:not(.active):hover{background:rgba(109,40,217,.10) !important;color:#111827 !important}
+.sb-item.active,
+.sb-item.active:hover,
+:root[data-theme="light"] .sb-item.active,
+:root[data-theme="light"] .sb-item.active:hover{
+  background:linear-gradient(125deg,#6d28d9 0%,#7c3aed 54%,#0891b2 135%) !important;
+  color:#fff !important;
+  border-color:rgba(255,255,255,.28) !important;
+  box-shadow:0 8px 22px rgba(109,40,217,.38),inset 0 1px 0 rgba(255,255,255,.42) !important;
 }
+.sb-item.active svg,:root[data-theme="light"] .sb-item.active svg{color:#fff !important;opacity:1 !important}
 .sb-quote{
   border-radius:24px !important;
   background:var(--glass-bg) !important;
@@ -672,22 +678,28 @@ body{
   -webkit-backdrop-filter:var(--glass-blur) !important;
   border:1px solid var(--glass-border) !important;
   box-shadow:var(--glass-shadow) !important;
+  overflow:hidden;
 }
 @media(max-width:919px){.topbar{top:0 !important;border-radius:0 0 26px 26px !important;margin:0}}
-.topbar-in{min-height:54px !important;padding:.42rem .72rem !important}
+.topbar-in{min-height:54px !important;padding:.38rem .62rem !important;gap:.4rem !important;overflow-x:auto;scrollbar-width:none}
+.topbar-in::-webkit-scrollbar{display:none}
+.hdr-actions{display:flex;align-items:center;gap:.34rem !important;flex-shrink:0}
+.avatar-chip{flex-shrink:0 !important}
+.btn-new-iv{padding:.34rem .68rem !important;font-size:.75rem !important;white-space:nowrap;flex-shrink:0}
 .desk-nav{
   border-radius:999px !important;
   background:rgba(255,255,255,.06) !important;
   border:1px solid var(--glass-border) !important;
   box-shadow:inset 0 1px 2px rgba(0,0,0,.18);
-  padding:4px !important;
+  padding:3px !important;
+  flex-shrink:1;
 }
-:root[data-theme="light"] .desk-nav{background:rgba(255,255,255,.6) !important;box-shadow:inset 0 1px 2px rgba(15,23,42,.06)}
-.nav-btn{border-radius:999px !important;padding:.38rem .72rem !important;transition:all .22s var(--liquid-ease)}
-.nav-btn.active{
-  background:linear-gradient(125deg,#7c3aed 0%,#a855f7 60%,#06b6d4 140%) !important;
+:root[data-theme="light"] .desk-nav{background:rgba(255,255,255,.65) !important;box-shadow:inset 0 1px 2px rgba(15,23,42,.06)}
+.nav-btn{border-radius:999px !important;padding:.32rem .58rem !important;font-size:.76rem !important;transition:all .22s var(--liquid-ease)}
+.nav-btn.active,:root[data-theme="light"] .nav-btn.active{
+  background:linear-gradient(125deg,#6d28d9 0%,#7c3aed 60%,#0891b2 140%) !important;
   color:#fff !important;
-  box-shadow:0 6px 18px rgba(124,58,237,.42),inset 0 1px 0 rgba(255,255,255,.4) !important;
+  box-shadow:0 6px 18px rgba(109,40,217,.36),inset 0 1px 0 rgba(255,255,255,.4) !important;
 }
 .mode-chip,.term-btn-hdr,.icon-btn{
   border-radius:999px !important;
@@ -695,9 +707,13 @@ body{
   border:1px solid var(--glass-border) !important;
   backdrop-filter:blur(12px);
   box-shadow:var(--glass-shine);
+  flex-shrink:0;
   transition:transform .2s var(--liquid-ease),border-color .2s var(--liquid-ease);
 }
+.mode-chip{padding:.24rem .5rem !important;font-size:.69rem !important}
+.term-btn-hdr{padding:.26rem .52rem !important;font-size:.72rem !important}
 .mode-chip:hover,.term-btn-hdr:hover,.icon-btn:hover{border-color:var(--glass-border-hi) !important;transform:translateY(-1px)}
+button:disabled,.btn:disabled{opacity:.48 !important;filter:grayscale(.18);cursor:not-allowed !important;transform:none !important}
 
 /* Floating curved mobile bottom dock */
 .mob-nav{
@@ -1390,9 +1406,12 @@ const state = {
   jobsStats: { totalScanned:0, dupesRemoved:0, verifiedOpenCount:0, indiaCount:0, fetchedAt:'' },
   jobsSourceCatalog: [],
   jobsAdzunaConfigured: false,
+  jobsJsearchConfigured: false,
+  jobsJoobleConfigured: false,
   showSourceModal: false,
   atsAddType: 'greenhouse', atsAddSlug: '', atsAddName: '', atsAddMsg: '',
   adzunaIdIn: '', adzunaKeyIn: '',
+  jsearchKeyIn: '', joobleKeyIn: '',
   careerDb: {
     profile: { education:'', degree:'', specialization:'', experienceLevel:'fresher', yearsExp:0, preferredLocations:['Bengaluru','Noida','Gurugram','Hyderabad','Pune','Remote'], expectedSalaryLpa:'', industryPrefs:['Software / SaaS','FinTech','AI / Data'], careerGoals:'' },
     trackedJobs: [],
@@ -2860,7 +2879,7 @@ let aAudioFrames = [], aVisionFrames = [], aWordSegments = [], aLastAudMs = -100
 let sttProc = null, sttMute = null, sttPcmChunks = [], sttSampleRate = 48000, sttChunkStartMs = 0, sttChunkPeak = 0, sttChunkTimer = null, sttInFlight = 0, sttPending = [], sttModeLabel = 'Post-answer', sttLastErr = '';
 let aStartVis = performance.now(), timerInt = null;
 
-async function openCameraFallback(facing, devId){
+async function openCameraFallback(facing, devId, videoOnly = false){
   if (!window.isSecureContext && location.hostname!=='localhost' && location.hostname!=='127.0.0.1' && location.protocol!=='file:') {
     return { stream:null, err:'Camera & Mic need HTTPS or localhost.', tips:['Use VaaniLens Studio Desktop App or open via http://localhost.'] };
   }
@@ -2875,10 +2894,25 @@ async function openCameraFallback(facing, devId){
     }
   } catch {}
   const errs = [];
-  const vc = devId ? {deviceId:{ideal:devId},width:{ideal:640},height:{ideal:480}} : {facingMode:{ideal:facing},width:{ideal:640},height:{ideal:480}};
+  const vc = devId ? {deviceId:{ideal:devId},width:{ideal:640},height:{ideal:480}} : {facingMode:{ideal:facing||'user'},width:{ideal:640},height:{ideal:480}};
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  if (videoOnly) {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try { return { stream: await navigator.mediaDevices.getUserMedia({video:vc,audio:false}), hasV:true, hasA:false }; } catch(e){
+        errs.push(`v1:${e?.name}`);
+        if (attempt === 0 && (e?.name==='NotReadableError'||e?.name==='AbortError')) { await wait(320); continue; }
+      }
+      try { return { stream: await navigator.mediaDevices.getUserMedia({video:true,audio:false}), hasV:true, hasA:false }; } catch(e){
+        errs.push(`v2:${e?.name}`);
+        if (attempt === 0 && (e?.name==='NotReadableError'||e?.name==='AbortError')) { await wait(320); continue; }
+      }
+      break;
+    }
+    return { stream:null, err:`Camera unavailable (${errs.slice(-2).join(' | ')})`, tips:[...(osNote?[osNote]:[]),'Close Zoom, Teams, OBS, or Windows Camera app if open.','Windows Settings → Privacy & security → Camera → allow desktop apps.','Try clicking Camera On again after 1 second.'] };
+  }
   try { return { stream: await navigator.mediaDevices.getUserMedia({video:vc,audio:{echoCancellation:true,noiseSuppression:true}}), hasV:true, hasA:true }; } catch(e){ errs.push(`${e?.name}: ${e?.message}`); }
   try { return { stream: await navigator.mediaDevices.getUserMedia({video:true,audio:true}), hasV:true, hasA:true }; } catch(e){ errs.push(`${e?.name}: ${e?.message}`); }
-  try { return { stream: await navigator.mediaDevices.getUserMedia({video:true}), hasV:true, hasA:false, err:'Camera opened — Mic unavailable.' }; } catch(e){ errs.push(`v:${e?.name}`); }
+  try { return { stream: await navigator.mediaDevices.getUserMedia({video:true,audio:false}), hasV:true, hasA:false, err:'Camera opened — Mic unavailable.' }; } catch(e){ errs.push(`v:${e?.name}`); }
   try { return { stream: await navigator.mediaDevices.getUserMedia({audio:true}), hasV:false, hasA:true, err:'Mic opened — Camera unavailable.' }; } catch(e){ errs.push(`a:${e?.name}`); }
   return { stream:null, err:`Camera/Mic blocked (${errs.slice(0,2).join(' | ')})`, tips:[...(osNote?[osNote]:[]),'Windows Settings → Privacy & security → Camera & Microphone → enable desktop apps.','Close Zoom/Teams/Camera app if open.'] };
 }
@@ -3721,6 +3755,18 @@ async function beginClassicListening(){
   if (state.liveIvActive) {
     try { await stopLiveInterviewSession(false); } catch {}
   }
+  if (!state.question) {
+    state.question = {
+      reaction:'',
+      text:`Tell me briefly about yourself and why you are interested in the ${getRoleTitle()} role.`,
+      tag:'Starter',
+      source:'Auto starter',
+      hint:'Speak calmly and naturally.',
+      ai:false,
+      hard:[]
+    };
+  }
+  state.analyzing = false;
   vSamples=[]; aBlink=0; aTouch=0; state.elapsed=0;
   const btnRec = document.getElementById('btn-rec');
   if (btnRec) { btnRec.disabled = true; btnRec.textContent = 'Opening Mic…'; }
@@ -3823,15 +3869,21 @@ function syncCallButtons(){
   const aErr = document.getElementById('audio-err');
   const done = state.turns.length >= state.config.questionLimit;
   if (btnRec) {
-    btnRec.classList.toggle('hidden', state.recOn);
-    btnRec.disabled = !state.question || state.loadingQ || state.analyzing || done;
-    btnRec.textContent = done ? 'All Questions Done' : 'Start Answering';
+    btnRec.classList.toggle('hidden', state.recOn || state.liveIvActive);
+    btnRec.disabled = state.loadingQ || state.analyzing || done;
+    btnRec.textContent = done
+      ? 'All Questions Done'
+      : state.analyzing
+        ? 'Analyzing Answer…'
+        : state.loadingQ
+          ? 'Loading Question…'
+          : 'Start Answering';
   }
   if (btnStop) {
-    btnStop.classList.toggle('hidden', !state.recOn);
+    btnStop.classList.toggle('hidden', !state.recOn || state.liveIvActive);
     btnStop.disabled = state.analyzing;
   }
-  if (btnSkip) btnSkip.disabled = state.recOn || state.analyzing;
+  if (btnSkip) btnSkip.disabled = state.recOn || state.liveIvActive || state.analyzing;
   if (aErr) { aErr.textContent = state.audioErr || ''; aErr.classList.toggle('hidden', !state.audioErr); }
   const aErrWrap = document.getElementById('audio-err-wrap');
   if (aErrWrap) aErrWrap.classList.toggle('hidden', !state.audioErr);
@@ -4396,22 +4448,27 @@ async function finishAnswer(mode){
     }).catch(() => { state.streamingActive = false; return null; });
   }
 
-  const [gemSettled, ltSettled] = await Promise.allSettled([
-    hasGemini ? analyzeWithGeminiAudioOrText({
-      audioBlob: (mode === 'voice' && !useFastText) ? audioBlob : null,
-      typedText: finalText + fusedEvidenceNote,
-      questionText: state.question.text,
-      history: state.turns.slice(0, -1).map(t=>({q:t.q.text, a:t.text})),
-      visionSummary: vis
-    }) : Promise.resolve(null),
-    finalText ? checkLanguageTool(finalText) : Promise.resolve([])
-  ]);
-
-  const gem = gemSettled.status === 'fulfilled' ? gemSettled.value : null;
-  const ltIssues = ltSettled.status === 'fulfilled' && Array.isArray(ltSettled.value) ? ltSettled.value : [];
-  turn.cloudMs = Math.max(1, Math.round(performance.now() - cloudT0));
-  turn.cloudPending = false;
-  state.analyzing = false;
+  let gem = null;
+  let ltIssues = [];
+  try {
+    const [gemSettled, ltSettled] = await Promise.allSettled([
+      hasGemini ? analyzeWithGeminiAudioOrText({
+        audioBlob: (mode === 'voice' && !useFastText) ? audioBlob : null,
+        typedText: finalText + fusedEvidenceNote,
+        questionText: state.question.text,
+        history: state.turns.slice(0, -1).map(t=>({q:t.q.text, a:t.text})),
+        visionSummary: vis
+      }) : Promise.resolve(null),
+      finalText ? checkLanguageTool(finalText) : Promise.resolve([])
+    ]);
+    gem = gemSettled.status === 'fulfilled' ? gemSettled.value : null;
+    ltIssues = ltSettled.status === 'fulfilled' && Array.isArray(ltSettled.value) ? ltSettled.value : [];
+  } finally {
+    turn.cloudMs = Math.max(1, Math.round(performance.now() - cloudT0));
+    turn.cloudPending = false;
+    state.analyzing = false;
+    syncCallButtons();
+  }
 
   if (gem?.transcript && (!finalText || !useFastText)) {
     finalText = gem.transcript;
@@ -5654,8 +5711,8 @@ function startLiveIvVideoRecording(){
   if (state.settings.recordVideo === false || typeof MediaRecorder !== 'function') return false;
   try {
     const tracks = [];
-    if (camStream && camStream.getVideoTracks().length) tracks.push(...camStream.getVideoTracks());
-    if (vaMicStream && vaMicStream.getAudioTracks().length) tracks.push(...vaMicStream.getAudioTracks());
+    if (camStream) tracks.push(...camStream.getVideoTracks().filter(t => t && t.readyState === 'live'));
+    if (vaMicStream) tracks.push(...vaMicStream.getAudioTracks().filter(t => t && t.readyState === 'live'));
     if (!tracks.length) return false;
     const mixed = new MediaStream(tracks);
     const mimeCandidates = tracks.some(t=>t.kind==='video')
@@ -5777,6 +5834,7 @@ async function startLiveInterviewSession(){
   state.avatarStatus = 'listening';
   updateAvatarHud();
   updateCamHud();
+  syncCallButtons();
   updateLatencyStrip();
 }
 
@@ -5821,10 +5879,17 @@ async function stopLiveInterviewSession(openReportAfter=true){
   }
   state.liveIvUserTurnText = '';
   state.liveIvModelTurnText = '';
+  state.analyzing = false;
+  state.loadingQ = false;
+  audioStarting = false;
   state.avatarStatus = 'idle';
+  setConvState('IDLE');
+  sttModeLabel = hasGeminiConfigured() ? 'Gemini Fast Ready' : 'Web Speech / Classic';
   setAvatarLipSync(false);
   updateAvatarHud();
   updateCamHud();
+  syncCallButtons();
+  updateLatencyStrip();
   updateLastTurnPanel();
   if (openReportAfter && state.turns.length) {
     completeSession();
@@ -5944,8 +6009,13 @@ const SKILL_TAXONOMY = [
   { n:'Apache Spark / ETL', cat:'Tools', a:['spark','pyspark','airflow','dbt','etl'] },
   { n:'Statistics / A-B Testing', cat:'Analytical', a:['statistics','a/b testing','hypothesis testing','probability','statistical analysis'] },
   { n:'Excel', cat:'Analytical', a:['excel','pivot tables','vlookup','spreadsheets'] },
-  { n:'Financial Modeling', cat:'Analytical', a:['financial modeling','financial analysis','dcf','valuation','forecasting','budgeting'] },
-  { n:'Accounting / GAAP / Tally', cat:'Analytical', a:['accounting','gaap','tally','ifrs','taxation','audit','reconciliation'] },
+  { n:'Financial Modeling', cat:'Analytical', a:['financial modeling','financial analysis','3-statement model','forecasting','budgeting','fp&a'] },
+  { n:'Valuation / DCF / Comps', cat:'Analytical', a:['valuation','dcf','discounted cash flow','comparable company analysis','trading comps','precedent transactions','wacc','lbo','lbo modeling','sum of the parts','ev/ebitda'] },
+  { n:'Equity Research', cat:'Analytical', a:['equity research','equity analysis','investment research','stock valuation','fundamental analysis','initiating coverage','earnings model','sell-side','buy-side'] },
+  { n:'Corporate Finance / M&A', cat:'Analytical', a:['corporate finance','m&a','mergers and acquisitions','investment banking','due diligence','capital markets','portfolio management','credit risk','underwriting'] },
+  { n:'Bloomberg / Capital IQ', cat:'Tools', a:['bloomberg','bloomberg terminal','capital iq','capiq','factset','pitchbook','morningstar','refinitiv'] },
+  { n:'Accounting / GAAP / IFRS / Tally', cat:'Analytical', a:['accounting','gaap','ind as','tally','ifrs','taxation','gst','direct tax','audit','internal audit','statutory audit','reconciliation','mis reporting','sebi'] },
+  { n:'CFA / FRM / CA', cat:'Analytical', a:['cfa','frm','chartered accountant','ca inter','ca final','acca','cpa'] },
   { n:'Jest / Vitest', cat:'Tools', a:['jest','vitest','mocha','unit testing'] },
   { n:'Playwright / Cypress', cat:'Tools', a:['playwright','cypress','selenium','e2e testing'] },
   { n:'Postman / OpenAPI', cat:'Tools', a:['postman','swagger','openapi','api testing'] },
@@ -6016,6 +6086,8 @@ async function initCareerDb() {
     if (sr?.ok) {
       state.jobsSourceCatalog = sr.catalog || [];
       state.jobsAdzunaConfigured = !!sr.adzunaConfigured;
+      state.jobsJsearchConfigured = !!sr.jsearchConfigured;
+      state.jobsJoobleConfigured = !!sr.joobleConfigured;
     }
   }
   state.careerDbLoaded = true;
@@ -6444,8 +6516,9 @@ function buildPortalLinks(q, loc) {
   const qs = encodeURIComponent((q || getRoleTitle()).trim());
   const ls = encodeURIComponent((loc || 'India').trim());
   return [
-    { name:'LinkedIn Jobs', url:`https://www.linkedin.com/jobs/search/?keywords=${qs}&location=${ls}` },
     { name:'Naukri', url:`https://www.naukri.com/${encodeURIComponent((q||getRoleTitle()).toLowerCase().replace(/[^a-z0-9]+/g,'-'))}-jobs` },
+    { name:'JobHai', url:`https://www.jobhai.com/search?q=${qs}` },
+    { name:'LinkedIn Jobs', url:`https://www.linkedin.com/jobs/search/?keywords=${qs}&location=${ls}` },
     { name:'Indeed India', url:`https://in.indeed.com/jobs?q=${qs}&l=${ls}` },
     { name:'Foundit', url:`https://www.foundit.in/srp/results?query=${qs}&locations=${ls}` },
     { name:'Glassdoor', url:`https://www.glassdoor.co.in/Job/jobs.htm?sc.keyword=${qs}` },
@@ -6922,10 +6995,19 @@ function renderJobs() {
           </div>
           ${state.atsAddMsg ? `<span class="xs b" style="color:var(--teal)">${esc(state.atsAddMsg)}</span>` : ''}
           <div class="row" style="gap:.4rem;flex-wrap:wrap">
+            <input id="jsearch-key" type="password" style="flex:1;min-width:190px" value="${esc(state.jsearchKeyIn)}" placeholder="Optional RapidAPI JSearch Key (LinkedIn/Indeed/Glassdoor India)"/>
+            <button type="button" class="btn btn-secondary xs" id="btn-save-jsearch">${state.jobsJsearchConfigured?'Update JSearch Key':'Enable JSearch (Free Tier)'}</button>
+          </div>
+          <div class="row" style="gap:.4rem;flex-wrap:wrap">
+            <input id="jooble-key" type="password" style="flex:1;min-width:190px" value="${esc(state.joobleKeyIn)}" placeholder="Optional Jooble India API Key (free at jooble.org/api/about)"/>
+            <button type="button" class="btn btn-secondary xs" id="btn-save-jooble">${state.jobsJoobleConfigured?'Update Jooble Key':'Enable Jooble India'}</button>
+          </div>
+          <div class="row" style="gap:.4rem;flex-wrap:wrap">
             <input id="adz-id" style="flex:1;min-width:140px" value="${esc(state.adzunaIdIn)}" placeholder="Optional Adzuna India app_id"/>
             <input id="adz-key" type="password" style="flex:1;min-width:140px" value="${esc(state.adzunaKeyIn)}" placeholder="Optional Adzuna app_key (encrypted)"/>
             <button type="button" class="btn btn-secondary xs" id="btn-save-adzuna">${state.jobsAdzunaConfigured?'Update Adzuna Keys':'Enable Adzuna India'}</button>
           </div>
+          <span class="xs muted">All API keys stay encrypted locally via OS keychain (<code>~/.vaanilens/</code>). VaaniLens never bypasses LinkedIn/Naukri/Indeed/JobHai logins or CAPTCHAs.</span>
         </div>` : ''}
       <div class="row" style="gap:.35rem;flex-wrap:wrap;align-items:center">
         <span class="xs muted">Direct Indian portals:</span>
@@ -6936,8 +7018,8 @@ function renderJobs() {
         <button type="button" class="btn btn-secondary" id="btn-fetch-jd" ${state.jobUrlLoading?'disabled':''}>${state.jobUrlLoading?'Fetching…':'Fetch &amp; Verify URL'}</button>
         <button type="button" class="btn btn-soft" id="btn-toggle-manual-jd">${state.manualJdOpen?'Hide Paste JD':'Paste JD Manually'}</button>
       </div>
-      ${state.manualJdOpen ? `<div class="stack-xs"><textarea id="manual-jd-ta" rows="4" placeholder="Paste full Job Description from LinkedIn / Naukri / Indeed / Foundit…">${esc(state.manualJdText)}</textarea><button type="button" class="btn btn-primary" id="btn-add-manual-jd">Analyze Pasted JD</button></div>` : ''}
-      ${state.jobsSources.length ? `<div class="row xs" style="gap:.3rem;flex-wrap:wrap"><span class="muted">Scanned ${state.jobsStats.totalScanned} • India ${state.jobsStats.indiaCount} • Verified Open ${state.jobsStats.verifiedOpenCount} • Deduped ${state.jobsStats.dupesRemoved}:</span>${state.jobsSources.map(s => `<span class="badge ${s.ok?'b-psych':'b-neutral'}">${esc(s.name)}: ${s.ok?s.count:'off'}</span>`).join('')}</div>` : ''}
+      ${state.manualJdOpen ? `<div class="stack-xs"><textarea id="manual-jd-ta" rows="4" placeholder="Paste full Job Description from LinkedIn / Naukri / JobHai / Indeed / Foundit…">${esc(state.manualJdText)}</textarea><button type="button" class="btn btn-primary" id="btn-add-manual-jd">Analyze Pasted JD</button></div>` : ''}
+      ${state.jobsSources.length ? `<div class="row xs" style="gap:.3rem;flex-wrap:wrap"><span class="muted">Scanned ${state.jobsStats.totalScanned} • Matched India ${state.jobsStats.indiaCount} • Verified Open ${state.jobsStats.verifiedOpenCount} • Deduped ${state.jobsStats.dupesRemoved}:</span>${state.jobsSources.map(s => `<span class="badge ${s.ok?'b-psych':'b-neutral'}" title="${esc(s.error||'')}">${esc(s.name)}: ${s.ok?s.count:(s.error?`err (${s.error.slice(0,22)})`:'off')}</span>`).join('')}</div>` : ''}
       ${state.jobsErr ? `<p class="xs b" style="color:var(--focus);margin:0">${esc(state.jobsErr)}</p>` : ''}
     </div>
 
@@ -7672,8 +7754,8 @@ function renderInterview(){
           </div>
           <div id="lat-strip" class="lat-strip"></div>
           <div class="row">
-            <button class="btn btn-primary btn-lg ${state.recOn?'hidden':''}" type="button" id="btn-rec" ${(!q||state.loadingQ||done)?'disabled':''}>${done?'All Questions Done':'Start Answering'}</button>
-            <button class="btn btn-warn btn-lg ${state.recOn?'':'hidden'}" type="button" id="btn-stop">Finish Answer &amp; Analyze</button>
+            <button class="btn btn-primary btn-lg ${(state.recOn||state.liveIvActive)?'hidden':''}" type="button" id="btn-rec" ${(state.loadingQ||state.analyzing||done)?'disabled':''}>${done?'All Questions Done':state.analyzing?'Analyzing Answer…':state.loadingQ?'Loading Question…':'Start Answering'}</button>
+            <button class="btn btn-warn btn-lg ${(state.recOn&&!state.liveIvActive)?'':'hidden'}" type="button" id="btn-stop">Finish Answer &amp; Analyze</button>
             <button class="btn btn-secondary" type="button" id="btn-interrupt" title="Stop interviewer speaking & start answering immediately">✋ Interrupt &amp; Answer</button>
             <button class="btn ${state.camOn?'btn-secondary':'btn-soft'}" type="button" id="btn-cam-toggle">${state.camOn?'Camera Off':'Camera On'}</button>
             <button class="btn btn-secondary" type="button" id="btn-type">Type Answer</button>
@@ -8015,6 +8097,24 @@ function bindEvents(){
       state.atsAddMsg = r?.configured ? '✅ Adzuna India API enabled (encrypted).' : 'Adzuna keys cleared.';
       render();
     };
+    const jsI = document.getElementById('jsearch-key'); if (jsI) jsI.oninput = e => state.jsearchKeyIn = e.target.value;
+    const bjs = document.getElementById('btn-save-jsearch'); if (bjs) bjs.onclick = async () => {
+      if (!window.vaaniLensDesktop?.jobKeysSave) return;
+      const r = await window.vaaniLensDesktop.jobKeysSave({ rapidApiKey: state.jsearchKeyIn });
+      state.jobsJsearchConfigured = !!r?.jsearchConfigured;
+      state.jsearchKeyIn = '';
+      state.atsAddMsg = r?.jsearchConfigured ? '✅ JSearch (LinkedIn/Indeed/Glassdoor India) enabled (encrypted).' : 'JSearch key cleared.';
+      render();
+    };
+    const jbI = document.getElementById('jooble-key'); if (jbI) jbI.oninput = e => state.joobleKeyIn = e.target.value;
+    const bjb = document.getElementById('btn-save-jooble'); if (bjb) bjb.onclick = async () => {
+      if (!window.vaaniLensDesktop?.jobKeysSave) return;
+      const r = await window.vaaniLensDesktop.jobKeysSave({ joobleKey: state.joobleKeyIn });
+      state.jobsJoobleConfigured = !!r?.joobleConfigured;
+      state.joobleKeyIn = '';
+      state.atsAddMsg = r?.joobleConfigured ? '✅ Jooble India API enabled (encrypted).' : 'Jooble key cleared.';
+      render();
+    };
     document.querySelectorAll('[data-ext-url]').forEach(b => b.onclick = () => openExternalSafe(b.dataset.extUrl));
     const uin = document.getElementById('job-url-in'); if (uin) uin.oninput = e => state.jobUrlInput = e.target.value;
     const bf = document.getElementById('btn-fetch-jd'); if (bf) bf.onclick = fetchJdFromCustomUrl;
@@ -8128,14 +8228,32 @@ function bindEvents(){
     document.getElementById('av-switchmode').onclick=()=>{state.settings.animatedAvatar=!state.settings.animatedAvatar;saveJSON(LS.set,state.settings);const stageEl=document.getElementById('av-stage'),p=getPersona(state.config.avatarId);const oldMedia=stageEl.querySelector('.av-anim-wrap, canvas.real-av-canvas, img.av-full');if(oldMedia)oldMedia.remove();const node=document.createElement('div');node.innerHTML=state.settings.animatedAvatar?`<div class="av-anim-wrap">${renderAnimatedAvatarSVG(p,'live-av')}</div>`:`<canvas id="real-av-canvas" class="real-av-canvas" aria-label="${esc(p.name)} — realistic AI interviewer"></canvas>`;stageEl.prepend(node.firstElementChild);document.getElementById('av-switchmode').textContent=state.settings.animatedAvatar?'Real Human':'SVG Mode';startAvatarIdleLife();};
 
     const enableLiveCamera = async () => {
+      const existingTrack = camStream?.getVideoTracks?.()?.[0];
+      if (existingTrack && existingTrack.readyState === 'live') {
+        state.camErr = null; state.camOn = true; state.simOn = false; state.camStatus = 'Camera ready';
+        const vid=document.getElementById('self-video'), ov=document.getElementById('self-ov'), emp=document.getElementById('cam-empty');
+        if (vid){vid.style.display='block';if(vid.srcObject!==camStream)vid.srcObject=camStream;await vid.play().catch(()=>{});}
+        if (ov) ov.style.display='block';
+        if (emp) emp.classList.add('hidden');
+        updateCamHud();
+        return;
+      }
       stopCamera(); state.camErr=null; state.camStatus='Opening camera…'; updateCamHud();
-      const res = await openCameraFallback(state.settings.cameraFacing, state.settings.preferredCameraId);
+      const res = await openCameraFallback(state.settings.cameraFacing, state.settings.preferredCameraId, true);
       if (!res.stream){state.camErr=res.err;state.camTips=res.tips||[];state.camStatus='Camera unavailable';render();return;}
       if (!res.hasV){res.stream.getTracks().forEach(t=>t.stop());state.camErr=res.err||'No webcam detected';render();return;}
       // Keep VIDEO-only track on camStream so mic recorder never disturbs it!
       const vTracks = res.stream.getVideoTracks();
       res.stream.getAudioTracks().forEach(t => t.stop());
       camStream = new MediaStream(vTracks);
+      if (vTracks[0]) {
+        vTracks[0].onended = () => {
+          state.camOn = false;
+          state.camErr = 'Camera disconnected or claimed by another app. Click Camera On to retry.';
+          state.camStatus = 'Camera disconnected';
+          updateCamHud();
+        };
+      }
       state.videoDevices = await listCams();
       state.camOn=true; state.simOn=false; state.camStatus='Camera ready';
       const vid=document.getElementById('self-video'), ov=document.getElementById('self-ov'), emp=document.getElementById('cam-empty');
@@ -8235,8 +8353,14 @@ function bindEvents(){
     document.getElementById('btn-tsub').onclick=()=>finishAnswer('typed');
     document.getElementById('btn-skip').onclick=async()=>{
       stopSpeak(); state.loadingQ=true; state.avatarStatus='thinking'; updateAvatarHud(); syncCallButtons();
-      state.question=await generateOfflineTurn(state.turns.map(t=>({q:t.q.text,a:t.text})));
-      state.loadingQ=false; state.avatarStatus='idle'; updateAvatarHud(); syncCallButtons(); speakAvatar(state.question);
+      try {
+        state.question=await generateOfflineTurn(state.turns.map(t=>({q:t.q.text,a:t.text})));
+      } catch {
+        state.question={ reaction:'', text:`Walk me through one practical project or concept relevant to ${getRoleTitle()}.`, tag:'Fallback', source:'Offline fallback', hint:'Speak calmly and clearly.', ai:false, hard:[] };
+      } finally {
+        state.loadingQ=false; state.avatarStatus='idle'; updateAvatarHud(); syncCallButtons();
+      }
+      speakAvatar(state.question);
     };
   }
 

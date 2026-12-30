@@ -1,7 +1,7 @@
 {
   "name": "vaanilens-studio-desktop",
   "productName": "VaaniLens Studio",
-  "version": "7.0.0",
+  "version": "8.4.0",
   "description": "AI Avatar Video-Call Interview, Real-Time Gemini Live Voice Assistant, Speech & Fluency Coach Desktop App",
   "author": "VaaniLens Studio",
   "main": "electron/main.js",

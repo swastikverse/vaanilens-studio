@@ -47,6 +47,39 @@ function loadAdzunaKeys() {
     return (obj?.appId && obj?.appKey) ? obj : null;
   } catch { return null; }
 }
+const JOB_KEYS_FILE = path.join(RUNTIME_DIR, 'job-keys.enc');
+function loadJobApiKeys() {
+  try {
+    if (!fs.existsSync(JOB_KEYS_FILE)) return { rapidApiKey: '', joobleKey: '' };
+    const raw = fs.readFileSync(JOB_KEYS_FILE);
+    const str = safeStorage?.isEncryptionAvailable?.() ? safeStorage.decryptString(raw) : raw.toString('utf8');
+    const obj = JSON.parse(str);
+    return {
+      rapidApiKey: String(obj?.rapidApiKey || '').trim(),
+      joobleKey: String(obj?.joobleKey || '').trim(),
+    };
+  } catch { return { rapidApiKey: '', joobleKey: '' }; }
+}
+function saveJobApiKeys(patch = {}) {
+  try {
+    fs.mkdirSync(RUNTIME_DIR, { recursive: true });
+    const cur = loadJobApiKeys();
+    const next = {
+      rapidApiKey: patch.rapidApiKey !== undefined ? String(patch.rapidApiKey || '').trim() : cur.rapidApiKey,
+      joobleKey: patch.joobleKey !== undefined ? String(patch.joobleKey || '').trim() : cur.joobleKey,
+    };
+    if (!next.rapidApiKey && !next.joobleKey) {
+      if (fs.existsSync(JOB_KEYS_FILE)) fs.unlinkSync(JOB_KEYS_FILE);
+    } else {
+      const payload = JSON.stringify(next);
+      const enc = safeStorage?.isEncryptionAvailable?.() ? safeStorage.encryptString(payload) : Buffer.from(payload, 'utf8');
+      fs.writeFileSync(JOB_KEYS_FILE, enc, { mode: 0o600 });
+    }
+    return { ok: true, jsearchConfigured: !!next.rapidApiKey, joobleConfigured: !!next.joobleKey };
+  } catch (err) {
+    return { ok: false, error: err?.message || 'Could not save job API keys.' };
+  }
+}
 let geminiLive = null;
 
 const MIME_TYPES = {
@@ -524,6 +557,8 @@ function setupDesktopIpc() {
         limit: Number(opts?.limit || 40),
         atsBoards: Array.isArray(opts?.atsBoards) ? opts.atsBoards : db.atsBoards,
         adzuna: loadAdzunaKeys(),
+        jsearch: (() => { const k = loadJobApiKeys(); return k.rapidApiKey ? { rapidApiKey: k.rapidApiKey } : null; })(),
+        jooble: (() => { const k = loadJobApiKeys(); return k.joobleKey ? { apiKey: k.joobleKey } : null; })(),
         geminiLive,
       });
     } catch (err) {
@@ -555,15 +590,21 @@ function setupDesktopIpc() {
     }
   });
 
-  ipcMain.handle('vaanilens:jobs-sources', () => ({
-    ok: true,
-    catalog: SOURCE_POLICY_CATALOG,
-    geminiConfigured: !!geminiVault.getStatus?.().configured,
-    adzunaConfigured: !!loadAdzunaKeys(),
-    dbPath: careerStore.dbPath,
-  }));
+  ipcMain.handle('vaanilens:jobs-sources', () => {
+    const jk = loadJobApiKeys();
+    return {
+      ok: true,
+      catalog: SOURCE_POLICY_CATALOG,
+      geminiConfigured: !!geminiVault.getStatus?.().configured,
+      adzunaConfigured: !!loadAdzunaKeys(),
+      jsearchConfigured: !!jk.rapidApiKey,
+      joobleConfigured: !!jk.joobleKey,
+      dbPath: careerStore.dbPath,
+    };
+  });
 
   ipcMain.handle('vaanilens:adzuna-save', (_event, keys) => saveAdzunaKeys(keys?.appId, keys?.appKey));
+  ipcMain.handle('vaanilens:job-keys-save', (_event, patch) => saveJobApiKeys(patch || {}));
   ipcMain.handle('vaanilens:career-db-load', () => ({ ok: true, db: careerStore.load(), dbPath: careerStore.dbPath }));
   ipcMain.handle('vaanilens:career-db-save', (_event, patch) => careerStore.save(patch));
 

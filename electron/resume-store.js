@@ -14,16 +14,22 @@ const DEFAULT_DB_DIR = path.join(os.homedir(), '.vaanilens');
 
 const DEFAULT_ATS_BOARDS = [
   { id: 'gh-razorpay', type: 'greenhouse', slug: 'razorpaysoftwareprivatelimited', name: 'Razorpay (India)', enabled: true },
+  { id: 'gh-groww', type: 'greenhouse', slug: 'groww', name: 'Groww (India • Finance)', enabled: true },
+  { id: 'lv-paytm', type: 'lever', slug: 'paytm', name: 'Paytm (India • FinTech)', enabled: true },
   { id: 'lv-meesho', type: 'lever', slug: 'meesho', name: 'Meesho (India)', enabled: true },
-  { id: 'lv-cred', type: 'lever', slug: 'cred', name: 'CRED (India)', enabled: true },
-  { id: 'gh-stripe', type: 'greenhouse', slug: 'stripe', name: 'Stripe', enabled: true },
+  { id: 'lv-cred', type: 'lever', slug: 'cred', name: 'CRED (India • FinTech)', enabled: true },
+  { id: 'gh-coinbase', type: 'greenhouse', slug: 'coinbase', name: 'Coinbase (Finance • India)', enabled: true },
+  { id: 'gh-carta', type: 'greenhouse', slug: 'carta', name: 'Carta (Equity & Valuation)', enabled: true },
+  { id: 'gh-robinhood', type: 'greenhouse', slug: 'robinhood', name: 'Robinhood (Finance)', enabled: true },
+  { id: 'gh-brex', type: 'greenhouse', slug: 'brex', name: 'Brex (FinTech • Finance)', enabled: true },
+  { id: 'gh-stripe', type: 'greenhouse', slug: 'stripe', name: 'Stripe (FinTech)', enabled: true },
   { id: 'gh-databricks', type: 'greenhouse', slug: 'databricks', name: 'Databricks', enabled: true },
   { id: 'gh-gitlab', type: 'greenhouse', slug: 'gitlab', name: 'GitLab (Remote)', enabled: true },
   { id: 'ab-notion', type: 'ashby', slug: 'notion', name: 'Notion', enabled: false },
 ];
 
 const DEFAULT_CAREER_DB = {
-  version: 1,
+  version: 2,
   updatedAt: null,
   profile: {
     education: '',
@@ -31,10 +37,10 @@ const DEFAULT_CAREER_DB = {
     specialization: '',
     experienceLevel: 'fresher',
     yearsExp: 0,
-    preferredLocations: ['Bengaluru', 'Noida', 'Gurugram', 'Hyderabad', 'Pune', 'Remote'],
+    preferredLocations: ['Bengaluru', 'Noida', 'Gurugram', 'Mumbai', 'Hyderabad', 'Pune', 'Remote'],
     preferredWorkModes: ['remote', 'hybrid', 'onsite'],
     expectedSalaryLpa: '',
-    industryPrefs: ['Software / SaaS', 'FinTech', 'AI / Data'],
+    industryPrefs: ['Finance / Valuation', 'FinTech', 'Software / SaaS', 'AI / Data'],
     careerGoals: '',
   },
   trackedJobs: [],
@@ -43,6 +49,19 @@ const DEFAULT_CAREER_DB = {
   atsBoards: DEFAULT_ATS_BOARDS,
   prepPlans: [],
 };
+
+function mergeDefaultBoards(savedBoards) {
+  const base = Array.isArray(savedBoards) && savedBoards.length ? [...savedBoards] : [];
+  if (!base.length) return JSON.parse(JSON.stringify(DEFAULT_ATS_BOARDS));
+  const seen = new Set(base.map((b) => `${String(b?.id || '').toLowerCase()}|${String(b?.type || '').toLowerCase()}:${String(b?.slug || '').toLowerCase()}`));
+  for (const def of DEFAULT_ATS_BOARDS) {
+    const idKey = String(def.id).toLowerCase();
+    const slugKey = `${def.type}:${def.slug}`.toLowerCase();
+    const exists = base.some((b) => String(b?.id || '').toLowerCase() === idKey || `${String(b?.type || '').toLowerCase()}:${String(b?.slug || '').toLowerCase()}` === slugKey);
+    if (!exists && !seen.has(idKey)) base.push({ ...def });
+  }
+  return base;
+}
 
 function createCareerStore(dbDir = DEFAULT_DB_DIR) {
   const dbPath = path.join(dbDir, 'career-db.json');
@@ -60,7 +79,7 @@ function createCareerStore(dbDir = DEFAULT_DB_DIR) {
         trackedJobs: Array.isArray(raw.trackedJobs) ? raw.trackedJobs : [],
         resumeVersions: Array.isArray(raw.resumeVersions) ? raw.resumeVersions : [],
         skillProgress: raw.skillProgress && typeof raw.skillProgress === 'object' ? raw.skillProgress : {},
-        atsBoards: Array.isArray(raw.atsBoards) && raw.atsBoards.length ? raw.atsBoards : DEFAULT_ATS_BOARDS,
+        atsBoards: mergeDefaultBoards(raw.atsBoards),
         prepPlans: Array.isArray(raw.prepPlans) ? raw.prepPlans : [],
       };
     } catch {

@@ -3,7 +3,7 @@ const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('vaaniLensDesktop', {
   isDesktop: true,
   platform: process.platform,
-  appVersion: '7.0.0',
+  appVersion: '8.4.0',
   getMediaStatus: () => ipcRenderer.invoke('vaanilens:media-status'),
   openCameraSettings: () => ipcRenderer.invoke('vaanilens:open-privacy', 'camera'),
   openMicSettings: () => ipcRenderer.invoke('vaanilens:open-privacy', 'mic'),
@@ -49,6 +49,7 @@ contextBridge.exposeInMainWorld('vaaniLensDesktop', {
   jobsTestAtsBoard: (board) => ipcRenderer.invoke('vaanilens:jobs-test-ats', board),
   jobsSources: () => ipcRenderer.invoke('vaanilens:jobs-sources'),
   adzunaSaveKeys: (keys) => ipcRenderer.invoke('vaanilens:adzuna-save', keys),
+  jobKeysSave: (patch) => ipcRenderer.invoke('vaanilens:job-keys-save', patch),
   careerDbLoad: () => ipcRenderer.invoke('vaanilens:career-db-load'),
   careerDbSave: (patch) => ipcRenderer.invoke('vaanilens:career-db-save', patch),
   exportResumePdf: (payload) => ipcRenderer.invoke('vaanilens:export-resume-pdf', payload),
