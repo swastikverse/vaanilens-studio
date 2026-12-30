@@ -849,6 +849,11 @@ dialog,.modal,.dlg{border-radius:30px !important;background:var(--glass-bg-stron
 ::-webkit-scrollbar-track{background:transparent}
 ::-webkit-scrollbar-thumb{background:rgba(148,163,255,.26);border-radius:999px;border:2px solid transparent;background-clip:content-box}
 ::-webkit-scrollbar-thumb:hover{background:rgba(167,139,250,.48);background-clip:content-box}
+.va-avatar-stage{position:relative;width:100%;max-width:440px;aspect-ratio:4/3;border-radius:26px;overflow:hidden;border:1px solid var(--glass-border-hi);box-shadow:0 16px 40px rgba(0,0,0,.32);background:#0c1120;margin:.1rem auto}
+.va-avatar-stage canvas.real-av-canvas{width:100%;height:100%;display:block;object-fit:cover}
+.va-av-cap{position:absolute;left:12px;right:12px;bottom:12px;padding:.52rem .78rem;border-radius:16px;background:rgba(8,12,24,.74);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.18);color:#f8fafc;font-size:.82rem;line-height:1.35;text-align:center;min-height:1.8em;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+.va-av-cap.empty{opacity:.68;font-style:italic;font-size:.75rem}
+.va-privacy-note{font-size:.71rem;color:var(--muted);line-height:1.4;padding:.48rem .72rem;border-radius:16px;background:var(--glass-bg);border:1px solid var(--glass-border)}
 </style>
 </head>
 <body>
@@ -4943,15 +4948,71 @@ function joinTranscriptChunk(prev, chunk){
   return (a + b).replace(/ {2,}/g, ' ');
 }
 
-function vaFloatToPcm16Base64(floatBuf, inRate, outRate=16000){
-  // Adaptive soft-voice gain boost for quiet Windows laptop mics (never clips loud speech)
+let vaSmoothGain = 1;
+let vaCaptionQueue = [];
+let vaCaptionShown = '';
+let vaCaptionPumpTimer = 0;
+
+function vaClearCaptionQueue(resetDisplay = false){
+  vaCaptionQueue = [];
+  if (resetDisplay) {
+    vaCaptionShown = '';
+    const vCap = document.getElementById('va-av-cap');
+    if (vCap) { vCap.textContent = state.va.connected ? 'Listening… speak naturally' : 'Subtitles sync directly to voice playback'; vCap.classList.add('empty'); }
+  }
+}
+
+function vaStartCaptionPump(){
+  if (vaCaptionPumpTimer) return;
+  vaCaptionPumpTimer = setInterval(() => {
+    if (!vaCaptionQueue.length) { clearInterval(vaCaptionPumpTimer); vaCaptionPumpTimer = 0; return; }
+    const nowT = vaOutCtx ? vaOutCtx.currentTime : 0;
+    let changed = false;
+    while (vaCaptionQueue.length && (!vaOutCtx || nowT >= vaCaptionQueue[0].showAt)) {
+      const item = vaCaptionQueue.shift();
+      vaCaptionShown = joinTranscriptChunk(vaCaptionShown, item.text);
+      if (item.text) triggerAvatarWordVisemes(item.text);
+      changed = true;
+    }
+    if (changed) {
+      // Keep caption readable (last ~26 words so overlay never overflows)
+      const words = vaCaptionShown.trim().split(/\s+/);
+      const disp = words.length > 26 ? '… ' + words.slice(-26).join(' ') : vaCaptionShown.trim();
+      const vCap = document.getElementById('va-av-cap');
+      if (vCap) { vCap.textContent = disp; vCap.classList.toggle('empty', !disp); }
+      if (state.liveIvActive) {
+        const capEl = document.getElementById('av-cap');
+        if (capEl) capEl.innerHTML = `<p class="cap-q">${esc(disp)}</p>`;
+      }
+    }
+  }, 65);
+}
+
+function vaQueueSyncedCaption(chunk){
+  const txt = String(chunk || '');
+  if (!txt) return;
+  const nowT = vaOutCtx ? vaOutCtx.currentTime : 0;
+  // Schedule right inside the audio buffer lead window so text never races ahead of spoken audio!
+  const lastQueued = vaCaptionQueue.length ? vaCaptionQueue[vaCaptionQueue.length - 1].showAt : nowT;
+  const target = vaOutCtx ? Math.max(nowT, Math.min(vaOutNextTime, Math.max(lastQueued + 0.05, vaOutNextTime - 0.16))) : 0;
+  vaCaptionQueue.push({ text: txt, showAt: target });
+  vaStartCaptionPump();
+}
+
+function vaFloatToPcm16Base64(floatBuf, inRate, outRate=16000, boostOverride=null){
+  // Bounded, smoothed, noise-gated soft-voice gain boost (toggleable via state.settings.liveMicGainBoost)
+  const boostOn = boostOverride !== null ? !!boostOverride : (typeof state !== 'undefined' ? state.settings?.liveMicGainBoost !== false : false);
   let sumSq = 0;
   for (let i = 0; i < floatBuf.length; i++) sumSq += floatBuf[i] * floatBuf[i];
   const rms = Math.sqrt(sumSq / Math.max(1, floatBuf.length));
-  let gain = 1;
-  if (rms > 0.002 && rms < 0.08) {
-    gain = Math.min(3.2, 0.085 / rms);
+  let targetGain = 1;
+  // Noise-floor gate at 0.008 so fan/room hiss is NOT amplified!
+  if (boostOn && rms >= 0.008 && rms < 0.085) {
+    targetGain = Math.min(2.8, 0.085 / rms);
   }
+  const prevG = typeof vaSmoothGain === 'number' ? vaSmoothGain : 1;
+  const gain = boostOn ? (prevG * 0.72 + targetGain * 0.28) : 1;
+  if (typeof vaSmoothGain === 'number') vaSmoothGain = gain;
   const ratio = inRate / outRate;
   const outLen = Math.max(1, Math.floor(floatBuf.length / ratio));
   const pcm = new Int16Array(outLen);
@@ -5036,15 +5097,15 @@ function vaEnqueuePcm24(b64, sampleRate=24000){
     state.va.status = 'speaking';
     state.va.statusMsg = 'Speaking — speak or click Stop Speaking to interrupt';
     vaPatchStatusUI();
-    if (state.liveIvActive) {
-      if (answerEndAt && state.latency.ttsStartMs === null) {
+    if (state.liveIvActive || state.tab === 'voice') {
+      if (state.liveIvActive && answerEndAt && state.latency.ttsStartMs === null) {
         state.latency.ttsStartMs = Math.max(1, Math.round(performance.now() - answerEndAt));
         updateLatencyStrip();
       }
       state.avatarStatus = 'speaking';
       avRigState.speaking = true;
       startAvatarIdleLife();
-      updateAvatarHud();
+      if (state.liveIvActive) updateAvatarHud();
     }
     setConvState('SPEAKING');
     src.onended = () => {
@@ -5055,10 +5116,10 @@ function vaEnqueuePcm24(b64, sampleRate=24000){
         state.va.status = state.va.muted ? 'muted' : 'listening';
         state.va.statusMsg = state.va.muted ? 'Microphone muted' : 'Listening… take your time';
         vaPatchStatusUI();
-        if (state.liveIvActive) {
+        if (state.liveIvActive || state.tab === 'voice') {
           setAvatarLipSync(false);
           state.avatarStatus = state.va.muted ? 'idle' : 'listening';
-          updateAvatarHud();
+          if (state.liveIvActive) updateAvatarHud();
         }
       }
     };
@@ -5081,6 +5142,7 @@ function vaFlushAudioQueue(){
   }
   vaOutNodes = [];
   clearAvatarVisemes();
+  vaClearCaptionQueue(true);
   if (vaOutCtx) vaOutNextTime = vaOutCtx.currentTime;
   if (state.va.connected) {
     state.va.status = state.va.muted ? 'muted' : 'listening';
@@ -5447,16 +5509,16 @@ function vaHandleLiveEvent(evt){
     return;
   }
   if (evt.type === 'output-transcript' && evt.text) {
+    if (!state.va.liveModelText) vaCaptionShown = '';
     state.va.liveModelText = joinTranscriptChunk(state.va.liveModelText, evt.text);
+    // Sync avatar subtitles & visemes to the actual Web Audio playback clock (prevents subtitles jumping ahead!)
+    vaQueueSyncedCaption(evt.text);
     if (state.liveIvActive) {
-      if (evt.text) triggerAvatarWordVisemes(evt.text);
       if (answerEndAt && state.latency.aiFirstTokenMs === null) {
         state.latency.aiFirstTokenMs = Math.max(1, Math.round(performance.now() - answerEndAt));
         updateLatencyStrip();
       }
       state.liveIvModelTurnText = joinTranscriptChunk(state.liveIvModelTurnText, evt.text);
-      const capEl = document.getElementById('av-cap');
-      if (capEl) capEl.innerHTML = `<p class="cap-q">${esc(state.liveIvModelTurnText)}</p>`;
       state.streamingActive = true;
       state.streamingReply = state.liveIvModelTurnText;
       renderConvThread();
@@ -5811,20 +5873,25 @@ async function startLiveInterviewSession(){
     return;
   }
 
-  // Start simultaneous video+audio recording right away (if camera is on, records BOTH face+voice!)
-  const recStarted = startLiveIvVideoRecording();
-  if (recStarted) state.recOn = true;
+  // Delay MediaRecorder slightly (450ms) so Windows Web Audio mic capture stabilizes without driver contention
+  setTimeout(() => {
+    if (!state.liveIvActive || !vaMicStream) return;
+    if (startLiveIvVideoRecording()) {
+      state.recOn = true;
+      syncCallButtons();
+    }
+  }, 450);
 
   vaEnsureOutCtx();
   const p = getPersona(state.config.avatarId);
-  const lang = state.config.feedbackLang || 'Hinglish';
+  const lang = state.settings.liveLanguage || state.config.feedbackLang || 'Hinglish';
   state.vaHoldMode = false;
   state.vaSuppressAudio = false;
   state.vaHoldReason = '';
   const r = await window.vaaniLensDesktop.liveStart({
     mode: 'interview',
     language: lang,
-    voiceName: p.id === 'arjun' ? 'Charon' : p.id === 'elena' ? 'Aoede' : 'Kore',
+    voiceName: state.settings.liveVoiceName || 'auto',
     patienceMs: Number(state.settings.livePatienceMs || 2800),
     manualVad: !!state.settings.liveManualVad,
     roleContext: `${getRoleTitle()}${state.config.company ? ' at ' + state.config.company : ''} (${state.config.round} round, ${state.config.difficulty} difficulty)`,
@@ -5837,7 +5904,7 @@ async function startLiveInterviewSession(){
       jdSummary: String(state.config.assignedJob.jdText || '').slice(0, 1200)
     } : null,
     personaName: p.name.split(' ')[0],
-    greeting: `Greet the candidate warmly in ${lang} in 1 short sentence as ${p.name}, and ask your opening interview question for ${getRoleTitle()}. Keep it natural and concise.`
+    greeting: `Greet the candidate calmly in ${lang} in 1 short sentence as ${p.name}, and ask just one clear opening interview question for ${getRoleTitle()}. Wait patiently for their complete answer.`
   });
   if (!r?.ok) {
     state.liveIvActive = false;
@@ -7487,9 +7554,15 @@ function renderVoice(){
 
     <div class="va-layout">
       <div class="va-stage state-${v.status}" id="va-stage">
-        <div class="row-between" style="width:100%">
-          <span class="badge ${state.settings.localOnly?'b-warn':'b-accent'}">${state.settings.localOnly?'Local-Only (Paused)':'16kHz In • 24kHz Native Out'}</span>
-          <div class="row" style="gap:.4rem">
+        <div class="row-between" style="width:100%;flex-wrap:wrap;gap:.4rem">
+          <div class="row" style="gap:.35rem">
+            <button type="button" class="btn ${state.settings.vaAvatarView!==false?'btn-primary':'btn-secondary'} xs" id="va-view-avatar">👤 Avatar</button>
+            <button type="button" class="btn ${state.settings.vaAvatarView===false?'btn-primary':'btn-secondary'} xs" id="va-view-orb">◎ Orb</button>
+            <select id="va-persona-sel" style="width:auto;min-height:28px;padding:.15rem .45rem;font-size:.74rem" title="Interviewer Avatar">
+              ${AVATARS.map(a=>`<option value="${a.id}" ${state.config.avatarId===a.id?'selected':''}>${esc(a.name)}</option>`).join('')}
+            </select>
+          </div>
+          <div class="row" style="gap:.4rem;flex-wrap:wrap">
             <select id="va-lang-sel" style="width:auto;min-height:30px;padding:.2rem .5rem;font-size:.76rem">
               <option value="Hinglish" ${(state.settings.liveLanguage||'Hinglish')==='Hinglish'?'selected':''}>Hinglish + EN/HI</option>
               <option value="English" ${state.settings.liveLanguage==='English'?'selected':''}>English</option>
@@ -7507,11 +7580,16 @@ function renderVoice(){
           </div>
         </div>
 
+        ${state.settings.vaAvatarView !== false ? `
+        <div class="va-avatar-stage">
+          <canvas id="real-av-canvas" class="real-av-canvas" aria-label="${esc(getPersona(state.config.avatarId).name)} — live interviewer avatar"></canvas>
+          <div id="va-av-cap" class="va-av-cap empty">${v.connected?'Listening… speak naturally':'Subtitles sync directly to voice playback'}</div>
+        </div>` : `
         <div class="va-orb-wrap">
           <div class="va-ring" id="va-ring1"></div>
           <div class="va-ring r2" id="va-ring2"></div>
           <div class="va-orb" id="va-orb"><span id="va-orb-lbl">${v.connected ? (v.muted?'Muted':'Listening') : 'Tap Start'}</span></div>
-        </div>
+        </div>`}
 
         <div class="va-wave"><canvas id="va-wave-cv"></canvas></div>
         <div id="va-status-msg" class="xs muted" style="text-align:center;min-height:1.1em">${esc(v.statusMsg)}</div>
@@ -7526,9 +7604,12 @@ function renderVoice(){
           <button type="button" class="va-btn-round btn-secondary ${v.connected && v.status==='speaking'?'':'hidden'}" id="va-stop-speak">✋ Stop Speaking</button>
         </div>
 
-        <div class="row-between" style="width:100%;gap:.5rem">
-          <select id="va-mic-sel" style="flex:1;min-height:32px;padding:.24rem .5rem;font-size:.75rem"><option value="">Default Microphone</option>${v.micDevices.map((d,i)=>`<option value="${esc(d.deviceId)}" ${state.settings.preferredMicId===d.deviceId?'selected':''}>${esc(d.label||'Microphone '+(i+1))}</option>`).join('')}</select>
-          <span class="xs muted">Supportive • Non-diagnostic</span>
+        <div class="row-between" style="width:100%;gap:.5rem;flex-wrap:wrap">
+          <select id="va-mic-sel" style="flex:1;min-width:170px;min-height:32px;padding:.24rem .5rem;font-size:.75rem"><option value="">Default Microphone</option>${v.micDevices.map((d,i)=>`<option value="${esc(d.deviceId)}" ${state.settings.preferredMicId===d.deviceId?'selected':''}>${esc(d.label||'Microphone '+(i+1))}</option>`).join('')}</select>
+          <label class="row xs sec" style="gap:.3rem;cursor:pointer" title="Smoothly boosts quiet laptop mics (max 2.8x, ignores fan hiss below noise gate). Turn off if your room is noisy."><input type="checkbox" id="va-gain-tog" ${state.settings.liveMicGainBoost!==false?'checked':''}/> Soft-Voice Mic Boost</label>
+        </div>
+        <div class="va-privacy-note">
+          <strong>Privacy &amp; Limits:</strong> When you click <b>Start Voice</b>, live mic audio is streamed to Google Gemini API (using your encrypted local key in <code>~/.vaanilens/</code>). No camera frames are sent. Scores and feedback are communication practice estimates only — <b>not</b> a clinical diagnosis, treatment, or validated stuttering measure.
         </div>
       </div>
 
@@ -7990,7 +8071,7 @@ function render(){
   else app.innerHTML = renderHistory();
   bindEvents();
   if (state.tab==='interview') { startAvatarIdleLife(); updateLastTurnPanel(); updateTranscriptBox(); updateLatencyStrip(); renderConvThread(); }
-  if (state.tab==='voice') { vaRenderTranscriptUI(); vaStartVisualizer(); }
+  if (state.tab==='voice') { vaRenderTranscriptUI(); vaStartVisualizer(); if (state.settings.vaAvatarView !== false) startAvatarIdleLife(); }
 }
 
 function bindEvents(){
@@ -8000,6 +8081,10 @@ function bindEvents(){
   const hd=document.getElementById('home-diff'); if(hd) hd.onchange=e=>{state.config.difficulty=e.target.value;saveJSON(LS.cfg,state.config);};
   const hsc=document.getElementById('home-start-call'); if(hsc) hsc.onclick=()=>goToTab('interview');
   const hsv=document.getElementById('home-start-voice'); if(hsv) hsv.onclick=()=>goToTab('voice');
+  const vAv=document.getElementById('va-view-avatar'); if(vAv) vAv.onclick=()=>{state.settings.vaAvatarView=true;saveJSON(LS.set,state.settings);render();};
+  const vOb=document.getElementById('va-view-orb'); if(vOb) vOb.onclick=()=>{state.settings.vaAvatarView=false;saveJSON(LS.set,state.settings);render();};
+  const vPs=document.getElementById('va-persona-sel'); if(vPs) vPs.onchange=e=>{state.config.avatarId=e.target.value;saveJSON(LS.cfg,state.config);render();};
+  const vGn=document.getElementById('va-gain-tog'); if(vGn) vGn.onchange=e=>{state.settings.liveMicGainBoost=e.target.checked;saveJSON(LS.set,state.settings);vaSmoothGain=1;};
   const vStart=document.getElementById('va-start'); if(vStart) vStart.onclick=vaStartSession;
   const vStop=document.getElementById('va-stop'); if(vStop) vStop.onclick=vaStopSession;
   const vMute=document.getElementById('va-mute'); if(vMute) vMute.onclick=()=>{state.va.muted=!state.va.muted;if(state.va.connected){state.va.status=state.va.muted?'muted':'listening';state.va.statusMsg=state.va.muted?'Microphone muted':'Listening… speak naturally';}render();};
