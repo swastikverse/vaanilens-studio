@@ -36,6 +36,7 @@ function buildVoiceCoachSystemPrompt({
   language = 'Hinglish',
   roleContext = '',
   resumeSummary = '',
+  jobContext = null,
   personaName = 'Meera',
 } = {}) {
   const langRule =
@@ -50,8 +51,22 @@ function buildVoiceCoachSystemPrompt({
   if (roleContext && String(roleContext).trim()) {
     ctxLines.push(`Practice Context / Target Role: ${String(roleContext).trim().slice(0, 300)}`);
   }
+  if (jobContext && typeof jobContext === 'object') {
+    const jt = String(jobContext.title || '').trim();
+    const jc = String(jobContext.company || '').trim();
+    if (jt || jc) ctxLines.push(`Assigned Job Posting: ${jt}${jc ? ' at ' + jc : ''}`);
+    if (Array.isArray(jobContext.matchedSkills) && jobContext.matchedSkills.length) {
+      ctxLines.push(`Candidate Matched Skills (probe depth & real projects): ${jobContext.matchedSkills.slice(0, 12).join(', ')}`);
+    }
+    if (Array.isArray(jobContext.missingSkills) && jobContext.missingSkills.length) {
+      ctxLines.push(`Job Missing / Gap Skills (ask constructive foundational or learning-approach questions): ${jobContext.missingSkills.slice(0, 8).join(', ')}`);
+    }
+    if (jobContext.jdSummary) {
+      ctxLines.push(`Job Description Highlights: ${String(jobContext.jdSummary).trim().slice(0, 1200)}`);
+    }
+  }
   if (resumeSummary && String(resumeSummary).trim()) {
-    ctxLines.push(`Candidate Resume Highlights: ${String(resumeSummary).trim().slice(0, 800)}`);
+    ctxLines.push(`Candidate Resume Highlights: ${String(resumeSummary).trim().slice(0, 900)}`);
   }
 
   return [
@@ -547,6 +562,7 @@ class GeminiLiveManager {
       language: opts.language || 'Hinglish',
       roleContext: opts.roleContext || '',
       resumeSummary: opts.resumeSummary || '',
+      jobContext: opts.jobContext || null,
       personaName: opts.personaName || 'Meera',
     });
 

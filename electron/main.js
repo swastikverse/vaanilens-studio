@@ -7,6 +7,7 @@ const path = require('node:path');
 const { execFile, spawn } = require('node:child_process');
 const { createCredentialVault } = require('./gemini-vault');
 const { GeminiLiveManager } = require('./gemini-live');
+const { searchJobs, fetchJobDescription, isSafePublicUrl } = require('./job-search');
 
 const PROJECT_DIR = path.join(__dirname, '..');
 const APP_DIR = path.join(PROJECT_DIR, 'app');
@@ -474,6 +475,80 @@ function setupDesktopIpc() {
     ].join('\n\n');
     const res = await geminiLive.generateContent({ parts: [{ text: prompt }], jsonMode: true, purpose: 'chat', timeoutMs: 22000 });
     return res;
+  });
+
+  ipcMain.handle('vaanilens:jobs-search', async (_event, opts) => {
+    try {
+      return await searchJobs({
+        query: String(opts?.query || ''),
+        location: String(opts?.location || ''),
+        remoteOnly: !!opts?.remoteOnly,
+        useGeminiWeb: opts?.useGeminiWeb !== false,
+        limit: Number(opts?.limit || 30),
+        geminiLive,
+      });
+    } catch (err) {
+      return { ok: false, error: err?.message || 'Job search failed.', jobs: [], sources: [] };
+    }
+  });
+
+  ipcMain.handle('vaanilens:jobs-fetch-jd', async (_event, url) => {
+    try {
+      return await fetchJobDescription(String(url || ''));
+    } catch (err) {
+      return { ok: false, error: err?.message || 'Could not fetch job description.' };
+    }
+  });
+
+  ipcMain.handle('vaanilens:open-external', (_event, url) => {
+    const raw = String(url || '').trim();
+    if (!isSafePublicUrl(raw)) return { ok: false, error: 'Invalid or unsafe URL.' };
+    shell.openExternal(raw);
+    return { ok: true };
+  });
+
+  ipcMain.handle('vaanilens:export-resume-pdf', async (_event, payload) => {
+    let pdfWin = null;
+    try {
+      const html = String(payload?.html || '').trim();
+      const suggestedName = String(payload?.fileName || 'VaaniLens-ATS-Resume.pdf')
+        .replace(/[^a-zA-Z0-9._ -]/g, '_')
+        .replace(/\.pdf$/i, '') + '.pdf';
+      if (!html) return { ok: false, error: 'Resume HTML is empty.' };
+
+      const saveRes = await dialog.showSaveDialog(mainWindow, {
+        title: 'Save ATS Resume PDF',
+        defaultPath: suggestedName,
+        filters: [{ name: 'PDF Document', extensions: ['pdf'] }],
+      });
+      if (saveRes.canceled || !saveRes.filePath) {
+        return { ok: false, canceled: true, error: 'Save cancelled.' };
+      }
+
+      pdfWin = new BrowserWindow({
+        width: 794,
+        height: 1123,
+        show: false,
+        webPreferences: {
+          sandbox: true,
+          contextIsolation: true,
+          nodeIntegration: false,
+          javascript: false,
+        },
+      });
+      await pdfWin.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(html)}`);
+      const pdfBuf = await pdfWin.webContents.printToPDF({
+        printBackground: true,
+        pageSize: 'A4',
+        margins: { marginType: 'default' },
+      });
+      fs.writeFileSync(saveRes.filePath, pdfBuf);
+      return { ok: true, filePath: saveRes.filePath, bytes: pdfBuf.length };
+    } catch (err) {
+      return { ok: false, error: err?.message || 'Could not export PDF.' };
+    } finally {
+      if (pdfWin && !pdfWin.isDestroyed()) pdfWin.destroy();
+    }
   });
 
   ipcMain.on('vaanilens:command-result', (_event, payload) => {

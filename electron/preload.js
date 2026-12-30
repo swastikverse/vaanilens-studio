@@ -42,6 +42,12 @@ contextBridge.exposeInMainWorld('vaaniLensDesktop', {
     return () => ipcRenderer.removeListener('vaanilens:live-event', listener);
   },
 
+  // Job Search, Auto-JD Fetch & Native ATS PDF Resume Export
+  jobsSearch: (opts) => ipcRenderer.invoke('vaanilens:jobs-search', opts),
+  jobsFetchJd: (url) => ipcRenderer.invoke('vaanilens:jobs-fetch-jd', url),
+  exportResumePdf: (payload) => ipcRenderer.invoke('vaanilens:export-resume-pdf', payload),
+  openExternalUrl: (url) => ipcRenderer.invoke('vaanilens:open-external', url),
+
   sendCommandResult: (payload) => ipcRenderer.send('vaanilens:command-result', payload),
   onExternalCommand: (cb) => {
     if (typeof cb !== 'function') return () => {};
