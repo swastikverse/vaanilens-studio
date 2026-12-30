@@ -2187,7 +2187,8 @@ async function fetchGeminiTtsWav(fullText, persona){
 let playbackGenId = 0;
 let lastSpeechOnsetForInterruptMs = 0;
 let vaOutGain = null;
-let classicBargeStream = null, classicBargeCtx = null, classicBargeProc = null, classicBargeMute = null, classicBargeOnsetMs = 0;
+let classicBargeStream = null, classicBargeCtx = null, classicBargeProc = null, classicBargeMute = null, classicBargeOnsetMs = 0, classicBargeArmedAt = 0, classicBargeToken = 0;
+let vaSpeakTurnStartedAt = 0, audioStarting = false, lastLiveMeterTs = 0;
 let suppressSafetyTimer = 0;
 
 const BARGE_PRESETS = {
@@ -2218,7 +2219,9 @@ function setConvState(next){
 }
 
 function stopClassicBargeWatcher(){
+  classicBargeToken++;
   classicBargeOnsetMs = 0;
+  classicBargeArmedAt = 0;
   if (classicBargeProc) { try { classicBargeProc.disconnect(); } catch {} classicBargeProc = null; }
   if (classicBargeMute) { try { classicBargeMute.disconnect(); } catch {} classicBargeMute = null; }
   if (classicBargeCtx) { try { classicBargeCtx.close(); } catch {} classicBargeCtx = null; }
@@ -2226,33 +2229,81 @@ function stopClassicBargeWatcher(){
 }
 
 /**
+ * Shared resilient microphone opener:
+ * 1) Tries preferredMicId with AEC/NS/AGC
+ * 2) Falls back to default mic with AEC/NS/AGC (handles unplugged USB/Bluetooth headsets)
+ * 3) Falls back to bare { audio: true } if Windows driver rejects strict constraints
+ */
+async function openMicStreamWithFallback(preferredId=''){
+  if (!navigator.mediaDevices?.getUserMedia) {
+    const err = new Error('Microphone API is unavailable in this window.');
+    err.name = 'NotSupportedError';
+    throw err;
+  }
+  const base = { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 };
+  const attempts = [];
+  if (preferredId) attempts.push({ audio: { ...base, deviceId: { ideal: preferredId } }, video: false });
+  attempts.push({ audio: base, video: false });
+  attempts.push({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }, video: false });
+  attempts.push({ audio: true, video: false });
+  let lastErr = null;
+  for (const c of attempts) {
+    try {
+      const s = await navigator.mediaDevices.getUserMedia(c);
+      if (s && s.getAudioTracks().length > 0) return s;
+      try { s?.getTracks().forEach(t => t.stop()); } catch {}
+    } catch (e) {
+      lastErr = e;
+      if (e?.name === 'NotAllowedError' || e?.name === 'PermissionDeniedError') break;
+    }
+  }
+  throw (lastErr || new Error('No microphone track available.'));
+}
+
+/**
  * Lightweight always-on AEC-enabled microphone monitor for Classic / Opening TTS playback
  * so users can interrupt speakAvatar() or speakQuickSentence() naturally with zero button press!
+ * Includes a 650ms AEC settle grace so laptop speakers never falsely steal the mic on start.
  */
 async function ensureClassicBargeWatcher(){
-  if (state.liveIvActive || state.va.connected || state.recOn) return;
+  if (state.liveIvActive || state.va.connected || state.recOn || audioStarting) return;
   if (state.tab !== 'interview' || classicBargeStream) return;
   if (!navigator.mediaDevices?.getUserMedia) return;
+  const myTok = ++classicBargeToken;
   try {
-    const stream = await navigator.mediaDevices.getUserMedia({
-      audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 },
-      video: false
-    });
-    if (state.avatarStatus !== 'speaking' || state.liveIvActive || state.tab !== 'interview') {
+    const stream = await openMicStreamWithFallback(state.settings.preferredMicId || '');
+    if (myTok !== classicBargeToken || audioStarting || state.recOn || state.avatarStatus !== 'speaking' || state.liveIvActive || state.tab !== 'interview') {
       stream.getTracks().forEach(t=>t.stop());
       return;
     }
     classicBargeStream = stream;
+    classicBargeArmedAt = performance.now() + 650;
     const AC = window.AudioContext || window.webkitAudioContext;
-    classicBargeCtx = new AC();
-    if (classicBargeCtx.state === 'suspended') await classicBargeCtx.resume().catch(()=>{});
-    const src = classicBargeCtx.createMediaStreamSource(stream);
-    classicBargeProc = classicBargeCtx.createScriptProcessor(2048, 1, 1);
-    classicBargeMute = classicBargeCtx.createGain();
+    const ctx = new AC();
+    classicBargeCtx = ctx;
+    if (ctx.state === 'suspended') await ctx.resume().catch(()=>{});
+    if (myTok !== classicBargeToken || classicBargeStream !== stream) {
+      try { ctx.close(); } catch {}
+      stream.getTracks().forEach(t=>t.stop());
+      return;
+    }
+    const src = ctx.createMediaStreamSource(stream);
+    classicBargeProc = ctx.createScriptProcessor(2048, 1, 1);
+    classicBargeMute = ctx.createGain();
     classicBargeMute.gain.value = 0;
     classicBargeProc.onaudioprocess = (ev) => {
+      if (myTok !== classicBargeToken || audioStarting || state.recOn || state.liveIvActive) {
+        stopClassicBargeWatcher();
+        return;
+      }
       if (state.avatarStatus !== 'speaking' && !ttsAudio && !window.speechSynthesis?.speaking) {
         stopClassicBargeWatcher();
+        return;
+      }
+      const now = performance.now();
+      // Give Windows AEC 650ms to converge so speaker output never self-triggers!
+      if (now < classicBargeArmedAt) {
+        classicBargeOnsetMs = 0;
         return;
       }
       const ch = ev.inputBuffer.getChannelData(0);
@@ -2260,15 +2311,14 @@ async function ensureClassicBargeWatcher(){
       for (let i = 0; i < ch.length; i++) sq += ch[i] * ch[i];
       const rms = Math.sqrt(sq / ch.length);
       const cfg = getBargeConfig();
-      const now = performance.now();
       if (rms >= cfg.rms) {
         if (!classicBargeOnsetMs) classicBargeOnsetMs = now;
         if (now - classicBargeOnsetMs >= cfg.onsetMs) {
           lastSpeechOnsetForInterruptMs = classicBargeOnsetMs;
           classicBargeOnsetMs = 0;
           vaTriggerInterrupt('classic_barge_in', false);
-          if (state.tab === 'interview' && !state.recOn && !state.analyzing) {
-            startAudioEngine(false);
+          if (state.tab === 'interview' && !state.recOn && !state.analyzing && !audioStarting) {
+            beginClassicListening();
           }
         }
       } else {
@@ -2277,9 +2327,9 @@ async function ensureClassicBargeWatcher(){
     };
     src.connect(classicBargeProc);
     classicBargeProc.connect(classicBargeMute);
-    classicBargeMute.connect(classicBargeCtx.destination);
+    classicBargeMute.connect(ctx.destination);
   } catch {
-    /* ignore if mic permission denied — manual Interrupt button still works */
+    /* ignore if mic permission denied — manual Start Answering / Interrupt still work */
   }
 }
 
@@ -2948,7 +2998,18 @@ function stopRecorderAndGetBlob(){
 }
 
 async function startAudioEngine(labOnly=false){
+  if (audioStarting) return false;
+  audioStarting = true;
+  try {
+  // Always release any classic barge-in watcher FIRST so two mic streams never fight on Windows!
+  stopClassicBargeWatcher();
+  if (state.liveIvActive && !labOnly) {
+    try { await stopLiveInterviewSession(false); } catch {}
+  }
   stopAudioEngine();
+  state.vaHoldMode = false;
+  state.vaSuppressAudio = false;
+  state.vaHoldReason = '';
   aStart=performance.now(); aSpoke=false; aLastSp=aStart; aBlkLog=false; aPrevE=0; aLastSpike=0; aLastBurst=0; aBlocks=0; aSpikes=0; aEnergies=[]; aPeak=0;
   aTimeline=[]; aLastTlSec=-1; aJawEvents=0; aLipEvents=0; aBrowEvents=0; aGazeDrops=0; aClosedBlocks=0; aTilts=[]; aWasJaw=false; aWasLip=false; aWasBrow=false; aGazeLowSince=0; aGazeFlagged=false;
   aAudioFrames=[]; aVisionFrames=[]; aWordSegments=[]; aLastAudMs=-100;
@@ -2956,9 +3017,24 @@ async function startAudioEngine(labOnly=false){
   state.tFinal=''; state.tInterim=''; state.blocks=0; state.spikes=0; state.isSilentBlock=false; state.calmCue=null; state.audioErr=null;
   // ALWAYS open a fresh audio-only stream so webcam <video> track is NEVER disturbed!
   try {
-    micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation:true, noiseSuppression:true, autoGainControl:true } });
+    micStream = await openMicStreamWithFallback(state.settings.preferredMicId || '');
+    const mTrack = micStream.getAudioTracks()[0];
+    if (mTrack) {
+      mTrack.onended = () => {
+        if (state.recOn || state.labMicOn) {
+          state.audioErr = 'Microphone disconnected or claimed by another app. Reconnect mic and click Start Answering.';
+          stopAudioEngine();
+          if (state.tab === 'interview') { state.avatarStatus = 'idle'; setConvState('IDLE'); updateAvatarHud(); updateCamHud(); syncCallButtons(); updateTranscriptBox(); }
+        }
+      };
+      if (mTrack.muted) {
+        state.audioErr = 'Microphone track appears muted in Windows. Check your mic mute key or Windows Sound Input settings.';
+      }
+    }
   } catch (e) {
-    state.audioErr = `Microphone error (${e?.name||'denied'}). Allow Mic in Windows Privacy settings or use Type Answer.`;
+    state.audioErr = e?.name === 'NotAllowedError'
+      ? 'Microphone blocked by Windows/Electron permission. Click Mic Settings below or use Type Answer.'
+      : `Microphone error (${e?.name||'unavailable'}: ${e?.message||'check input device'}). Try another mic in Settings or use Type Answer.`;
     return false;
   }
 
@@ -2989,12 +3065,25 @@ async function startAudioEngine(labOnly=false){
     }
   }
 
-  const AC = window.AudioContext || window.webkitAudioContext;
-  audioCtx = new AC(); if(audioCtx.state==='suspended') await audioCtx.resume().catch(()=>{});
-  sttSampleRate = audioCtx.sampleRate || 48000;
-  analyser = audioCtx.createAnalyser(); analyser.fftSize = 1024;
-  const micSrc = audioCtx.createMediaStreamSource(micStream);
-  micSrc.connect(analyser);
+  let micSrc = null;
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) throw new Error('AudioContext unsupported');
+    audioCtx = new AC();
+    if (audioCtx.state === 'suspended') await audioCtx.resume().catch(()=>{});
+    sttSampleRate = audioCtx.sampleRate || 48000;
+    analyser = audioCtx.createAnalyser();
+    analyser.fftSize = 1024;
+    micSrc = audioCtx.createMediaStreamSource(micStream);
+    micSrc.connect(analyser);
+  } catch (e) {
+    state.audioErr = `Audio engine error (${e?.name||'AudioContext'}: ${e?.message||'could not attach microphone'}). Close Zoom/Teams or restart app.`;
+    try { mediaRec?.stop?.(); } catch {} mediaRec = null;
+    try { videoRec?.stop?.(); } catch {} videoRec = null;
+    try { micStream?.getTracks().forEach(t=>t.stop()); } catch {} micStream = null;
+    try { audioCtx?.close?.(); } catch {} audioCtx = null; analyser = null;
+    return false;
+  }
   const td = new Float32Array(analyser.fftSize), fd = new Uint8Array(analyser.frequencyBinCount);
 
   // v7.1 Hybrid Streaming STT: Web Speech API FIRST for instant ~200ms subtitles (en-IN / hi-IN),
@@ -3078,7 +3167,11 @@ async function startAudioEngine(labOnly=false){
       };
       recObj.onerror = (err) => {
         const eCode = String(err?.error || '');
-        if (/network|service-not-allowed|language-not-supported|not-allowed/i.test(eCode)) {
+        if (eCode && eCode !== 'no-speech' && eCode !== 'aborted') {
+          sttLastErr = eCode;
+          updateLatencyStrip();
+        }
+        if (/network|service-not-allowed|language-not-supported|not-allowed|audio-capture/i.test(eCode)) {
           startFastGeminiChunks();
         }
       };
@@ -3088,15 +3181,16 @@ async function startAudioEngine(labOnly=false){
         }
       };
       recObj.start();
-      // Safety net: if user speaks for >2.8s in Electron with zero Web Speech output, activate Gemini fast chunks!
+      // Safety net: if user speaks for >1.8s in Electron with zero Web Speech output, activate Gemini fast chunks!
       if (hasGem) {
         setTimeout(() => {
           if (state.recOn && !sttFallbackStarted && !state.tFinal && !state.tInterim && aSpoke) {
             startFastGeminiChunks();
           }
-        }, 2800);
+        }, 1800);
       }
-    } catch {
+    } catch (e) {
+      sttLastErr = String(e?.name || 'speech-init');
       startFastGeminiChunks();
     }
   } else if (!labOnly && hasGem) {
@@ -3105,7 +3199,7 @@ async function startAudioEngine(labOnly=false){
     sttModeLabel = 'Post-answer';
   }
 
-  if (labOnly) state.labMicOn = true; else state.recOn = true;
+  if (labOnly) state.labMicOn = true; else { state.recOn = true; setConvState('LISTENING'); }
   const loop = () => {
     if ((!labOnly && !state.recOn) || (labOnly && !state.labMicOn) || !analyser) return;
     analyser.getFloatTimeDomainData(td); analyser.getByteFrequencyData(fd);
@@ -3191,6 +3285,50 @@ async function startAudioEngine(labOnly=false){
   };
   audioRaf=requestAnimationFrame(loop);
   return true;
+  } finally {
+    audioStarting = false;
+  }
+}
+
+async function beginClassicListening(){
+  if (audioStarting) return false;
+  if (state.recOn) { syncCallButtons(); return true; }
+  stopSpeak();
+  if (state.liveIvActive) {
+    try { await stopLiveInterviewSession(false); } catch {}
+  }
+  vSamples=[]; aBlink=0; aTouch=0; state.elapsed=0;
+  const btnRec = document.getElementById('btn-rec');
+  if (btnRec) { btnRec.disabled = true; btnRec.textContent = 'Opening Mic…'; }
+  try {
+    const ok = await startAudioEngine(false);
+    if (!ok) {
+      if (!state.audioErr) state.audioErr = 'Could not start microphone. Check Windows Mic settings or try Type Answer.';
+      state.avatarStatus = 'idle';
+      setConvState('IDLE');
+      syncCallButtons();
+      updateAvatarHud();
+      updateTranscriptBox();
+      return false;
+    }
+    state.avatarStatus = 'listening';
+    setConvState('LISTENING');
+    updateAvatarHud();
+    updateCamHud();
+    syncCallButtons();
+    updateTranscriptBox();
+    clearInterval(timerInt);
+    timerInt = setInterval(() => { state.elapsed += 0.5; updateCamHud(); }, 500);
+    return true;
+  } catch (err) {
+    state.recOn = false;
+    state.audioErr = `Start Answering failed: ${err?.message || err?.name || 'unknown error'}.`;
+    state.avatarStatus = 'idle';
+    setConvState('IDLE');
+    syncCallButtons();
+    updateAvatarHud();
+    return false;
+  }
 }
 
 // ===== SURGICAL DOM UPDATES DURING VIDEO CALL (NEVER DESTROYS <video>!) =====
@@ -3271,6 +3409,8 @@ function syncCallButtons(){
   }
   if (btnSkip) btnSkip.disabled = state.recOn || state.analyzing;
   if (aErr) { aErr.textContent = state.audioErr || ''; aErr.classList.toggle('hidden', !state.audioErr); }
+  const aErrWrap = document.getElementById('audio-err-wrap');
+  if (aErrWrap) aErrWrap.classList.toggle('hidden', !state.audioErr);
   const endBtn = document.getElementById('end-rep');
   if (endBtn) { endBtn.classList.toggle('hidden', state.turns.length === 0); endBtn.textContent = `End & Full Report (${state.turns.length})`; }
   const endBtn2 = document.getElementById('end-rep2');
@@ -3574,7 +3714,7 @@ function updateLatencyStrip(){
   const vadCls = state.vadState === 'speaking' ? 'live' : state.vadState === 'thinking_pause' ? 'think' : '';
   bar.innerHTML = `
     <span id="fsm-pill" class="fsm-badge ${esc(state.convState||'IDLE')}">${esc(state.convState||'IDLE')}</span>
-    <span class="lat-pill ${state.recOn?'live':''}">STT: ${esc(sttModeLabel||'Ready')}</span>
+    <span class="lat-pill ${state.recOn?'live':''}" title="${esc(sttLastErr?('STT notice: '+sttLastErr):'Live speech engine')}">STT: ${esc(sttModeLabel||'Ready')}${sttLastErr && !sttFallbackStarted ? ` (${esc(sttLastErr)})` : ''}</span>
     <span class="lat-pill ${vadCls}">VAD: ${esc(vadLbl)}</span>
     <span class="lat-pill">1st Word: ${l.firstSubtitleMs!==null?l.firstSubtitleMs+'ms':'—'}</span>
     <span class="lat-pill">AI 1st Token: ${l.aiFirstTokenMs!==null?l.aiFirstTokenMs+'ms':'—'}</span>
@@ -3669,8 +3809,8 @@ function maybeAutoListenAfterSpeak(){
   if (!state.settings.convHandsFree || state.tab !== 'interview' || state.recOn || state.analyzing) return;
   if (state.turns.length >= state.config.questionLimit) return;
   convResumeTimer = setTimeout(() => {
-    if (state.settings.convHandsFree && state.tab === 'interview' && !state.recOn && !state.analyzing && state.turns.length < state.config.questionLimit) {
-      startAudioEngine(false);
+    if (state.settings.convHandsFree && state.tab === 'interview' && !state.recOn && !state.analyzing && !audioStarting && state.turns.length < state.config.questionLimit) {
+      beginClassicListening();
     }
   }, 380);
 }
@@ -4158,7 +4298,7 @@ function goToTab(tabId){
   state.tab = tabId;
   if (tabId === 'interview' && !state.question) {
     state.loadingQ = true; state.turns = []; state.lastTurn = null; render();
-    generateOfflineTurn([]).then(q=>{state.question=q;state.loadingQ=false;updateAvatarHud();syncCallButtons();speakAvatar(q);});
+    generateOfflineTurn([]).then(q=>{state.question=q;state.loadingQ=false;updateAvatarHud();syncCallButtons();speakAvatar(q);}).catch(()=>{state.question={reaction:'',text:'Tell me briefly about yourself and the role you are preparing for.',tag:'Starter',source:'Offline fallback',hint:'Speak calmly and naturally.',ai:false,hard:[]};state.loadingQ=false;updateAvatarHud();syncCallButtons();});
     return;
   }
   if (tabId === 'voice') { vaListMics(); }
@@ -4358,6 +4498,7 @@ function vaEnqueuePcm24(b64, sampleRate=24000){
     const startAt = vaOutNextTime > now + 0.02 ? vaOutNextTime : now + 0.04;
     src.start(startAt);
     vaOutNextTime = startAt + buf.duration;
+    if (vaOutNodes.length === 0) vaSpeakTurnStartedAt = performance.now();
     vaOutNodes.push(src);
     state.va.status = 'speaking';
     state.va.statusMsg = 'Speaking — speak or click Stop Speaking to interrupt';
@@ -4447,24 +4588,37 @@ async function vaListMics(){
 
 async function vaStartMicCapture(){
   vaStopMicCapture();
-  const audioConstraint = {
-    echoCancellation: true,
-    noiseSuppression: true,
-    autoGainControl: true,
-    channelCount: 1
-  };
-  if (state.settings.preferredMicId) audioConstraint.deviceId = { ideal: state.settings.preferredMicId };
-  const stream = await navigator.mediaDevices.getUserMedia({ audio: audioConstraint, video: false });
+  stopClassicBargeWatcher();
+  const stream = await openMicStreamWithFallback(state.settings.preferredMicId || '');
   vaMicStream = stream;
+  const mTrack = stream.getAudioTracks()[0];
+  if (mTrack) {
+    mTrack.onended = () => {
+      if (state.va.connected || state.liveIvActive) {
+        state.va.micError = 'Microphone disconnected. Reconnect mic and restart voice session.';
+        state.liveIvErr = state.va.micError;
+        state.audioErr = state.va.micError;
+        syncCallButtons();
+        vaPatchStatusUI();
+      }
+    };
+  }
   vaListMics();
 
-  const AC = window.AudioContext || window.webkitAudioContext;
-  vaInCtx = new AC();
-  if (vaInCtx.state === 'suspended') await vaInCtx.resume().catch(()=>{});
-  const src = vaInCtx.createMediaStreamSource(stream);
-  vaInProc = vaInCtx.createScriptProcessor(2048, 1, 1);
-  vaInMute = vaInCtx.createGain();
-  vaInMute.gain.value = 0;
+  let src = null;
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) throw new Error('AudioContext unsupported');
+    vaInCtx = new AC();
+    if (vaInCtx.state === 'suspended') await vaInCtx.resume().catch(()=>{});
+    src = vaInCtx.createMediaStreamSource(stream);
+    vaInProc = vaInCtx.createScriptProcessor(2048, 1, 1);
+    vaInMute = vaInCtx.createGain();
+    vaInMute.gain.value = 0;
+  } catch (err) {
+    vaStopMicCapture();
+    throw err;
+  }
 
   let pcmAccum = [];
   let accumSamples = 0;
@@ -4502,16 +4656,22 @@ async function vaStartMicCapture(){
         aAudioFrames.push({ tMs, energy: pct, hfRatio: 0, deltaE: Math.max(0, Math.round(pct - aPrevE)), silenceMs: Math.round(sil * 1000) });
       }
       aPrevE = pct;
-      if (typeof updateLiveMeters === 'function') updateLiveMeters();
+      if (now - lastLiveMeterTs >= 150) {
+        lastLiveMeterTs = now;
+        const ep = document.getElementById('live-en'); if (ep) ep.textContent = pct + '%';
+        const bs = document.getElementById('live-bs'); if (bs) bs.textContent = `Blocks: ${aBlocks} • Bursts: ${aSpikes}`;
+        if (typeof updateLiveMeters === 'function') updateLiveMeters();
+      }
     }
 
     if (!state.va.connected || state.va.muted) return;
 
-    // v7.5 REAL-TIME ACOUSTIC BARGE-IN (configurable sensitivity for headphones / laptop speakers / noisy rooms!)
+    // v7.5 REAL-TIME ACOUSTIC BARGE-IN (configurable sensitivity + 500ms AEC settle grace on AI speech start!)
     const bCfg = getBargeConfig();
     const nowPerf = performance.now();
     const aiCurrentlySpeaking = (vaOutNodes.length > 0) || (state.va.status === 'speaking') || (state.avatarStatus === 'speaking');
-    if (aiCurrentlySpeaking) {
+    const aecSettled = !vaSpeakTurnStartedAt || (nowPerf - vaSpeakTurnStartedAt >= 500);
+    if (aiCurrentlySpeaking && aecSettled) {
       if (rms >= bCfg.rms) {
         if (!vaBargeStartMs) vaBargeStartMs = nowPerf;
         if (nowPerf - vaBargeStartMs >= bCfg.onsetMs) {
@@ -5102,7 +5262,10 @@ async function startLiveInterviewSession(){
   try {
     await vaStartMicCapture();
   } catch (err) {
+    vaStopMicCapture();
     state.liveIvActive = false;
+    state.recOn = false;
+    state.va.status = 'error';
     state.liveIvErr = err?.name === 'NotAllowedError'
       ? 'Microphone permission denied. Allow mic in Windows Settings → Privacy → Microphone.'
       : `Could not open microphone: ${err?.message || 'Check mic.'}`;
@@ -5700,7 +5863,7 @@ function renderInterview(){
             <span class="xs muted" id="live-bs">Blocks: ${state.blocks} • Bursts: ${state.spikes}</span>
           </div>
           <div class="wave"><canvas id="wave-cv"></canvas></div>
-          <p id="audio-err" class="xs b ${state.audioErr?'':'hidden'}" style="color:var(--focus)">${esc(state.audioErr||'')}</p>
+          <div id="audio-err-wrap" class="row ${state.audioErr?'':'hidden'}" style="gap:.45rem;flex-wrap:wrap;align-items:center"><p id="audio-err" class="xs b ${state.audioErr?'':'hidden'}" style="color:var(--focus);margin:0">${esc(state.audioErr||'')}</p>${window.vaaniLensDesktop?.openMicSettings?'<button type="button" class="btn btn-secondary xs" id="btn-audio-mic-set" style="min-height:24px;padding:.1rem .45rem">Open Mic Settings</button>':''}</div>
           <div class="conv-bar">
             <label class="conv-tog" title="Automatically listen after each question & auto-submit when you finish speaking">
               <input type="checkbox" id="conv-mode-tog" ${state.settings.convHandsFree?'checked':''} />
@@ -5946,7 +6109,7 @@ function bindEvents(){
 
   if (state.tab==='setup') {
     document.getElementById('go-lab').onclick=()=>{state.tab='lab';render();};
-    document.getElementById('go-call').onclick=()=>{state.tab='interview';state.turns=[];state.lastTurn=null;state.question=null;state.loadingQ=true;render();generateOfflineTurn([]).then(q=>{state.question=q;state.loadingQ=false;updateAvatarHud();syncCallButtons();speakAvatar(q);});};
+    document.getElementById('go-call').onclick=()=>{state.tab='interview';state.turns=[];state.lastTurn=null;state.question=null;state.loadingQ=true;render();generateOfflineTurn([]).then(q=>{state.question=q;state.loadingQ=false;updateAvatarHud();syncCallButtons();speakAvatar(q);}).catch(()=>{state.question={reaction:'',text:'Tell me briefly about yourself and the role you are preparing for.',tag:'Starter',source:'Offline fallback',hint:'Speak calmly and naturally.',ai:false,hard:[]};state.loadingQ=false;updateAvatarHud();syncCallButtons();});};
     const og=document.getElementById('open-gem'); if(og) og.onclick=openSettings;
     const oti=document.getElementById('open-term-inline'); if(oti) oti.onclick=openTerminal;
     document.getElementById('toggle-avmode').onclick=()=>{state.settings.animatedAvatar=!state.settings.animatedAvatar;saveJSON(LS.set,state.settings);render();};
@@ -5994,7 +6157,7 @@ function bindEvents(){
     document.getElementById('end-rep').onclick=completeSession;
     document.getElementById('end-rep2').onclick=completeSession;
     document.getElementById('av-speak').onclick=()=>{if(state.avatarStatus==='speaking'){stopSpeak();state.avatarStatus='idle';updateAvatarHud();}else speakAvatar(state.question);};
-    document.getElementById('av-switchmode').onclick=()=>{state.settings.animatedAvatar=!state.settings.animatedAvatar;saveJSON(LS.set,state.settings);const stageEl=document.getElementById('av-stage'),p=getPersona(state.config.avatarId);const oldMedia=stageEl.querySelector('.av-anim-wrap, img.av-full');if(oldMedia)oldMedia.remove();const node=document.createElement('div');node.innerHTML=state.settings.animatedAvatar?`<div class="av-anim-wrap">${renderAnimatedAvatarSVG(p,'live-av')}</div>`:`<img class="av-full" src="${p.img}" alt="${esc(p.name)}" />`;stageEl.prepend(node.firstElementChild);document.getElementById('av-switchmode').textContent=state.settings.animatedAvatar?'Photo':'Animated';startAvatarIdleLife();};
+    document.getElementById('av-switchmode').onclick=()=>{state.settings.animatedAvatar=!state.settings.animatedAvatar;saveJSON(LS.set,state.settings);const stageEl=document.getElementById('av-stage'),p=getPersona(state.config.avatarId);const oldMedia=stageEl.querySelector('.av-anim-wrap, canvas.real-av-canvas, img.av-full');if(oldMedia)oldMedia.remove();const node=document.createElement('div');node.innerHTML=state.settings.animatedAvatar?`<div class="av-anim-wrap">${renderAnimatedAvatarSVG(p,'live-av')}</div>`:`<canvas id="real-av-canvas" class="real-av-canvas" aria-label="${esc(p.name)} — realistic AI interviewer"></canvas>`;stageEl.prepend(node.firstElementChild);document.getElementById('av-switchmode').textContent=state.settings.animatedAvatar?'Real Human':'SVG Mode';startAvatarIdleLife();};
 
     const enableLiveCamera = async () => {
       stopCamera(); state.camErr=null; state.camStatus='Opening camera…'; updateCamHud();
@@ -6042,23 +6205,16 @@ function bindEvents(){
       updateCamHud();
     };
 
+    const ams=document.getElementById('btn-audio-mic-set'); if(ams) ams.onclick=()=>window.vaaniLensDesktop?.openMicSettings?.();
     // SURGICAL START / STOP RECORDING — NEVER DESTROYS <video>!!
-    document.getElementById('btn-rec').onclick=async()=>{
-      stopSpeak(); vSamples=[]; aBlink=0; aTouch=0; state.elapsed=0;
-      const ok = await startAudioEngine(false);
-      if (!ok){syncCallButtons();return;}
-      state.avatarStatus='listening';
-      updateAvatarHud(); updateCamHud(); syncCallButtons(); updateTranscriptBox();
-      clearInterval(timerInt);
-      timerInt=setInterval(()=>{state.elapsed+=.5;updateCamHud();},500);
-    };
+    document.getElementById('btn-rec').onclick=async()=>{ await beginClassicListening(); };
     document.getElementById('btn-stop').onclick=()=>finishAnswer('voice');
     const cTog = document.getElementById('conv-mode-tog');
     if (cTog) cTog.onchange = (e) => {
       state.settings.convHandsFree = e.target.checked;
       saveJSON(LS.set, state.settings);
       if (state.settings.convHandsFree && !state.recOn && !state.analyzing && state.avatarStatus !== 'speaking') {
-        startAudioEngine(false);
+        beginClassicListening();
       }
     };
     const vSel = document.getElementById('vad-sil-sel');
@@ -6071,7 +6227,7 @@ function bindEvents(){
       stopSpeak();
       state.avatarStatus = 'listening';
       updateAvatarHud();
-      if (!state.recOn) await startAudioEngine(false);
+      if (!state.recOn) await beginClassicListening();
     };
     const livStart = document.getElementById('btn-live-iv-start');
     if (livStart) livStart.onclick = startLiveInterviewSession;
@@ -6553,7 +6709,7 @@ async function executeLiveCommand(rawText){
   if (low === 'start' || low === 'join' || low === 'go call' || low === 'go interview') {
     state.tab='interview'; state.turns=[]; state.lastTurn=null; state.question=null; state.loadingQ=true;
     render();
-    generateOfflineTurn([]).then(q=>{state.question=q;state.loadingQ=false;updateAvatarHud();syncCallButtons();speakAvatar(q);});
+    generateOfflineTurn([]).then(q=>{state.question=q;state.loadingQ=false;updateAvatarHud();syncCallButtons();speakAvatar(q);}).catch(()=>{state.question={reaction:'',text:'Tell me briefly about yourself and the role you are preparing for.',tag:'Starter',source:'Offline fallback',hint:'Speak calmly and naturally.',ai:false,hard:[]};state.loadingQ=false;updateAvatarHud();syncCallButtons();});
     return { ok:true, message:`Started live interview for ${getRoleTitle()}${state.config.company?' at '+state.config.company:''}.` };
   }
   const goM = low.match(/^(?:go|open|tab)\s+(setup|home|call|interview|lab|articulation|report|history)$/);
