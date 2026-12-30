@@ -167,9 +167,9 @@ function buildSetupMessage({
       setup.realtimeInputConfig = {
         automaticActivityDetection: {
           disabled: false,
-          startOfSpeechSensitivity: 'START_SENSITIVITY_LOW',
+          startOfSpeechSensitivity: 'START_SENSITIVITY_HIGH',
           endOfSpeechSensitivity: 'END_SENSITIVITY_LOW',
-          prefixPaddingMs: 300,
+          prefixPaddingMs: 250,
           silenceDurationMs: Math.min(5000, Math.max(800, Math.round(patienceMs))),
         },
         activityHandling: 'START_OF_ACTIVITY_INTERRUPTS',

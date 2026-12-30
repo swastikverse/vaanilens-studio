@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="theme-color" content="#0b0d19" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230F6B6E'/%3E%3Cpath d='M16 32c0 0 6-11 16-11s16 11 16 11-6 11-16 11-16-11-16-11z' fill='none' stroke='%23fff' stroke-width='3.5'/%3E%3Cpath d='M25 32h0M29 28v8M32 25v14M35 28v8M39 32h0' stroke='%23F3C98B' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E" />
-<title>VaaniLens Studio v8.2 — Frosted Glass AI Career, Live Voice &amp; Interview Studio</title>
+<title>VaaniLens Studio v8.3 — Frosted Glass AI Career, Live Voice &amp; Interview Studio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Sora:wght@500;600;700&display=swap" rel="stylesheet" />
@@ -1754,12 +1754,12 @@ async function callOllama(promptText){
   }
 }
 
-async function callGemini(parts, key, jsonMode=true){
+async function callGemini(parts, key, jsonMode=true, timeoutMs=30000){
   if (state.settings.localOnly) {
     return { ok:false, error:'Local-Only Mode is ON — cloud Gemini calls are paused in Settings.' };
   }
   if (IS_DESKTOP_VAULT && window.vaaniLensDesktop?.geminiGenerate) {
-    const r = await window.vaaniLensDesktop.geminiGenerate({ parts, jsonMode, purpose:'chat' });
+    const r = await window.vaaniLensDesktop.geminiGenerate({ parts, jsonMode, purpose:'chat', timeoutMs });
     return r || { ok:false, error:'Desktop Gemini proxy unavailable.' };
   }
   if (!cachedGeminiModels.length) {
@@ -3198,7 +3198,7 @@ function allocateWordSegments(text, startMs, endMs, audioFrames=[], source='live
 async function flushLiveSttChunk(isFinal=false){
   if (!sttPcmChunks.length) return;
   const key = (state.settings.geminiApiKey || '').trim();
-  const hasPeak = sttChunkPeak >= 0.025;
+  const hasPeak = sttChunkPeak >= 0.006;
   const chunks = sttPcmChunks;
   const cStart = sttChunkStartMs;
   const cEnd = Math.max(cStart + 250, Math.round(performance.now() - aStart));
@@ -3207,7 +3207,7 @@ async function flushLiveSttChunk(isFinal=false){
   sttChunkPeak = 0;
 
   if (!hasPeak || !hasGeminiConfigured() || state.settings.liveSubtitles === false) return;
-  if (!isFinal && chunks.length < 4) return;
+  if (!isFinal && chunks.length < 3) return;
   const wav = encodePcm16ToWav(chunks, sttSampleRate, 16000);
   if (!wav) return;
 
@@ -3221,7 +3221,7 @@ async function flushLiveSttChunk(isFinal=false){
       const r = await callGemini([
         { text: 'Transcribe this short speech clip VERBATIM in plain text ONLY (no quotes, no markdown, no extra notes). Keep exact repetitions (like "in in", "and and"), fillers ("um", "uh", "you know"), English/Hinglish, and spoken numbers as digits (e.g. "2021"). If silent or only noise, return empty string.' },
         { inlineData: { mimeType: 'audio/wav', data: b64 } }
-      ], key, false);
+      ], key, false, 7000);
       if (r.ok) {
         const cleaned = String(r.text || '').replace(/^["'\s]+|["'\s]+$/g,'').trim();
         if (cleaned && !/^(?:\[?silence\]?|none|empty|no speech|\.\.\.)$/i.test(cleaned)) {
@@ -3233,8 +3233,12 @@ async function flushLiveSttChunk(isFinal=false){
             state.latency.firstSubtitleMs = Math.max(1, Math.round(performance.now() - speechFirstAt));
             updateLatencyStrip();
           }
-          state.tFinal = sttPending.map(x => x.text).filter(Boolean).join(' ').trim();
-          state.tInterim = '';
+          const gemJoined = sttPending.map(x => x.text).filter(Boolean).join(' ').trim();
+          // Only update tFinal from Gemini chunks when Gemini owns STT OR Web Speech returned fewer words!
+          if (sttFallbackStarted || gemJoined.length > state.tFinal.length) {
+            state.tFinal = gemJoined;
+            state.tInterim = '';
+          }
           sttLastErr = '';
           updateTranscriptBox();
         }
@@ -3512,11 +3516,11 @@ async function startAudioEngine(labOnly=false){
   state.editTransOpen = false;
   if (!labOnly) {
     interviewVad = createSmartVad({
-      silenceThresholdMs: Number(state.settings.vadSilenceMs || 2600),
-      minSpeechMs: 600,
-      startThreshold: 9,
-      bargeThreshold: 22,
-      bargeHoldMs: 280
+      silenceThresholdMs: Number(state.settings.vadSilenceMs || 2200),
+      minSpeechMs: 420,
+      startThreshold: 5,
+      bargeThreshold: 18,
+      bargeHoldMs: 240
     });
   }
 
@@ -3525,7 +3529,7 @@ async function startAudioEngine(labOnly=false){
     if (typeof audioCtx?.createScriptProcessor !== 'function' || !micSrc) return;
     sttFallbackStarted = true;
     try {
-      sttModeLabel = 'Gemini Fast Stream (1.4s)';
+      sttModeLabel = 'Gemini Fast Stream (1.2s)';
       sttProc = audioCtx.createScriptProcessor(4096, 1, 1);
       sttMute = audioCtx.createGain();
       sttMute.gain.value = 0;
@@ -3542,15 +3546,20 @@ async function startAudioEngine(labOnly=false){
       sttProc.connect(sttMute);
       sttMute.connect(audioCtx.destination);
       sttChunkTimer = setInterval(() => {
-        if (state.recOn && sttInFlight < 2 && sttPcmChunks.length >= 4) flushLiveSttChunk(false);
-      }, 1400);
+        if (state.recOn && sttInFlight < 2 && sttPcmChunks.length >= 3) flushLiveSttChunk(false);
+      }, 1200);
       updateLatencyStrip();
     } catch { sttModeLabel = 'Post-answer'; }
   };
 
   const sttPref = state.settings.sttLangMode || 'auto';
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!labOnly && sttPref !== 'gemini-only' && SR) {
+  // v8.3 FIX: In Electron desktop, Web Speech API lacks Google's proprietary key and stalls/drops the first ~2s!
+  // Start Gemini Fast Stream IMMEDIATELY at t=0 so ZERO words are ever lost!
+  const preferDirectGemini = IS_DESKTOP_VAULT && hasGem && sttPref === 'auto';
+  if (!labOnly && preferDirectGemini) {
+    startFastGeminiChunks();
+  } else if (!labOnly && sttPref !== 'gemini-only' && SR) {
     try {
       const targetLang = sttPref === 'hi-IN' ? 'hi-IN' : (state.config.feedbackLang === 'Hindi' ? 'hi-IN' : 'en-IN');
       sttModeLabel = `Live Stream (${targetLang})`;
@@ -3619,13 +3628,13 @@ async function startAudioEngine(labOnly=false){
     if ((!labOnly && !state.recOn) || (labOnly && !state.labMicOn) || !analyser) return;
     analyser.getFloatTimeDomainData(td); analyser.getByteFrequencyData(fd);
     let sq=0; for(let i=0;i<td.length;i++) sq+=td[i]*td[i];
-    const en = clamp(Math.sqrt(sq/td.length)*420);
+    const en = clamp(Math.sqrt(sq/td.length)*520);
     const sp = Math.floor(fd.length*.35); let lo=0,hi=0;
     for(let i=0;i<fd.length;i++){if(i<sp)lo+=fd[i];else hi+=fd[i];}
     const hf = lo>1 ? hi/lo : 0;
     const now = performance.now();
     const deltaE = en - aPrevE;
-    if (en>=9) {
+    if (en>=5) {
       if (!speechFirstAt && !labOnly) speechFirstAt = now;
       sttLastSpeechEnergyAt = now;
       aSpoke=true; aLastSp=now; aBlkLog=false; aEnergies.push(en); if(en>aPeak)aPeak=en;
@@ -3636,7 +3645,7 @@ async function startAudioEngine(labOnly=false){
       }
     }
     const sil = aSpoke ? (now-aLastSp)/1000 : 0;
-    state.isSilentBlock = !labOnly && aSpoke && en<9 && sil>=1.75 && sil<9;
+    state.isSilentBlock = !labOnly && aSpoke && en<5 && sil>=1.75 && sil<9;
     if (state.isSilentBlock && !aBlkLog){aBlkLog=true;aBlocks++;state.blocks=aBlocks;}
     if (!labOnly && interviewVad && !state.analyzing) {
       const assistantSpeaking = state.avatarStatus === 'speaking';
@@ -4238,7 +4247,7 @@ async function finishAnswer(mode){
   const dur = mode==='voice' ? Math.max(1,(performance.now()-aStart)/1000) : Math.max(8, state.typedVal.trim().split(/\s+/).length*0.48);
 
   // Flush last trailing spoken chunk before stopping audio context
-  if (mode === 'voice' && sttPcmChunks.length > 0 && sttChunkPeak >= 0.025) {
+  if (mode === 'voice' && sttPcmChunks.length > 0 && sttChunkPeak >= 0.006) {
     flushLiveSttChunk(true);
   }
   stopAudioEngine();
@@ -4271,7 +4280,7 @@ async function finishAnswer(mode){
   if (mode === 'voice' && sttPending.length) {
     await Promise.race([
       Promise.allSettled(sttPending.map(p => p.promise).filter(Boolean)),
-      new Promise(r => setTimeout(r, 2500))
+      new Promise(r => setTimeout(r, 1200))
     ]);
     const streamed = sttPending.map(x => x.text).filter(Boolean).join(' ').trim();
     if (streamed) state.tFinal = streamed;
@@ -4356,13 +4365,13 @@ async function finishAnswer(mode){
   // STEP 2 — PARALLEL CLOUD CALLS (Gemini Deep Audit + LanguageTool simultaneously!)
   const cloudT0 = performance.now();
   // Use fast text-only Gemini call if live subtitles already captured substantial speech!
-  const useFastText = hasGemini && mode === 'voice' && finalText.split(/\s+/).length >= 5 && sttPending.some(x => x.text);
+  const useFastText = hasGemini && mode === 'voice' && finalText.split(/\s+/).length >= 4;
   const fusedEvidenceNote = fuseRes.fusedMoments.length
     ? `\nLOCAL MULTIMODAL FUSION EVIDENCE:\n${fuseRes.fusedMoments.slice(0,10).map(m => `- ${m.timeLabel} "${m.word}" (${m.sound}): ${m.audioProof} | ${m.visionProof}`).join('\n')}`
     : '';
-  // Kick off instant SSE interviewer bubble in parallel when Hands-Free Conversation Mode is active!
+  // v8.3 FIX: ALWAYS stream next interviewer question in parallel (don't wait 10-20s for heavy audio audit + LanguageTool!)
   let fastStreamPromise = null;
-  if (hasGemini && !state.settings.localOnly && state.settings.convHandsFree && window.vaaniLensDesktop?.geminiStream && finalText && state.turns.length < state.config.questionLimit) {
+  if (hasGemini && !state.settings.localOnly && window.vaaniLensDesktop?.geminiStream && finalText && state.turns.length < state.config.questionLimit) {
     const reqId = 'str-fast-' + Date.now();
     state.streamReqId = reqId;
     state.streamingActive = true;
@@ -4839,10 +4848,10 @@ function vaTriggerInterrupt(reason = 'manual', enterHold = false) {
     state.va.status = state.va.muted ? 'muted' : 'listening';
     state.va.statusMsg = `Interrupted (${state.lastInterruptMs}ms) — go ahead, listening!`;
     state.avatarStatus = 'listening';
-    // Safety release ONLY after 3.5s if upstream never sent turn-complete/interrupted
+    // Safety release after 1.6s if upstream never sent turn-complete/interrupted (prevents dropping fast replies!)
     suppressSafetyTimer = setTimeout(() => {
       if (!state.vaHoldMode && vaOutNodes.length === 0) state.vaSuppressAudio = false;
-    }, 3500);
+    }, 1600);
   }
   // 5) Transition cleanly into LISTENING with IN-PLACE DOM updates (NEVER destroy <video>/transcript via render()!)
   setTimeout(() => { if (!state.vaHoldMode && state.convState === 'INTERRUPTED') setConvState('LISTENING'); }, 90);
@@ -5078,14 +5087,14 @@ async function vaStartMicCapture(){
     let sum = 0;
     for (let i = 0; i < ch.length; i++) sum += ch[i] * ch[i];
     const rms = Math.sqrt(sum / ch.length);
-    const pct = Math.min(100, Math.round(rms * 380));
+    const pct = Math.min(100, Math.round(rms * 480));
     state.va.energy = state.va.muted ? 0 : pct;
 
     if (state.liveIvActive && !state.va.muted) {
       state.liveEnergy = pct;
       const now = performance.now();
       const tMs = Math.max(0, Math.round(now - (state.liveIvTurnStartMs || aStart || now)));
-      if (pct >= 10) {
+      if (pct >= 6) {
         if (!speechFirstAt) speechFirstAt = now;
         aSpoke = true;
         aLastSp = now;
@@ -5319,6 +5328,7 @@ function vaHandleLiveEvent(evt){
     return;
   }
   if (evt.type === 'ready') {
+    if (vaInCtx && vaInCtx.state === 'suspended') vaInCtx.resume().catch(()=>{});
     state.va.connected = true;
     state.va.model = evt.model || '';
     state.va.error = '';
@@ -5340,8 +5350,12 @@ function vaHandleLiveEvent(evt){
   }
   if (evt.type === 'input-transcript' && evt.text) {
     state.va.liveUserText = (state.va.liveUserText + evt.text).trimStart();
-    // Semantic "wait / ruko / hold on" detection!
-    if (!state.vaHoldMode && detectWaitCommand(evt.text + ' ' + state.va.liveUserText.slice(-40))) {
+    // Semantic "wait / ruko / hold on" detection — ONLY when short direct command (<=7 words) OR AI is speaking!
+    // Prevents freezing the mic forever when candidate says "I had to wait for the server" mid-answer!
+    const liveWords = String(state.va.liveUserText || '').trim().split(/\s+/).filter(Boolean);
+    const aiSpeakingNow = (vaOutNodes.length > 0) || (state.va.status === 'speaking') || (state.avatarStatus === 'speaking');
+    const isDirectWaitCmd = (aiSpeakingNow || liveWords.length <= 7) && detectWaitCommand(evt.text);
+    if (!state.vaHoldMode && isDirectWaitCmd) {
       vaTriggerInterrupt('wait_phrase', true);
     } else if (state.vaHoldMode && detectResumeCommand(evt.text)) {
       vaResumeFromHold();
