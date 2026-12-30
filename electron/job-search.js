@@ -806,9 +806,8 @@ async function verifyJobVacancy(rawUrl, isOfficialAts = false) {
 }
 
 async function searchJobsWithGemini({ geminiLive, query, location, limit = 12 }) {
-  if (!geminiLive || !geminiLive.vault?.hasKey?.()) return { ok: false, jobs: [], reason: 'no-key' };
-  const key = geminiLive.vault.getKey();
-  if (!key) return { ok: false, jobs: [], reason: 'no-key' };
+  const key = geminiLive?.vault?.getKey?.() || '';
+  if (!key || key.length < 10) return { ok: false, jobs: [], reason: 'no-key' };
 
   const prompt = [
     `Find up to ${limit} real, currently open job listings in India (or remote open to India) for "${query}" in "${location || 'India'}".`,
@@ -1083,12 +1082,28 @@ async function searchJobs(opts = {}) {
     .filter((j) => !q || j.strongRoleHit)
     .sort((a, b) => b.relevanceScore - a.relevanceScore);
 
-  const pool = strict.length >= 3
+  const rawList = strict.length >= 3
     ? strict
     : annotated
       .filter((j) => passesStructuredFilters(j, { ...opts, experienceLevel: 'all', postedDays: 0 }))
       .filter((j) => !q || j.strongRoleHit || j.relevanceScore >= 24)
       .sort((a, b) => b.relevanceScore - a.relevanceScore);
+
+  // Interleave so multiple companies (Paytm, Groww, Stripe, Razorpay, Meesho, Gemini Web, etc.) appear up front
+  const firstWave = [];
+  const overflow = [];
+  const seenPerCompany = new Map();
+  for (const job of rawList) {
+    const ck = normalizeCompanyName(job.company || job.source);
+    const cnt = seenPerCompany.get(ck) || 0;
+    if (cnt < 3) {
+      seenPerCompany.set(ck, cnt + 1);
+      firstWave.push(job);
+    } else {
+      overflow.push(job);
+    }
+  }
+  const pool = [...firstWave, ...overflow];
 
   return {
     ok: true,

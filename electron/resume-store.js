@@ -112,4 +112,4 @@ function createCareerStore(dbDir = DEFAULT_DB_DIR) {
   return { load, save, dbPath, DEFAULT_ATS_BOARDS };
 }
 
-module.exports = { createCareerStore, DEFAULT_ATS_BOARDS, DEFAULT_CAREER_DB };
+module.exports = { createCareerStore, mergeDefaultBoards, DEFAULT_ATS_BOARDS, DEFAULT_CAREER_DB };

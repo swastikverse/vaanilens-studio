@@ -9,7 +9,7 @@ const { createCredentialVault } = require('./gemini-vault');
 const { GeminiLiveManager } = require('./gemini-live');
 const { searchJobs, fetchJobDescription, verifyJobVacancy, testAtsBoard, isSafePublicUrl, SOURCE_POLICY_CATALOG } = require('./job-search');
 const { buildResumeDocxBuffer } = require('./docx-builder');
-const { createCareerStore } = require('./resume-store');
+const { createCareerStore, mergeDefaultBoards } = require('./resume-store');
 
 const PROJECT_DIR = path.join(__dirname, '..');
 const APP_DIR = path.join(PROJECT_DIR, 'app');
@@ -555,7 +555,7 @@ function setupDesktopIpc() {
         remoteOnly: !!opts?.remoteOnly,
         useGeminiWeb: opts?.useGeminiWeb !== false,
         limit: Number(opts?.limit || 40),
-        atsBoards: Array.isArray(opts?.atsBoards) ? opts.atsBoards : db.atsBoards,
+        atsBoards: mergeDefaultBoards(Array.isArray(opts?.atsBoards) && opts.atsBoards.length ? opts.atsBoards : db.atsBoards),
         adzuna: loadAdzunaKeys(),
         jsearch: (() => { const k = loadJobApiKeys(); return k.rapidApiKey ? { rapidApiKey: k.rapidApiKey } : null; })(),
         jooble: (() => { const k = loadJobApiKeys(); return k.joobleKey ? { apiKey: k.joobleKey } : null; })(),

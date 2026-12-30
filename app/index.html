@@ -4935,7 +4935,23 @@ function vaResumeFromHold() {
 }
 
 
+function joinTranscriptChunk(prev, chunk){
+  const a = String(prev || '');
+  const b = String(chunk || '');
+  if (!b) return a;
+  if (!a) return b.trimStart();
+  return (a + b).replace(/ {2,}/g, ' ');
+}
+
 function vaFloatToPcm16Base64(floatBuf, inRate, outRate=16000){
+  // Adaptive soft-voice gain boost for quiet Windows laptop mics (never clips loud speech)
+  let sumSq = 0;
+  for (let i = 0; i < floatBuf.length; i++) sumSq += floatBuf[i] * floatBuf[i];
+  const rms = Math.sqrt(sumSq / Math.max(1, floatBuf.length));
+  let gain = 1;
+  if (rms > 0.002 && rms < 0.08) {
+    gain = Math.min(3.2, 0.085 / rms);
+  }
   const ratio = inRate / outRate;
   const outLen = Math.max(1, Math.floor(floatBuf.length / ratio));
   const pcm = new Int16Array(outLen);
@@ -4944,7 +4960,9 @@ function vaFloatToPcm16Base64(floatBuf, inRate, outRate=16000){
     const end = Math.min(floatBuf.length, Math.floor((i + 1) * ratio));
     let sum = 0, cnt = 0;
     for (let j = start; j < end; j++) { sum += floatBuf[j]; cnt++; }
-    const s = Math.max(-1, Math.min(1, cnt ? sum / cnt : floatBuf[start] || 0));
+    let s = (cnt ? sum / cnt : floatBuf[start] || 0) * gain;
+    if (s > 0.92 || s < -0.92) s = Math.tanh(s);
+    s = Math.max(-1, Math.min(1, s));
     pcm[i] = s < 0 ? s * 0x8000 : s * 0x7FFF;
   }
   const bytes = new Uint8Array(pcm.buffer);
@@ -5406,14 +5424,14 @@ function vaHandleLiveEvent(evt){
     return;
   }
   if (evt.type === 'input-transcript' && evt.text) {
-    state.va.liveUserText = (state.va.liveUserText + evt.text).trimStart();
-    // Semantic "wait / ruko / hold on" detection — ONLY when short direct command (<=7 words) OR AI is speaking!
-    // Prevents freezing the mic forever when candidate says "I had to wait for the server" mid-answer!
+    state.va.liveUserText = joinTranscriptChunk(state.va.liveUserText, evt.text);
+    // Semantic "wait / ruko / hold on" detection — interrupt AI audio WITHOUT freezing the mic in Hold Mode!
+    // (Freezing the mic caused candidates to lose recognition completely after saying "wait/one second".)
     const liveWords = String(state.va.liveUserText || '').trim().split(/\s+/).filter(Boolean);
     const aiSpeakingNow = (vaOutNodes.length > 0) || (state.va.status === 'speaking') || (state.avatarStatus === 'speaking');
     const isDirectWaitCmd = (aiSpeakingNow || liveWords.length <= 7) && detectWaitCommand(evt.text);
-    if (!state.vaHoldMode && isDirectWaitCmd) {
-      vaTriggerInterrupt('wait_phrase', true);
+    if (!state.vaHoldMode && isDirectWaitCmd && aiSpeakingNow) {
+      vaTriggerInterrupt('wait_phrase', false);
     } else if (state.vaHoldMode && detectResumeCommand(evt.text)) {
       vaResumeFromHold();
     }
@@ -5421,7 +5439,7 @@ function vaHandleLiveEvent(evt){
       if (speechFirstAt && state.latency.firstSubtitleMs === null) {
         state.latency.firstSubtitleMs = Math.max(1, Math.round(performance.now() - speechFirstAt));
       }
-      state.liveIvUserTurnText = (state.liveIvUserTurnText + evt.text).trimStart();
+      state.liveIvUserTurnText = joinTranscriptChunk(state.liveIvUserTurnText, evt.text);
       state.tInterim = state.liveIvUserTurnText;
       updateTranscriptBox();
     }
@@ -5429,14 +5447,14 @@ function vaHandleLiveEvent(evt){
     return;
   }
   if (evt.type === 'output-transcript' && evt.text) {
-    state.va.liveModelText = (state.va.liveModelText + evt.text).trimStart();
+    state.va.liveModelText = joinTranscriptChunk(state.va.liveModelText, evt.text);
     if (state.liveIvActive) {
       if (evt.text) triggerAvatarWordVisemes(evt.text);
       if (answerEndAt && state.latency.aiFirstTokenMs === null) {
         state.latency.aiFirstTokenMs = Math.max(1, Math.round(performance.now() - answerEndAt));
         updateLatencyStrip();
       }
-      state.liveIvModelTurnText = (state.liveIvModelTurnText + evt.text).trimStart();
+      state.liveIvModelTurnText = joinTranscriptChunk(state.liveIvModelTurnText, evt.text);
       const capEl = document.getElementById('av-cap');
       if (capEl) capEl.innerHTML = `<p class="cap-q">${esc(state.liveIvModelTurnText)}</p>`;
       state.streamingActive = true;
@@ -6632,8 +6650,7 @@ async function runLiveJobSearch() {
         experienceLevel: f.experienceLevel || 'all', department: f.department || 'all',
         companyFilter: f.companyFilter || '', postedDays: Number(f.postedDays || 0),
         verifiedOnly: !!f.verifiedOnly, remoteOnly: !!state.jobsRemoteOnly,
-        useGeminiWeb: !!state.jobsUseGeminiWeb, limit: 40,
-        atsBoards: state.careerDb.atsBoards?.length ? state.careerDb.atsBoards : undefined
+        useGeminiWeb: !!state.jobsUseGeminiWeb, limit: 50
       });
     } else {
       const r = await fetch(`https://remotive.com/api/remote-jobs?search=${encodeURIComponent(q)}&limit=20`);
@@ -6981,7 +6998,10 @@ function renderJobs() {
           <label class="row xs sec" style="gap:.3rem;cursor:pointer"><input type="checkbox" id="job-remote-tog" ${state.jobsRemoteOnly?'checked':''}/> Remote only</label>
           <label class="row xs sec" style="gap:.3rem;cursor:pointer"><input type="checkbox" id="job-gemweb-tog" ${state.jobsUseGeminiWeb?'checked':''}/> + Gemini Grounded Search</label>
         </div>
-        <button type="button" class="btn btn-secondary xs" id="btn-toggle-sources">⚙ Sources &amp; Official ATS Boards</button>
+        <div class="row" style="gap:.4rem;flex-wrap:wrap">
+          <button type="button" class="btn btn-soft xs" id="btn-reset-job-filters">↺ Reset Filters</button>
+          <button type="button" class="btn btn-secondary xs" id="btn-toggle-sources">⚙ Sources &amp; Official ATS Boards</button>
+        </div>
       </div>
       ${state.showSourceModal ? `
         <div class="card-sub stack-sm">
@@ -8072,6 +8092,12 @@ function bindEvents(){
     mapF('f-wm','workMode'); mapF('f-jt','jobType'); mapF('f-exp','experienceLevel'); mapF('f-days','postedDays',true); mapF('f-comp','companyFilter'); mapF('f-skills','skills'); mapF('f-minm','minMatch',true); mapF('f-veronly','verifiedOnly',false,true);
     const rt = document.getElementById('job-remote-tog'); if (rt) rt.onchange = e => state.jobsRemoteOnly = e.target.checked;
     const gw = document.getElementById('job-gemweb-tog'); if (gw) gw.onchange = e => state.jobsUseGeminiWeb = e.target.checked;
+    const brf = document.getElementById('btn-reset-job-filters'); if (brf) brf.onclick = () => {
+      state.jobsFilters = { workMode:'all', jobType:'all', experienceLevel:'all', department:'all', companyFilter:'', skills:'', postedDays:0, minMatch:0, verifiedOnly:false };
+      state.jobsRemoteOnly = false;
+      state.jobsUseGeminiWeb = true;
+      runLiveJobSearch();
+    };
     const bts = document.getElementById('btn-toggle-sources'); if (bts) bts.onclick = () => { state.showSourceModal = !state.showSourceModal; render(); };
     const atT = document.getElementById('ats-type'); if (atT) atT.onchange = e => state.atsAddType = e.target.value;
     const atS = document.getElementById('ats-slug'); if (atS) atS.oninput = e => state.atsAddSlug = e.target.value;

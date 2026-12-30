@@ -3,7 +3,7 @@ const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('vaaniLensDesktop', {
   isDesktop: true,
   platform: process.platform,
-  appVersion: '8.4.0',
+  appVersion: '8.4.1',
   getMediaStatus: () => ipcRenderer.invoke('vaanilens:media-status'),
   openCameraSettings: () => ipcRenderer.invoke('vaanilens:open-privacy', 'camera'),
   openMicSettings: () => ipcRenderer.invoke('vaanilens:open-privacy', 'mic'),

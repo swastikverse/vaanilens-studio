@@ -115,6 +115,7 @@ function createCredentialVault({ safeStorage = null, vaultDir = DEFAULT_VAULT_DI
 
   return {
     getKey: load,
+    hasKey: () => load().length >= 10,
     saveKey: save,
     clearKey: clear,
     getStatus,
